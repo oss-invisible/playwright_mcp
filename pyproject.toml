@@ -171,7 +171,7 @@ dependencies = [
     # first number is that of firefox-N, the same for both, and the ceiling
     # keeps an install from mixing two engines
     # (`tests/test_the_version_carries_the_engine_number.py`).
-    "invisible-playwright>=77.65.0,<78",
+    "invisible-playwright @ git+https://github.com/oss-invisible/playwright.git@3bcf02fa6e0807d59d52e4b8595791d7304095ec",
     # HTML parsing for browser_read_html. Chosen over lxml by measurement: on
     # six real pages both found byte-identical sets of interactive elements,
     # so correctness did not separate them, and selectolax then parsed 3-5x
@@ -273,3 +273,6 @@ addopts = "-m 'not ui and not e2e'"
 # This dumps every thread's stack after five minutes on a single test, which
 # is a hundred times the whole suite. Measured 2026-09-11.
 faulthandler_timeout = 300
+
+[tool.hatch.metadata]
+allow-direct-references = true
