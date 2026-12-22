@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+# probe only: the wrapper is cloned from git, and some of its paths exceed the Windows limit
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: core.longpaths
+  GIT_CONFIG_VALUE_0: 'true'
+
 jobs:
   # This repository is public and everything in it is English by rule. The gate
   # is a COPY and not a reference to the one in the sibling packages, on purpose:
