@@ -236,7 +236,10 @@ async def test_the_frame_is_the_window_of_a_real_browser():
     JPEG bytes, and TALLER than the content viewport, which is the chrome
     above it. The frame comes from the firefox-34 engine onward: the earlier
     capturer cropped the window from a screen that did not show it."""
-    s = StealthSession(binary_path=BINARY, headless=True)
+    # The seed is declared because the viewport is: a session refuses a size
+    # its screen cannot hold, and a drawn seed's screen can be 1280x599 usable
+    # (1600x900 at 125%). Seed 1 has a 1280x1024 screen at 100%.
+    s = StealthSession(binary_path=BINARY, headless=True, seed=1)
     await s.start()
     try:
         await s.new_page()
