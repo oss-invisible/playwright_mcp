@@ -190,10 +190,6 @@ jobs:
           set -euo pipefail
           # A page written by hand is better than anything a runner can compose,
           # so an existing one is never touched: this only fills the hole.
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            echo "::notice::$TAG already has a release page. Left alone."
-            exit 0
-          fi
           # The body of the tagged commit, which is prose somebody already wrote
           # about this change; its subject line is dropped because the title
           # says the version. An empty body falls back to the subject rather
@@ -208,8 +204,22 @@ jobs:
           if [ -z "$(tr -d '[:space:]' < notes.md)" ]; then
             git log -1 --format=%s > notes.md
           fi
-          gh release create "$TAG" --title "${TAG#v}" --notes-file notes.md
-          echo "::notice::created the release page for $TAG"
+          # Asked up to three times. The page is looked for first on every attempt:
+          # one that already exists, or that a create whose answer was lost made,
+          # ends the step as done.
+          for attempt in 1 2 3; do
+            if gh release view "$TAG" > /dev/null 2>&1; then
+              echo "::notice::$TAG already has a release page. Left alone."
+              exit 0
+            fi
+            if gh release create "$TAG" --title "${TAG#v}" --notes-file notes.md; then
+              echo "::notice::created the release page for $TAG"
+              exit 0
+            fi
+            [ "$attempt" = 3 ] || sleep 10
+          done
+          echo "::error::the release page for $TAG could not be created"
+          exit 1
 
   # The Official MCP Registry lists this server from `server.json`, and the
   # entry names a version, so a release that does not also publish here leaves
@@ -351,16 +361,32 @@ jobs:
           TAG: v${{ needs.already-published.outputs.version }}
         run: |
           set -euo pipefail
-          if ! gh release view "$TAG" > /dev/null 2>&1; then
+          found=
+          for attempt in 1 2 3; do
+            if HAVE="$(gh release view "$TAG" --json assets --jq '.assets[].name')"; then
+              found=1
+              break
+            fi
+            [ "$attempt" = 3 ] || sleep 10
+          done
+          if [ -z "$found" ]; then
             echo "::notice::no release page for $TAG, nothing to attach to"
             exit 0
           fi
-          HAVE="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
           for f in dist/*.mcpb dist/*.zip; do
             if printf '%s\n' "$HAVE" | grep -qx "$(basename "$f")"; then
               echo "::notice::$(basename "$f") is already on $TAG. Left alone."
             else
-              gh release upload "$TAG" "$f"
+              sent=
+              for attempt in 1 2 3; do
+                # An upload whose answer was lost is on the page: that counts.
+                if gh release upload "$TAG" "$f" || gh release view "$TAG" --json assets --jq '.assets[] | select(.state == "uploaded") | .name' | grep -qx "$(basename "$f")"; then
+                  sent=1
+                  break
+                fi
+                [ "$attempt" = 3 ] || sleep 10
+              done
+              [ -n "$sent" ] || exit 1
               echo "attached $(basename "$f") to $TAG"
             fi
           done
