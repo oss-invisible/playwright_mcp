@@ -380,7 +380,7 @@ jobs:
               sent=
               for attempt in 1 2 3; do
                 # An upload whose answer was lost is on the page: that counts.
-                if gh release upload "$TAG" "$f" || gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "$(basename "$f")"; then
+                if gh release upload "$TAG" "$f" || gh release view "$TAG" --json assets --jq '.assets[] | select(.state == "uploaded") | .name' | grep -qx "$(basename "$f")"; then
                   sent=1
                   break
                 fi
