@@ -14,6 +14,7 @@ WORKFLOWS = sorted((Path(__file__).resolve().parent.parent / ".github" / "workfl
 
 CURL = re.compile(r"(?:^|\$\(|\"\$\(|\|\s*)\s*curl\s")
 GIT = re.compile(r"^\s*git\s+(?:clone|fetch|push|pull|ls-remote)\s")
+GH = re.compile(r"(?:^\s*(?:if\s+(?:!\s+)?)?|\$\(|\|\|\s*)gh\s+release\s+(?:view|create|upload)\s")
 LOOP_OPENS = re.compile(r"^\s*(?:for|while|until)\s.*;\s*do\s*$")
 LOOP_CLOSES = re.compile(r"^\s*done\b")
 
@@ -32,7 +33,7 @@ def asked_once(text):
             piped = re.search(r"curl\s.*[\"']\s*\|\s*(?:sh|tar|bash|python|jq)\b|\.sh\s*\|\s*sh\b", line)
             if piped or (not depth and "--retry" not in line):
                 bad.append((number, line.strip()))
-        elif GIT.match(line) and not depth:
+        elif (GIT.match(line) or GH.search(line)) and not depth:
             bad.append((number, line.strip()))
     return bad
 
@@ -47,6 +48,10 @@ def test_no_step_asks_the_network_once(path):
     "          CODE=$(curl -s -o /dev/null https://example.test/x)",
     "          git clone https://example.test/x.git wiki",
     "          curl --retry 4 -sL \"https://example.test/x.tar.gz\" | tar xz x",
+    '          if gh release view "$TAG" > /dev/null 2>&1; then',
+    '          gh release create "$TAG" --title "$TAG"',
+    '          HAVE="$(gh release view "$TAG" --json assets)"',
+    '          gh release upload "$TAG" "$f"',
 ])
 def test_a_step_that_asks_once_is_found(step):
     assert len(asked_once(step)) == 1
