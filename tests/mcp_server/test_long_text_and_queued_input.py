@@ -289,10 +289,11 @@ def test_a_long_text_is_typed_key_by_key_to_the_end_in_the_background(url, monke
                            "typed into #comments)"), news
     assert value == text
     kinds = [k for k, _ in events]
-    # Shift is a key of its own, pressed around the characters that need it as
-    # on a real keyboard (invisible-core 39.35.0): one key per CHARACTER is the
-    # rest.
-    keys = sum(1 for k, t in events if k == "keydown" and t != "Shift")
+    # Shift and AltGr are keys of their own, pressed around the characters that
+    # need them as on a real keyboard (invisible-core 39.35.0): one key per
+    # CHARACTER is the rest. Which characters need which is the layout's, and
+    # the layout follows the country of the runner's address.
+    keys = sum(1 for k, t in events if k == "keydown" and t not in ("Shift", "AltGraph"))
     assert keys == len(text), "not every character was a key"
     assert "compositionstart" not in kinds, "text went in as a composition"
     assert {t for k, t in events if k == "beforeinput"} <= {"insertText", "insertLineBreak"}
