@@ -21,6 +21,25 @@ from . import dialogs, network
 from invisible_playwright.async_api import InvisiblePlaywright, TargetClosedError
 
 
+#: No authenticator a passkey or security-key request could wait for.
+#:
+#: ⛔ WITHOUT THESE SUCH A REQUEST NEVER ANSWERS. Firefox hands
+#: `navigator.credentials.get()` and `create()` to its USB token manager and
+#: shows "use your security key", which is the browser's own window: no
+#: snapshot, screenshot, click or key press can see it or dismiss it, and no
+#: key will ever be plugged in. The promise stays pending and the page never
+#: offers the password or code it would fall back to. With no transport on,
+#: Firefox rejects the request with NotAllowedError, which is what a person
+#: cancelling the prompt produces. `PublicKeyCredential` and
+#: `navigator.credentials` stay as they are, so a page asking for the API
+#: finds it. The soft token is Mozilla's test authenticator: on, it would
+#: answer with a credential instead of refusing.
+NO_AUTHENTICATOR = {
+    "security.webauth.webauthn_enable_usbtoken": False,
+    "security.webauth.webauthn_enable_softtoken": False,
+}
+
+
 class StealthSession:
     def __init__(self, **kwargs: Any) -> None:
         # ⛔ NO FALLBACK TO THE ENVIRONMENT. This used to be
@@ -70,7 +89,9 @@ class StealthSession:
             self._context = result
 
     async def start(self) -> None:
-        self._ipw = InvisiblePlaywright(**self._kwargs)
+        kwargs = dict(self._kwargs)
+        kwargs["extra_prefs"] = {**(kwargs.get("extra_prefs") or {}), **NO_AUTHENTICATOR}
+        self._ipw = InvisiblePlaywright(**kwargs)
         await self._attach(await self._ipw.__aenter__())
         self._arm_choosers()
         self.network.attach(self._context)
