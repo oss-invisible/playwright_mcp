@@ -53,7 +53,7 @@ jobs:
         run: |
           VERSION="$(grep -m1 '^version = ' pyproject.toml | cut -d'"' -f2)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          CODE=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/invisible-playwright-mcp/$VERSION/json")
+          CODE=$(curl -s --retry 4 --retry-all-errors -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/invisible-playwright-mcp/$VERSION/json")
           case "$CODE" in
             200) echo "present=yes" >> "$GITHUB_OUTPUT"
                  echo "::notice::invisible-playwright-mcp $VERSION is already on the index. No-op, not a failure." ;;
@@ -102,8 +102,8 @@ jobs:
           PY
           )
           echo "floor: $FLOOR"
-          BEST=$(curl -sf "https://pypi.org/pypi/invisible-playwright/json" \
-                 | python -c 'import json,sys; print(json.load(sys.stdin)["info"]["version"])')
+          curl -sf --retry 4 --retry-all-errors -o "$RUNNER_TEMP/wrapper.json" "https://pypi.org/pypi/invisible-playwright/json"
+          BEST=$(python -c 'import json,sys; print(json.load(sys.stdin)["info"]["version"])' < "$RUNNER_TEMP/wrapper.json")
           echo "index serves: $BEST"
           python - "$FLOOR" "$BEST" <<'PY'
           import re, sys
@@ -191,10 +191,6 @@ jobs:
           set -euo pipefail
           # A page written by hand is better than anything a runner can compose,
           # so an existing one is never touched: this only fills the hole.
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            echo "::notice::$TAG already has a release page. Left alone."
-            exit 0
-          fi
           # The body of the tagged commit, which is prose somebody already wrote
           # about this change; its subject line is dropped because the title
           # says the version. An empty body falls back to the subject rather
@@ -209,8 +205,22 @@ jobs:
           if [ -z "$(tr -d '[:space:]' < notes.md)" ]; then
             git log -1 --format=%s > notes.md
           fi
-          gh release create "$TAG" --title "${TAG#v}" --notes-file notes.md
-          echo "::notice::created the release page for $TAG"
+          # Asked up to three times. The page is looked for first on every attempt:
+          # one that already exists, or that a create whose answer was lost made,
+          # ends the step as done.
+          for attempt in 1 2 3; do
+            if gh release view "$TAG" > /dev/null 2>&1; then
+              echo "::notice::$TAG already has a release page. Left alone."
+              exit 0
+            fi
+            if gh release create "$TAG" --title "${TAG#v}" --notes-file notes.md; then
+              echo "::notice::created the release page for $TAG"
+              exit 0
+            fi
+            [ "$attempt" = 3 ] || sleep 10
+          done
+          echo "::error::the release page for $TAG could not be created"
+          exit 1
 
   # The Official MCP Registry lists this server from `server.json`, and the
   # entry names a version, so a release that does not also publish here leaves
@@ -277,7 +287,8 @@ jobs:
           exit 1
       - name: install mcp-publisher
         run: |
-          curl -sL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+          curl -sfL --retry 4 --retry-all-errors -o "$RUNNER_TEMP/mcp-publisher.tar.gz" "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz"
+          tar xzf "$RUNNER_TEMP/mcp-publisher.tar.gz" mcp-publisher
           ./mcp-publisher --help > /dev/null
       - name: authenticate to the registry
         run: ./mcp-publisher login github-oidc
@@ -286,7 +297,7 @@ jobs:
         run: |
           set -euo pipefail
           ENC="$(printf '%s' "$NAME" | jq -sRr @uri)"
-          CODE="$(curl -s -o /dev/null -w '%{http_code}' "https://registry.modelcontextprotocol.io/v0.1/servers/$ENC/versions/$VERSION")"
+          CODE="$(curl -s --retry 4 --retry-all-errors -o /dev/null -w '%{http_code}' "https://registry.modelcontextprotocol.io/v0.1/servers/$ENC/versions/$VERSION")"
           case "$CODE" in
             200) echo "::notice::$NAME $VERSION is already on the registry. No-op, not a failure." ;;
             404) ./mcp-publisher validate
@@ -299,7 +310,8 @@ jobs:
         run: |
           set -euo pipefail
           ENC="$(printf '%s' "$NAME" | jq -sRr @uri)"
-          GOT="$(curl -sf "https://registry.modelcontextprotocol.io/v0.1/servers/$ENC/versions/$VERSION" | jq -r '.server.version')"
+          curl -sf --retry 4 --retry-all-errors -o "$RUNNER_TEMP/served.json" "https://registry.modelcontextprotocol.io/v0.1/servers/$ENC/versions/$VERSION"
+          GOT="$(jq -r '.server.version' "$RUNNER_TEMP/served.json")"
           if [ "$GOT" != "$VERSION" ]; then
             echo "the registry serves version '$GOT' for $NAME, expected $VERSION" >&2
             exit 1
@@ -350,16 +362,32 @@ jobs:
           TAG: v${{ needs.already-published.outputs.version }}
         run: |
           set -euo pipefail
-          if ! gh release view "$TAG" > /dev/null 2>&1; then
+          found=
+          for attempt in 1 2 3; do
+            if HAVE="$(gh release view "$TAG" --json assets --jq '.assets[].name')"; then
+              found=1
+              break
+            fi
+            [ "$attempt" = 3 ] || sleep 10
+          done
+          if [ -z "$found" ]; then
             echo "::notice::no release page for $TAG, nothing to attach to"
             exit 0
           fi
-          HAVE="$(gh release view "$TAG" --json assets --jq '.assets[].name')"
           for f in dist/*.mcpb dist/*.zip; do
             if printf '%s\n' "$HAVE" | grep -qx "$(basename "$f")"; then
               echo "::notice::$(basename "$f") is already on $TAG. Left alone."
             else
-              gh release upload "$TAG" "$f"
+              sent=
+              for attempt in 1 2 3; do
+                # An upload whose answer was lost is on the page: that counts.
+                if gh release upload "$TAG" "$f" || gh release view "$TAG" --json assets --jq '.assets[] | select(.state == "uploaded") | .name' | grep -qx "$(basename "$f")"; then
+                  sent=1
+                  break
+                fi
+                [ "$attempt" = 3 ] || sleep 10
+              done
+              [ -n "$sent" ] || exit 1
               echo "attached $(basename "$f") to $TAG"
             fi
           done

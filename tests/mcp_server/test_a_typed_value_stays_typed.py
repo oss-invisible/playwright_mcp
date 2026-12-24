@@ -290,7 +290,12 @@ def test_a_store_that_answers_after_the_pause_is_said_and_not_retyped(url):
     said, got = _type(url, "#store", text, seed=seed, extra="?answer=%d" % int(pause * 1000 + 1500))
     # Shift is a key of its own, pressed around `@` and capitals as on a real
     # keyboard (invisible-core 39.35.0): one key per CHARACTER is the rest.
-    keys = sum(1 for k, i, _, key in got["events"] if k == "keydown" and key != "Shift")
-    assert keys == len(text), "typed %d keys for %d characters" % (keys, len(text))
+    # The modifiers are keys of their own, and which one a character needs is
+    # the keyboard's: "@" is Shift+2 on the US keyboard and AltGr+2 on the
+    # Canadian French one. The session takes its keyboard from the country of
+    # the runner's address, so only the other keys are one per character.
+    keys = [key for k, i, _, key in got["events"]
+            if k == "keydown" and key not in ("Shift", "AltGraph")]
+    assert keys == list(text), "typed %r for %r" % (keys, text)
     assert got["value"] != text
     assert said.startswith("#store holds only the last") or said.startswith("#store is empty"), said
