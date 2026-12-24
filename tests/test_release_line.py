@@ -104,3 +104,13 @@ def test_publish_judges_a_tag_started_by_hand_like_a_pushed_one():
     step = _steps(gate)["the tag names the version being built"]
     assert "\n        if: startsWith(github.ref, 'refs/tags/')\n" in step
     assert not re.search(r"(?m)^\s+if:.*event_name == 'push'", gate)
+
+
+def test_a_list_of_runs_read_only_in_part_cuts_no_tag(monkeypatch):
+    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repo")
+    monkeypatch.setattr(rl, "pyproject_field", {"name": "p", "version": "77.77.0"}.get)
+    monkeypatch.setattr(rl, "git", lambda *a: "")
+    monkeypatch.setattr(rl, "is_on_index", lambda *a: False)
+    monkeypatch.setattr(rl, "gh", lambda *a: '{"total_count": 101, "workflow_runs": []}')
+    with pytest.raises(rl.Refused, match="101 runs"):
+        rl.cmd_decide(type("A", (), {"sha": "a" * 40})())

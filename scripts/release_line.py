@@ -110,7 +110,10 @@ def cmd_decide(args) -> None:
     print(why)
     if asked:
         found = gh("api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs?head_sha={args.sha}&per_page=100")
-        asked, why = rounds_are_green(json.loads(found)["workflow_runs"])
+        page = json.loads(found)
+        if page["total_count"] != len(page["workflow_runs"]):
+            raise Refused(f"the commit has {page['total_count']} runs and {len(page['workflow_runs'])} were read")
+        asked, why = rounds_are_green(page["workflow_runs"])
         print(why)
     answer(tag=tag if asked else "")
 
