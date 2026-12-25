@@ -37,13 +37,17 @@ def _run(path, conclusion="success", status="completed", event="push", at="2026-
     return dict(path=path, conclusion=conclusion, status=status, event=event, created_at=at, id=number)
 
 
-TESTS, GATES = rl.ROUNDS
+# The repository has one round; the function is judged on two, so a second one cannot be added without it.
+TESTS, GATES = rl.ROUNDS[0], ".github/workflows/second.yml"
+BOTH = (TESTS, GATES)
 
 
 def test_every_round_green_is_ready():
-    assert rl.rounds_are_green([_run(TESTS), _run(GATES)])[0] is True
+    assert rl.rounds_are_green([_run(TESTS), _run(GATES)], BOTH)[0] is True
     again = _run(GATES, at="2026-12-23T11:00:00Z", number=2)
-    assert rl.rounds_are_green([_run(TESTS), _run(GATES, "failure"), again])[0] is True
+    assert rl.rounds_are_green([_run(TESTS), _run(GATES, "failure"), again], BOTH)[0] is True
+    assert rl.rounds_are_green([_run(TESTS)])[0] is True
+    assert rl.rounds_are_green([_run(TESTS, "failure")])[0] is False
 
 
 @pytest.mark.parametrize("last", [
@@ -52,13 +56,13 @@ def test_every_round_green_is_ready():
     _run(GATES, None, status="in_progress"),
 ])
 def test_a_round_that_is_not_green_publishes_nothing(last):
-    assert rl.rounds_are_green([_run(TESTS), last])[0] is False
+    assert rl.rounds_are_green([_run(TESTS), last], BOTH)[0] is False
 
 
 @pytest.mark.parametrize("runs", [[_run(TESTS)], [_run(TESTS), _run(GATES, event="pull_request")], []])
 def test_a_round_that_did_not_run_is_refused(runs):
     with pytest.raises(rl.Refused):
-        rl.rounds_are_green(runs)
+        rl.rounds_are_green(runs, BOTH)
 
 
 def test_the_rounds_are_the_workflows_that_start_the_tag():
