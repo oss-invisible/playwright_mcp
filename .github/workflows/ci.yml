@@ -241,3 +241,63 @@ jobs:
           python -m pip install --upgrade pip
           pip install pytest
           python -m pytest -q tests/test_version_is_not_taken.py
+
+  # Every commit this event makes public must carry a GitHub noreply address.
+  # Judged by the core, called from main; pushes to branches without a pull
+  # request and to tags go through noreply-identity.yml.
+  noreply-identity:
+    uses: oss-invisible/core/.github/workflows/noreply-identity.yml@main
+
+  # What the tree says to a reader: names, claims, the wiki.
+  content:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The gate proves itself on known-bad input before it judges anything.
+      - name: Gate selftest
+        run: python scripts/check_content.py --selftest
+      - name: Content gates
+        run: python scripts/check_content.py
+      # A README that promises to beat everything is refused here: an absolute,
+      # a circumvention word and a protection word in one sentence. The logic is
+      # `invisible_core.claims` since core 34.29.0, shared with the wrapper, and
+      # it sits in THIS job because `gate` is the context branch protection
+      # requires. A circumvention claim on its own stays allowed and is only
+      # reported. What it reads is the README, which is also what PyPI shows.
+      - name: The README promises nothing it cannot support
+        run: |
+          python -m pip install --upgrade pip "invisible-core>=34.29.0"
+          python -m invisible_core.claims --selftest
+          python -m invisible_core.claims
+      - name: Wiki renders end to end
+        run: |
+          python scripts/build_wiki.py docs /tmp/wiki-out
+          test -f /tmp/wiki-out/_Sidebar.md
+          test -f /tmp/wiki-out/Home.md
+
+  # The one check the branch protection requires. It waits for every job of this
+  # file, and anything but success refuses, a skip included: a job that did not
+  # run proved nothing. The one declared skip is `version` outside a pull request.
+  gate:
+    needs: [english, lint, test, releases, e2e, build, bundle, version, noreply-identity, content]
+    # A job whose needs failed is skipped, and a skipped required check counts
+    # as green: always() makes it run.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: refuse unless every job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          bad=$(jq -r --arg event "$EVENT" 'to_entries[]
+            | select(.value.result != "success")
+            | select((.key == "version" and .value.result == "skipped" and $event != "pull_request") | not)
+            | .key' <<<"$NEEDS")
+          if [ -n "$bad" ]; then echo "red: not a success: ${bad//$'\n'/ }"; exit 1; fi
+          echo "ok"

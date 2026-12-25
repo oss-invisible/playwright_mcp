@@ -1,15 +1,14 @@
 name: release-line
 
-# CUTS THE TAG OF A RELEASE. A merge into main that raises the number asks for a release; when every round of that
-# commit (tests, which is ci.yml, and content-gates) is green, its tag is created and publish.yml starts on it: a tag
+# CUTS THE TAG OF A RELEASE. A merge into main that raises the number asks for a release; when the round of that
+# commit (tests, which is ci.yml) is green, its tag is created and publish.yml starts on it: a tag
 # made with the token of the run starts nothing by itself, so it is dispatched. A commit that raises no number publishes
 # nothing, and neither does a red one. scripts/release_line.py decides.
 #
-# It runs when either round ends, so the last one to end finds both and cuts. One at a time for a commit, so the two ends
-# do not cut together.
+# One at a time for a commit, so a run and its re-run do not cut together.
 on:
   workflow_run:
-    workflows: [tests, content-gates]
+    workflows: [tests]
     types: [completed]
     branches: [main]
 

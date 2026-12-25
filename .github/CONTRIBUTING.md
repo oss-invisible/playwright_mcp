@@ -69,8 +69,9 @@ catch, so the tool's own success string is never the assertion.
 
 ## Pull requests
 
-Fork, branch, open the pull request against `main`. There is one branch and no
-release train.
+Fork, branch, open the pull request against `main`: it is the one branch. The
+required check is `gate`, in `.github/workflows/ci.yml`, and it waits for every
+job of that file.
 
 Keep a pull request to one change, and say in the description what a reader would
 be able to do afterwards that they could not do before. If you change what the

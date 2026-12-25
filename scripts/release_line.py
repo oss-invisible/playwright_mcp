@@ -18,7 +18,7 @@ import urllib.request
 from pathlib import Path
 
 #: The workflows whose run on the commit must be green before its tag is cut.
-ROUNDS = (".github/workflows/ci.yml", ".github/workflows/content-gates.yml")
+ROUNDS = (".github/workflows/ci.yml",)
 #: What to do when a version already has its tag and did not reach the index.
 RAISE = "If its publish.yml run was red, raise the number: a tagged version is never reused."
 

@@ -1,6 +1,6 @@
 name: noreply-identity
 # Pushes the gate does not see: branches other than main and tags. Pull requests and
-# main go through the gate of content-gates.yml.
+# main go through the gate of ci.yml.
 on:
   push:
     branches-ignore: [main]
