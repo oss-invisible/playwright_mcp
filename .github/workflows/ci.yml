@@ -175,6 +175,10 @@ jobs:
           # The tests that spawn the server as a subprocess and drive it
           # through a real engine skip unless the engine is named to them.
           export STEALTHFOX_BINARY="${FF:-$(invisible-playwright fetch | tail -n 1)}"
+          # A test that names no binary asks the core for the sealed engine: on a
+          # release line it is not published yet, so the engine of the round is put
+          # where the core looks first.
+          if [ -n "${FF:-}" ]; then python scripts/ci_seed_engine_cache.py "$FF"; fi
           python -m pytest -q -m e2e tests/mcp_server
           # Serially, and in this order: both selections drive real browsers.
           python -m pytest -q -m ui
