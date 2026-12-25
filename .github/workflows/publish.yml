@@ -92,6 +92,8 @@ jobs:
               sys.exit("the index serves invisible-playwright %s and this release needs >=%s" % (best, floor))
           print("resolvable: %s satisfies >=%s" % (best, floor))
           PY
+          # The SIMPLE index, which pip reads below: the JSON API answers minutes before it does.
+          python scripts/ci_index_wait.py "invisible-playwright==$BEST"
       - name: the run of the line that proved this tree, and the files it built
         id: proved
         shell: bash
@@ -151,16 +153,45 @@ jobs:
             jq -e --arg d "sha256:$SHA256" 'any(.assets[]; .digest == $d)' release.json > /dev/null || { echo "$TAG does not serve the archive $SHA256 these files were proved on" >&2; exit 1; }
           done < proved.txt
 
+      # The line ran on built files named by its pointer: the index must serve those same bytes.
+      - name: what the line ran on is what the index serves
+        if: hashFiles('ci/engine-candidate.json') != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for PAIR in core_run:core:invisible-core wrapper_run:playwright:invisible-playwright; do
+            IFS=: read -r FIELD REPO PROJECT <<< "$PAIR"
+            RUN=$(jq -er ".$FIELD" ci/engine-candidate.json)
+            gh run download "$RUN" -R "oss-invisible/$REPO" -n package-dist -D "$RUNNER_TEMP/$PROJECT"
+            FILES=("$RUNNER_TEMP/$PROJECT"/*.whl "$RUNNER_TEMP/$PROJECT"/*.tar.gz)
+            WHEELS=("$RUNNER_TEMP/$PROJECT"/*.whl)
+            [ "${#WHEELS[@]}" -eq 1 ] || { echo "run $RUN of $REPO does not hold one wheel" >&2; exit 1; }
+            VERSION=$(basename "${WHEELS[0]}" | cut -d- -f2)
+            curl -fsS --retry 4 --retry-all-errors "https://pypi.org/pypi/$PROJECT/$VERSION/json" > index.json
+            for f in "${FILES[@]}"; do
+              SHA256=$(sha256sum "$f" | cut -d' ' -f1)
+              jq -e --arg d "$SHA256" 'any(.urls[]; .digests.sha256 == $d)' index.json > /dev/null || { echo "$PROJECT $VERSION on the index is not the $(basename "$f") the line ran on" >&2; exit 1; }
+            done
+          done
+
       - name: no known defect is open (the series' file, on its main)
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for f in open-defects.json regressions.json open_defects.py; do
-            gh api -H "Accept: application/vnd.github.raw" "repos/oss-invisible/firefox_antidetect_patch/contents/tools/$f?ref=main" > "$RUNNER_TEMP/$f"
+          # open_defects.py imports tools/failure.py, which looks its rule up in docs/decisions/: the files keep the series' layout.
+          S="$RUNNER_TEMP/series"
+          mkdir -p "$S/tools" "$S/docs/decisions"
+          FILES="tools/open-defects.json tools/regressions.json tools/open_defects.py tools/failure.py"
+          FILES="$FILES docs/decisions/ci-14-the-regression-registry-and-the-known-defects.md"
+          for f in $FILES; do
+            gh api -H "Accept: application/vnd.github.raw" "repos/oss-invisible/firefox_antidetect_patch/contents/$f?ref=main" > "$S/$f"
           done
-          python "$RUNNER_TEMP/open_defects.py" --file "$RUNNER_TEMP/open-defects.json" --regressions "$RUNNER_TEMP/regressions.json" --kind release
+          python "$S/tools/open_defects.py" --file "$S/tools/open-defects.json" --regressions "$S/tools/regressions.json" --kind release
 
       - name: the number is the engine's
         shell: bash
@@ -199,8 +230,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      contents: read
       actions: read
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: the files the line's run built and signed
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -224,6 +257,11 @@ jobs:
           echo "the index does not serve the signed files of invisible-playwright-mcp $VERSION" >&2
           diff want.txt have.txt >&2
           exit 1
+      - name: the simple index lists the version
+        shell: bash
+        env:
+          VERSION: ${{ needs.already-published.outputs.version }}
+        run: python3 scripts/ci_index_wait.py "invisible-playwright-mcp==$VERSION"
 
   # The Official MCP Registry lists this server from `server.json`, and the
   # entry names a version, so a release that does not also publish here leaves
