@@ -58,3 +58,13 @@ def test_a_push_to_an_engine_line_runs_the_round_and_signs_it():
 def test_the_release_page_is_published_only_once_it_is_filled():
     page = _job("publish.yml", "release_page")
     assert page.index('gh release create "$TAG" --draft') < page.index("gh release upload") < page.index("--draft=false")
+
+
+def test_the_line_takes_built_files_on_their_build_signature_and_publish_compares_the_index():
+    start = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert "--signer-workflow oss-invisible/core/.github/workflows/ci.yml" in start and '--source-digest "$SHA"' in start
+    assert "verify-verdict@" not in start.split("\n  gate:\n")[0]
+    assert "--signer-workflow oss-invisible/playwright/.github/workflows/tests.yml" in start
+    gate = (ROOT / ".github/workflows/publish.yml").read_text(encoding="utf-8")
+    assert gate.index("what the line ran on is what the index serves") < gate.index("\n  upload:\n")
+    assert "for PAIR in core_run:core:invisible-core wrapper_run:playwright:invisible-playwright; do" in gate
