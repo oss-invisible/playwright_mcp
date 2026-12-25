@@ -2,7 +2,7 @@
   "line": "engine/firefox-79-prova",
   "run_id": 51698951448,
   "series_sha": "12839c1e8bd603b2ee1421d1b5d87e227377a926",
-  "core_sha": "9f48c09e64955e12fc4b0113c5f59eacf8773d1e",
+  "core_sha": "34f2de5efbf6747467ff2f36b89dac1173ec5f8d",
   "seal_tag": "firefox-79-candidate",
   "systems": {
     "linux-x86_64": {
@@ -16,6 +16,6 @@
   },
   "core_run": 51704920848,
   "core_commit": "9f48c09e64955e12fc4b0113c5f59eacf8773d1e",
-  "wrapper_run": 51704825910,
-  "wrapper_commit": "598df29a7f603b7c0fa899d56ba281a0c5a54b0b"
+  "wrapper_run": 51705056582,
+  "wrapper_commit": "83af3c01b1fb5caccb2eb6547e537c1b834aacbb"
 }
