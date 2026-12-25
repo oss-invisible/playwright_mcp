@@ -16,10 +16,13 @@ def test_the_gate_waits_for_every_job_of_the_round():
     needs = re.search(r"(?m)^    needs: \[(.*)\]$", jobs["gate"]).group(1).split(", ")
     assert sorted(needs) == sorted(set(jobs) - {"gate"})
     assert "    if: always()\n" in jobs["gate"]
-    assert 'select(.value.result != "success")' in jobs["gate"]
+    assert re.search(r"(?m)^      - uses: oss-invisible/core/\.github/actions/verdict@[0-9a-f]{40}$", jobs["gate"])
+    assert "\n          needs: ${{ toJSON(needs) }}\n" in jobs["gate"]
+    assert "\n      actions: read\n" in jobs["gate"]
 
 
 def test_only_the_version_job_may_be_skipped():
     jobs = _jobs()
     assert [name for name, body in jobs.items() if name != "gate" and re.search(r"(?m)^    if:", body)] == ["version"]
-    assert re.findall(r'\.key == "([a-z-]+)"', jobs["gate"]) == ["version"]
+    declared = re.findall(r"(?m)^          declared-skips: (.*)$", jobs["gate"])
+    assert declared == ["${{ github.event_name != 'pull_request' && 'version' || '' }}"]

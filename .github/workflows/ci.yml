@@ -284,20 +284,16 @@ jobs:
   # run proved nothing. The one declared skip is `version` outside a pull request.
   gate:
     needs: [english, lint, test, releases, e2e, build, bundle, version, noreply-identity, content]
-    # A job whose needs failed is skipped, and a skipped required check counts
-    # as green: always() makes it run.
+    # A job whose needs failed is skipped, and a skipped required check counts as green: always() makes it run.
     if: always()
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
-      - name: refuse unless every job succeeded
-        env:
-          NEEDS: ${{ toJSON(needs) }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
-          bad=$(jq -r --arg event "$EVENT" 'to_entries[]
-            | select(.value.result != "success")
-            | select((.key == "version" and .value.result == "skipped" and $event != "pull_request") | not)
-            | .key' <<<"$NEEDS")
-          if [ -n "$bad" ]; then echo "red: not a success: ${bad//$'\n'/ }"; exit 1; fi
-          echo "ok"
+      # The one verdict of the product: every job of every attempt, a skip not declared here is red.
+      - uses: oss-invisible/core/.github/actions/verdict@a5929eb5397b791668ae30641a0253862a10085b
+        with:
+          needs: ${{ toJSON(needs) }}
+          # `version` judges a pull request only: elsewhere it is skipped, and that skip alone is declared.
+          declared-skips: ${{ github.event_name != 'pull_request' && 'version' || '' }}
