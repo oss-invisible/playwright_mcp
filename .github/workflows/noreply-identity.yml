@@ -1,6 +1,6 @@
 name: noreply-identity
 # Pushes the gate does not see: branches other than main and tags. Pull requests and
-# main go through the gate of content-gates.yml.
+# main go through the gate of ci.yml.
 on:
   push:
     branches-ignore: [main]
@@ -9,4 +9,4 @@ permissions:
   contents: read
 jobs:
   noreply-identity:
-    uses: oss-invisible/core/.github/workflows/noreply-identity.yml@main
+    uses: oss-invisible/core/.github/workflows/noreply-identity.yml@0f404757c8a9aabfe3f4ce5ddf8b17c8fe5eecc6 # main

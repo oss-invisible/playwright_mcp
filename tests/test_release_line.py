@@ -1,78 +1,18 @@
-"""A release is cut by a workflow: what `scripts/release_line.py` decides and what it refuses."""
-from __future__ import annotations
-
-import importlib.util
+"""Publishing is a promotion: publish.yml uploads the files an engine line proved and signed, and builds nothing."""
+import subprocess
+import shutil
+import os
 import re
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("release_line", ROOT / "scripts" / "release_line.py")
-rl = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(rl)
-
-ASKS = dict(sha="a" * 40, version="77.77.0", on_index=False, tag_commit=None, tag_is_ancestor=False)
-
-
-def test_a_number_the_index_does_not_serve_is_asked():
-    assert rl.decide(**ASKS)[0] is True
-    assert rl.decide(**{**ASKS, "tag_commit": "a" * 40})[0] is True
-
-
-@pytest.mark.parametrize("changed", [
-    {"on_index": True},
-    {"tag_commit": "b" * 40, "tag_is_ancestor": True},
-])
-def test_a_commit_that_asks_for_nothing_publishes_nothing(changed):
-    assert rl.decide(**{**ASKS, **changed})[0] is False
-
-
-def test_a_tag_outside_the_line_is_refused():
-    with pytest.raises(rl.Refused):
-        rl.decide(**{**ASKS, "tag_commit": "b" * 40})
-
-
-def _run(path, conclusion="success", status="completed", event="push", at="2026-12-23T10:00:00Z", number=1):
-    return dict(path=path, conclusion=conclusion, status=status, event=event, created_at=at, id=number)
-
-
-TESTS, GATES = rl.ROUNDS
-
-
-def test_every_round_green_is_ready():
-    assert rl.rounds_are_green([_run(TESTS), _run(GATES)])[0] is True
-    again = _run(GATES, at="2026-12-23T11:00:00Z", number=2)
-    assert rl.rounds_are_green([_run(TESTS), _run(GATES, "failure"), again])[0] is True
-
-
-@pytest.mark.parametrize("last", [
-    _run(GATES, "failure"),
-    _run(GATES, "cancelled"),
-    _run(GATES, None, status="in_progress"),
-])
-def test_a_round_that_is_not_green_publishes_nothing(last):
-    assert rl.rounds_are_green([_run(TESTS), last])[0] is False
-
-
-@pytest.mark.parametrize("runs", [[_run(TESTS)], [_run(TESTS), _run(GATES, event="pull_request")], []])
-def test_a_round_that_did_not_run_is_refused(runs):
-    with pytest.raises(rl.Refused):
-        rl.rounds_are_green(runs)
-
-
-def test_the_rounds_are_the_workflows_that_start_the_tag():
-    head = (ROOT / ".github" / "workflows" / "release-line.yml").read_text(encoding="utf-8")
-    names = [re.search(r"(?m)^name: (\S+)", (ROOT / path).read_text(encoding="utf-8")).group(1) for path in rl.ROUNDS]
-    assert f"    workflows: [{', '.join(names)}]\n" in head.replace("\r\n", "\n")
 
 
 def _job(name, job):
     """The lines of one job of a workflow, without comments (PyYAML is not a dependency of this package)."""
     text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8").replace("\r\n", "\n")
-    block = text.split(f"\n  {job}:\n", 1)[1]
     lines = []
-    for line in block.split("\n"):
+    for line in text.split(f"\n  {job}:\n", 1)[1].split("\n"):
         if re.match(r"  \S", line):
             break
         if not line.lstrip().startswith("#"):
@@ -80,37 +20,96 @@ def _job(name, job):
     return "\n".join(lines) + "\n"
 
 
-def _steps(body):
-    """{name: its lines} of the steps of a job that have a name."""
-    steps = body.split("\n    steps:\n", 1)[1]
-    out = {}
-    for step in re.split(r"(?m)^      - ", steps):
-        if step.startswith("name: "):
-            out[step.split("\n", 1)[0][len("name: "):]] = step
-    return out
+def _text(name):
+    return (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8").replace("\r\n", "\n")
 
 
-def test_the_tag_job_runs_only_for_a_green_run_of_this_repository_and_starts_publish():
-    job = _job("release-line.yml", "tag")
-    head = job.split("\n    steps:\n", 1)[0]
-    assert "github.event.workflow_run.conclusion == 'success'" in head
-    assert "github.event.workflow_run.event != 'pull_request'" in head
-    assert "github.event.workflow_run.head_repository.full_name == github.repository" in head
-    assert "release_line.py decide" in job and 'gh workflow run publish.yml --ref "$TAG"' in job
+def test_publish_uploads_the_proved_files_and_builds_nothing():
+    text, gate, upload = _text("publish.yml"), _job("publish.yml", "gate"), _job("publish.yml", "upload")
+    trigger = text.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+    assert 'branches: [main]' in trigger and "tags:" not in trigger
+    assert "python -m build" not in text
+    for asked in ("actions/verify-verdict@", "workflow: .github/workflows/ci.yml", "refs: refs/heads/engine/firefox-*",
+                  "open_defects.py", "does not serve the archive", "does not start with the number"):
+        assert asked in gate, asked
+    assert "    needs: [already-published, gate]\n" in upload
+    assert "name: package-dist" in upload and "run-id: ${{ needs.gate.outputs.run }}" in upload
+    # the tag is cut after the upload, in its own last job, on the commit that was published; a refused tag leaves
+    # the upload done, and that job is redone alone
+    assert "refs/tags" not in upload and "gh release" not in upload
+    after = _job("publish.yml", "release_page")
+    assert "    needs: [already-published, on-index]\n" in after
+    # the commit is the one whose tree built the very wheel the index serves; a tag already elsewhere is red
+    assert after.index("digests.sha256") < after.index('rev-parse "$SHA^{tree}"') < after.index('-f "ref=refs/tags/$TAG"') < after.index("gh release create")
+    assert '[ "$AT" = "$SHA" ] && exit 0' in after
+    assert text.count('-f "ref=refs/tags/$TAG"') == 1 and "gh-action-pypi-publish" not in after
 
 
-def test_publish_judges_a_tag_started_by_hand_like_a_pushed_one():
-    gate = _job("publish.yml", "gate")
-    step = _steps(gate)["the tag names the version being built"]
-    assert "\n        if: startsWith(github.ref, 'refs/tags/')\n" in step
-    assert not re.search(r"(?m)^\s+if:.*event_name == 'push'", gate)
+def test_the_tag_job_demands_a_green_gate_of_the_run_that_built_the_wheel():
+    job = (ROOT / ".github/workflows/publish.yml").read_text(encoding="utf-8").split("\n  release_page:\n", 1)[1]
+    assert job.index('select(.name == "gate")') < job.index('[ "$GATE" = success ]') < job.index('-f "ref=refs/tags/$TAG"')
 
 
-def test_a_list_of_runs_read_only_in_part_cuts_no_tag(monkeypatch):
-    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repo")
-    monkeypatch.setattr(rl, "pyproject_field", {"name": "p", "version": "77.77.0"}.get)
-    monkeypatch.setattr(rl, "git", lambda *a: "")
-    monkeypatch.setattr(rl, "is_on_index", lambda *a: False)
-    monkeypatch.setattr(rl, "gh", lambda *a: '{"total_count": 101, "workflow_runs": []}')
-    with pytest.raises(rl.Refused, match="101 runs"):
-        rl.cmd_decide(type("A", (), {"sha": "a" * 40})())
+def test_a_push_to_an_engine_line_runs_the_round_and_signs_it():
+    trigger = _text("ci.yml").split("\n  push:\n", 1)[1].split("\n  pull_request:", 1)[0]
+    assert '"engine/firefox-*"' in trigger
+    gate = _job("ci.yml", "gate")
+    assert "actions/attest-verdict@" in gate and "name: package-dist" in gate
+    assert gate.index("actions/verdict@") < gate.index("actions/attest-verdict@")
+
+
+def test_the_release_page_is_published_only_once_it_is_filled():
+    page = _job("publish.yml", "release_page")
+    assert page.index('gh release create "$TAG" --draft') < page.index("gh release upload") < page.index("--draft=false")
+
+
+def test_the_line_takes_built_files_on_their_build_signature_and_publish_compares_the_index():
+    start = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert "--signer-workflow oss-invisible/core/.github/workflows/ci.yml" in start and '--source-digest "$SHA"' in start
+    assert "verify-verdict@" not in start.split("\n  gate:\n")[0]
+    assert "--signer-workflow oss-invisible/playwright/.github/workflows/tests.yml" in start
+    gate = (ROOT / ".github/workflows/publish.yml").read_text(encoding="utf-8")
+    assert gate.index("what the line ran on is what the index serves") < gate.index("\n  upload:\n")
+    assert "for PAIR in core_run:core:invisible-core wrapper_run:playwright:invisible-playwright; do" in gate
+
+
+def test_the_open_defects_step_takes_every_file_the_series_tool_reads():
+    step = _job("publish.yml", "gate")
+    for f in ("tools/open-defects.json", "tools/regressions.json", "tools/open_defects.py", "tools/failure.py",
+              "docs/decisions/ci-14-the-regression-registry-and-the-known-defects.md"):
+        assert f in step
+    assert 'python "$S/tools/open_defects.py"' in step
+    call = step[step.index("- name: no known defect is open"):step.index("- name: the number is the engine's")]
+    assert "VERSION: ${{ needs.already-published.outputs.version }}" in call
+    assert '--kind release --release "${VERSION%%.*}"' in call
+
+
+def test_the_tag_finds_the_released_commit_under_the_commits_of_the_register(tmp_path):
+    """A hand run after the upload starts on a branch that moved: the walk of the workflow itself, on such a branch."""
+    job = _job("publish.yml", "release_page")
+    walk = job[job.index("for SHA in $(git rev-list --first-parent"):]
+    walk = walk[:walk.index("exit 1", walk.index("no commit of this branch")) + len("exit 1")]
+
+    def run(*args):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.autocrlf=false", *args],
+                              cwd=tmp_path, check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(name, subject):
+        (tmp_path / name).write_text(subject, encoding="utf-8")
+        run("add", name)
+        run("commit", "-q", "-m", subject)
+        return run("rev-parse", "HEAD")
+
+    run("init", "-q")
+    released = commit("package.txt", "the release")
+    tree = run("rev-parse", "HEAD^{tree}")
+    commit("ledger.json", "record 79.14.0 as published")
+    commit("set.json", "ci: the published set after 79.14.0")
+
+    git = Path(shutil.which("git")).resolve()
+    # on Windows the `bash` of PATH can be WSL's: take the one that comes with git
+    bash = next((str(p / "bin" / "bash.exe") for p in git.parents if (p / "bin" / "bash.exe").is_file()), "bash")
+    out = tmp_path / "out.txt"
+    env = dict(os.environ, TREE=tree, GITHUB_OUTPUT=out.as_posix(), VERSION="79.14.0")
+    subprocess.run([bash, "-c", "set -euo pipefail\n" + walk], cwd=tmp_path, env=env, check=True)
+    assert out.read_text(encoding="utf-8").strip() == "sha=" + released

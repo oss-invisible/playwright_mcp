@@ -207,7 +207,9 @@ def _seed_whose_first_pause(longer_than=None, shorter_than=None):
 async def _with_browser(url, body, seed=None):
     from invisible_playwright_mcp.mcp.plan import plan_session
     from invisible_playwright_mcp.mcp.session import StealthSession
-    session = StealthSession(**plan_session(seed=seed).kwargs)
+    # American English, and so the US keyboard: the keys the tests count are those of that keyboard. Without it the
+    # session takes its language and its keyboard from the country of the runner's address.
+    session = StealthSession(**plan_session(seed=seed).kwargs, locale="en-US")
     await session.start()
     try:
         await actions.navigate(session, url)
@@ -290,10 +292,8 @@ def test_a_store_that_answers_after_the_pause_is_said_and_not_retyped(url):
     said, got = _type(url, "#store", text, seed=seed, extra="?answer=%d" % int(pause * 1000 + 1500))
     # Shift is a key of its own, pressed around `@` and capitals as on a real
     # keyboard (invisible-core 39.35.0): one key per CHARACTER is the rest.
-    # The modifiers are keys of their own, and which one a character needs is
-    # the keyboard's: "@" is Shift+2 on the US keyboard and AltGr+2 on the
-    # Canadian French one. The session takes its keyboard from the country of
-    # the runner's address, so only the other keys are one per character.
+    # The modifiers are keys of their own ("@" is Shift+2 on the US keyboard the
+    # session declares), so only the other keys are one per character.
     keys = [key for k, i, _, key in got["events"]
             if k == "keydown" and key not in ("Shift", "AltGraph")]
     assert keys == list(text), "typed %r for %r" % (keys, text)
