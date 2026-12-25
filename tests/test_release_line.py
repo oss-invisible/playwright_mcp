@@ -109,6 +109,7 @@ def test_publish_judges_a_tag_started_by_hand_like_a_pushed_one():
     # No condition on the step, and a ref that is not a version tag is refused.
     assert not re.search(r"(?m)^\s+if:", step)
     assert 'if [[ "$GITHUB_REF" != refs/tags/v* ]]; then' in step
+    assert not re.search(r"(?m)^\s+if:.*event_name == 'push'", gate)
 
 
 def test_a_list_of_runs_read_only_in_part_cuts_no_tag(monkeypatch):
