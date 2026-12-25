@@ -79,6 +79,19 @@ interface shows, include a screenshot: this project has already had the case
 where five green tests passed while the pane showed a black rectangle, and the
 picture was the only thing that noticed.
 
+## Releases
+
+A version is proved on a line and published by promoting the files of that proof.
+
+- A push to `engine/firefox-N` runs the whole of `ci.yml` against the engine named by the line, builds the
+  wheel and sdist once, and `gate` signs its verdict on them.
+- A push to `main` runs `publish.yml`. It builds nothing for PyPI: it uploads the files signed for the same
+  tree, once the engine they were proved on is published and no known defect is open.
+- The tag `v<version>` and the release page, with the bundles, are cut after the upload. If only that job is red,
+  the package is on PyPI: run `publish.yml` by hand and it redoes them.
+- `ci/engine-candidate.json` lives on an engine line only, and leaves `main` in a pull request right after the
+  upload: `tests/test_the_engine_pointer_lives_only_on_a_line.py` holds it.
+
 ## Opening an issue
 
 Use one of the [templates](https://github.com/oss-invisible/playwright_mcp/issues/new/choose).

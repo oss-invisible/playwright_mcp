@@ -249,6 +249,10 @@ invisible-playwright-mcp = "invisible_playwright_mcp.cli:main"
 [tool.hatch.build.targets.wheel]
 packages = ["src/invisible_playwright_mcp"]
 
+# The pointer of an engine line is never part of what is published.
+[tool.hatch.build.targets.sdist]
+exclude = ["ci/engine-candidate.json"]
+
 [tool.pytest.ini_options]
 # ⛔ SO A CHECKOUT GATES ITSELF. Without this, pytest imports whatever the
 # interpreter's installation points at, which is not necessarily this tree:
