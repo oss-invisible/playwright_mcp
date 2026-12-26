@@ -80,11 +80,13 @@ image before it leaves your machine, which is the standing rule in
 **What the reads do with a field you filled.** `browser_snapshot` and
 `browser_read_html` never return the value of a password box, or of a field
 whose `autocomplete` names a secret (`current-password`, `new-password`,
-`one-time-code`, `cc-csc`): they show eight dots, which says the field is filled
-and nothing about what with. That still covers a password a "show" button has
+`one-time-code`, `cc-number`, `cc-csc`): they show eight dots, which says the field
+is filled and nothing about what with. For a card number they also say how many
+digits it holds, never which. That rule still covers a password a "show" button has
 turned into plain text, as long as the field carries the token. A field switched
-to text with no token reads like any other text box, and its value comes back. A
-screenshot paints whatever the page paints.
+to text with no token, or a card number field with no `autocomplete`, reads like
+any other text box, and its value comes back. A screenshot paints whatever the
+page paints.
 
 ## What not to bother with
 
