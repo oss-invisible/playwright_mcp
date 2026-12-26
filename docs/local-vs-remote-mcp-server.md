@@ -56,8 +56,11 @@ processes**, and one second after that client detached it held **1**. The
 browsers a second client was still using would have gone with them.
 
 Nothing in the protocol is wrong here, and nothing in the SDK is wrong either.
-Per-client is the correct scope for an HTTP session. The bug is entirely in the
-assumption that a lifecycle hook means the same thing on both bindings because
+Per-client is the correct scope for an HTTP session. The current revision of the
+specification, 2026-07-28, removes protocol-level sessions altogether; this
+server still runs on the 1.x line of the Python SDK, which speaks the earlier
+`initialize` handshake, so what is described here is what it does today. The bug
+is entirely in the assumption that a lifecycle hook means the same thing on both bindings because
 the tools do. **When you move a server to HTTP, audit every piece of state whose
 lifetime you tied to a connection**, and expect the audit to find something.
 
@@ -115,7 +118,8 @@ what the server does.
 
 ## Sources
 
-- [The MCP transports overview](https://modelcontextprotocol.io/docs/concepts/transports), retrieved 2026-09-13, for the two standard bindings, the wording on bindings versus semantics, and backward compatibility with earlier revisions.
+- [The MCP transports overview, revision 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports), retrieved 2026-12-26, for the two standard bindings, the wording on bindings versus semantics, and backward compatibility with earlier revisions.
+- [The changelog of that revision](https://modelcontextprotocol.io/specification/2026-07-28/changelog), retrieved 2026-12-26, for the removal of protocol-level sessions and of the handshake, and the deprecation of HTTP+SSE.
 - This project's own server: the per-client lifespan behaviour and the 7-to-1 process measurement are recorded beside the code that handles it in `src/invisible_playwright_mcp/mcp/server.py`; the 180-second stdin measurement was taken on Linux on 2026-09-06.
 
 ---

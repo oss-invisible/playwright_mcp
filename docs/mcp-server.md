@@ -37,15 +37,16 @@ all three are in invisible_playwright_mcp's README. AdaL registers it with one
 slash command typed inside a running session, so there is no file to open, and
 [its page](how-to-let-adal-cli-use-a-browser.md) carries the line. The
 rest take a config file, and the file is not the same
-everywhere: **three different top-level keys, and one of them is not even
-JSON.** Find yours below. The block only tells the client how to start the
+everywhere: **not every client names the block the same way, and one of them is
+not even JSON.** Find yours below. The block only tells the client how to start the
 server; installing `uv` comes first, as invisible_playwright_mcp's README shows. The engine, the
 server downloads on its own the first time it starts, and `browser_open`
 reports the progress until it is there.
 
 ### If your client takes a config file
 
-**Most use a top-level `mcpServers`** - Claude Desktop, Cursor, Windsurf, Cline:
+**Most use a top-level `mcpServers`** - Claude Desktop, Cursor, Devin Desktop
+(formerly Windsurf), Cline:
 
 ```json
 {
@@ -63,7 +64,7 @@ reports the progress until it is there.
 | Claude Desktop (macOS) | `~/Library/Application Support/Claude/claude_desktop_config.json` |
 | Claude Desktop (Windows) | `%APPDATA%\Claude\claude_desktop_config.json` |
 | Cursor | `.cursor/mcp.json` in the project, or `~/.cursor/mcp.json` for every project |
-| Windsurf | `~/.codeium/windsurf/mcp_config.json` |
+| Devin Desktop | `.devin/mcp_config.json` in the project, or `~/.config/devin/mcp_config.json` (`%APPDATA%\devin\mcp_config.json` on Windows) |
 | Cline | `~/.cline/data/settings/cline_mcp_settings.json`, or the **Configure MCP Servers** button in its MCP panel, which opens whichever file your version uses |
 
 **Zed calls the key `context_servers`**, not `mcpServers`, in
@@ -80,19 +81,29 @@ reports the progress until it is there.
 }
 ```
 
-**VS Code calls it `servers`**, in `.vscode/mcp.json` for a workspace:
+**VS Code** (GitHub Copilot) reads `.mcp.json` at the root of a workspace, or
+`~/.copilot/mcp-config.json` for every project, and each entry also lists which
+tools to expose:
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "stealth": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["invisible-playwright-mcp"]
+      "args": ["invisible-playwright-mcp"],
+      "tools": ["*"]
     }
   }
 }
 ```
+
+`.vscode/mcp.json` with a `servers` key belongs to VS Code's Local harness,
+which is deprecated and due to be removed in February 2027. Copilot does not
+read that file directly: the editor can forward an eligible definition to a
+Copilot session (one that uses `${input:...}` or `${command:...}` is not
+eligible), and a new setup belongs under `mcpServers` in `.mcp.json` or
+`~/.copilot/mcp-config.json`.
 
 **Codex uses TOML**, in `~/.codex/config.toml`:
 
@@ -134,10 +145,12 @@ environment the client was started in: export the variable, then start the
 client.
 
 ⛔ **"Added" is not "connected".** Every one of these writes a config entry
-without running anything, so a typo, a missing `uv`, or the first-run browser
-download all surface later as a server that will not start. Check before you
-trust it: `claude plugin list`, `codex mcp list`, `gemini extensions list`, or
-your client's MCP panel.
+without running anything, so a typo or a missing `uv` surfaces later as a
+server that will not start. Check before you trust it: `claude plugin list`,
+`codex mcp list`, `gemini extensions list`, or your client's MCP panel. The
+first-run browser download is not one of those causes: the server starts it in
+the background, and until it is done `browser_open` answers with the progress
+and asks to be called again.
 
 ## Settings
 
@@ -388,7 +401,7 @@ with text only.
 | `browser_read_html` | `mode`: `form` (default), `text`, `full` | The page's HTML reduced to what is worth reading: `form` keeps the interactive surface and the text explaining it, `text` the prose alone, `full` the structure with the noise removed. Not capped, on purpose: cutting markup in the middle leaves tags that mean nothing, so on a large page the answer is long. |
 | `browser_take_screenshot` | none | A screenshot of the page, as an image. |
 | `browser_watch` | none | The whole browser window as a person at the machine sees it: tab strip, address bar, page and the pointer, from a live capture the session keeps running on the active tab. A capture that stops delivering, as it does when a headed window is minimised, is started again on the next look; if the window cannot be captured the tool says so rather than answering an old picture. |
-| `browser_network` | `url_contains=null`, `resource_types=null`, `since_id=null`, `include_bodies=false`, `max_entries=50` | Network entries, oldest-first, with `next_since_id`, lifetime eviction count `dropped`, capacity and byte caps. Request bodies are never returned. No request is sent or replayed. |
+| `browser_network` | `url_contains`, `resource_types`, `methods`, `since_id`, `include_bodies=false`, `include_headers=false`, `include_preflight=false`, `strip_query=false`, `max_entries=50`, `max_bytes` | Network entries, oldest-first, with `next_since_id`, `more`, lifetime eviction count `dropped`, capacity and byte caps. Headers and `OPTIONS` requests are left out unless asked for. Request bodies are never returned. No request is sent or replayed. |
 | `browser_network_clear` | none | Clears only this browser's captured history and pending body reads. Recording continues, IDs are never reused, and the lifetime eviction count remains. Does not touch the page. |
 
 Network recording starts when the browser opens, before its first navigation.
@@ -404,8 +417,9 @@ without: a password or a token a page sends for the user does not enter the
 conversation, so only its size and content type are kept.
 
 Entries include epoch-millisecond `started`, method, URL, resource type, frame
-URL (`page`), request/response headers, status/text, failure and elapsed
-`duration_ms`. Response bodies are read only for xhr, fetch and document, after
+URL (`page`), status/text, failure and elapsed `duration_ms`, plus
+request and response headers when `include_headers` is true or names the
+headers you want. Response bodies are read only for xhr, fetch and document, after
 request completion. Four reads run concurrently, with at most the entry
 capacity in flight/queued and a ten-second deadline including queue time.
 Unavailable bodies carry a reason in `response_body_state`. Binary or
@@ -431,9 +445,9 @@ Filters combine; `resource_types=[]` selects nothing. Results return the first
 `max_entries` matches in capture order; continue with `since_id=next_since_id`.
 The cursor is null when no entry matched; retain your previous cursor then.
 Pending entries can change after being returned: reread without `since_id` to
-collect completed bodies. Clear does not count as eviction. Network JSON uses
-its entry/body limits rather than the text tools' 6000-character preview
-envelope, so large POSTs keep their structured entries and cursors.
+collect completed bodies. Clear does not count as eviction. One answer is
+also held to a byte budget, 256 KiB by default and at most (`max_bytes` lowers
+it): when it is reached, `more` is set and `next_since_id` continues from there.
 
 The selectors a snapshot hands out are built to match exactly one element, and
 that is the reason to pass them verbatim rather than writing your own: measured
@@ -457,8 +471,14 @@ so.
 | `browser_type` | `selector`, `text` | Types into a field, replacing whatever it holds: every character is a real key at the browser's human pace, after the pause a person takes once the field has the focus. The answer says what the field kept: all of it, the start a maxlength allowed, the text as the page reformatted it, nothing because the page took it out (a chip field), or one character because the page moved the focus on (a code split across boxes). Nothing is typed twice on its own. A text that takes longer than one answer may wait goes on typing in the background: actions on that browser are refused with how far it has got, reads still work, and `browser_status` says when it is done. |
 | `browser_select_option` | `selector`, `value` | Chooses an option in a `<select>`, by its visible label or by its value. |
 | `browser_upload_files` | `selector`, `paths` | Attaches local files to a file input the way a person picks them: the input, or the button or label that opens its chooser, is clicked with the real pointer and the chooser is answered with `paths`. A hidden input is opened by clicking its label; one that is only transparent, laid over its drop zone, is clicked itself where the pointer lands on it and not on a label. With neither it is refused with a request for the button that opens it: a hidden input is never fed files no click opened. The chooser is answered after the time a person takes to pick a file. Off unless `INVISIBLE_MCP_UPLOAD_DIRS` names the directories files may come from (absolute, separated by `:`, `;` on Windows); a path must be a regular file inside one of them, under no hidden directory, at most 50 MB, and on Windows never an alternate data stream (`a.pdf:Zone.Identifier`). The private copies sent to the browser are removed when it closes. |
+| `browser_drag` | `strokes` | Presses, moves and releases the pointer along one or more strokes, each a list of at least two `[x, y]` viewport waypoints, lifting between strokes, and returns a screenshot. For signature pads and multi-segment drags. |
 | `browser_press_key` | `key` | Presses a key on whatever has focus: `Enter`, `Tab`, `Escape`, `ArrowDown`, `Control+a`, or a single character. |
 | `browser_evaluate` | `expression` | Runs JavaScript to **read** from the page and returns the result as JSON: a computed style, a value held in a framework's state, the length of a list. |
+
+`browser_read_text`, `browser_read_html`, `browser_click`, `browser_type`,
+`browser_select_option`, `browser_upload_files` and `browser_evaluate` also take
+`frame`, for a control or a passage inside an iframe: pass the value the
+snapshot reports for that element.
 
 `browser_click_at` takes coordinates relative to the **viewport**, not to the
 page, so the ones in a snapshot go stale the moment anything scrolls: a click, a
@@ -534,7 +554,11 @@ shows the live page beside the conversation.
 - Up to two browsers per server process, `main` and `support`, one page each.
   A third identity needs a second server.
 
+**See also:** [the Windows side-by-side error under Claude Desktop](claude-desktop-mcp-side-by-side-configuration-is-incorrect.md) and
+[how to update a server started with uvx](uvx-runs-an-old-version-of-an-mcp-server.md).
+
 ## License
 
-[MIT](https://github.com/oss-invisible/playwright_mcp/blob/main/LICENSE),
-the same as the engine it wraps.
+The server is [MIT](https://github.com/oss-invisible/playwright_mcp/blob/main/LICENSE).
+The engine underneath has its own licence: see the
+[LICENSE of invisible-playwright](https://github.com/oss-invisible/playwright/blob/main/LICENSE).

@@ -49,7 +49,8 @@ STEALTHFOX_PROXY=http://user:pass@your-proxy-host:8080
 Bring your own exit: the variable takes a URL and the project does not supply
 one. Per browser rather than per process, `browser_open` takes a `proxy`
 argument, so a single session can hold one browser on one country and a second
-on another, which is what a comparison actually wants.
+on another, which is what a comparison actually wants. There are two browsers,
+`main` and `support`, so two countries is the most that are open at once.
 [The MCP server page](mcp-server.md) has the full list of settings and what each
 one overrides.
 
@@ -83,8 +84,8 @@ nothing about it looks wrong.
 
 ## A task that works
 
-> Open a browser for each of these three exits: France, Germany, Spain. On each
-> one, go to the product page below, and before reading anything confirm the
+> Take these three exits in turn: France, Germany, Spain. For each one, call
+> browser_open with that proxy, go to the product page below, and before reading anything confirm the
 > currency and the country shown in the footer. Then record the displayed price,
 > the currency, whether tax is stated as included, and the earliest delivery date
 > offered. Write one row per country to markets.csv, including the confirmation
@@ -121,9 +122,9 @@ explicitly.
 only some read the header. Changing one of the four in isolation produces a
 combination you did not intend.
 
-**Can I check several countries at once?** Yes. `browser_open` takes a proxy per
-browser, so one session can hold one browser per market, which is also the only
-honest way to compare them at the same moment.
+**Can I check several countries at once?** Two. `browser_open` takes a proxy per
+browser, and there are two browsers, `main` and `support`. For more markets,
+reopen them one exit after another.
 
 **Do I need a proxy for this?** For a different country, yes, and you bring your
 own. Without one the session goes out from your own address and you get your own
@@ -137,7 +138,7 @@ the same page changing by country is a source of false movement.
 
 ## Sources
 
-- The settings named here are this project's own, read from [the MCP server page](mcp-server.md) and confirmed against the running server's tool list on 2026-09-17: `browser_open` accepts `browser`, `seed`, `proxy` and `profile`.
+- The settings named here are this project's own, read from [the MCP server page](mcp-server.md) and confirmed against the server's tool definitions on 2026-12-26: `browser_open` accepts `browser`, `seed`, `proxy` and `profile`.
 - No proxy provider is named anywhere on this page, deliberately. The variable takes any URL and the choice is yours.
 
 ---

@@ -17,8 +17,8 @@ So the first decision is which read to ask for, and it is not the cheapest one.
 
 `browser_read_html` keeps cells as cells and rows as rows. On a small page it
 costs about 1.3 times the plain text; on a long one it was the **largest** text
-payload of the four reads, because it does not truncate where the text read does.
-Both measurements are on
+payload of the four reads, because the server puts no ceiling on any read and the
+markup adds to every byte of the text. Both measurements are on
 [text, HTML, snapshot or screenshot](what-should-the-agent-read.md).
 
 That matters here more than elsewhere, because tables are exactly the pages that

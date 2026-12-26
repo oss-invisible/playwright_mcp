@@ -26,8 +26,9 @@ which is the one place they are kept current.
 ## The two lines
 
 Two prerequisites, same as everywhere in this project: Python 3.11 or newer on
-Windows (x86_64) or Linux (x86_64, arm64) - macOS is not supported, the last
-engine build for it was `firefox-20` - and [uv](https://docs.astral.sh/uv/),
+Windows (x86_64) or Linux (x86_64) - macOS is not supported (the last engine
+build for it was `firefox-20`), and neither is Linux arm64 (last build
+`firefox-55`) - and [uv](https://docs.astral.sh/uv/),
 because the plugin runs the server with `uvx`. Then, once:
 
 ```bash
@@ -43,7 +44,7 @@ plugin brings two things: the MCP server, started as `uvx invisible-playwright-m
 nothing to clone or pip-install first; and a `setup` skill that knows about
 the engine download below, so Claude can walk you through it when
 `browser_open` reports that the download failed. Start a fresh Claude Code session
-afterwards if one was already open, and `/plugin` should list `invisible_playwright_mcp` as
+afterwards if one was already open, and `/plugin` should list `invisible-playwright-mcp` as
 installed, with its server among the connected ones in `/mcp`.
 
 If you registered the server by hand before the plugin existed, as an MCP
@@ -54,7 +55,7 @@ one or the other, not both, or every tool shows up twice.
 ## First run: the download the server does on its own
 
 Installing the server does not install the browser. The engine is a patched
-Firefox of roughly a quarter of a gigabyte, and the server downloads it the
+Firefox, a download of a few hundred megabytes, and the server fetches it the
 first time it starts, from the moment Claude Code connects it - so by the time
 you type a first browsing prompt, it is usually there. If it is not yet,
 `browser_open` does not sit there: it answers with how far the download is and
@@ -150,7 +151,7 @@ interface and CLI, where invisible_playwright_mcp must bring a model. In Claude 
 the model.
 
 **Why does the first browsing request say the engine is downloading?** The
-engine, about a quarter of a gigabyte, is downloaded by the server itself when
+engine, a few hundred megabytes, is downloaded by the server itself when
 it starts, and `browser_open` reports the progress rather than waiting. Run
 `uvx invisible-playwright fetch` once in a terminal to do it up front instead.
 
@@ -158,8 +159,8 @@ it starts, and `browser_open` reports the progress rather than waiting. Run
 engine, same tools. The interface is just another MCP client of it, with no
 privileged access.
 
-**Does it work on macOS?** No. The engine ships for Windows and Linux only;
-the last macOS build was `firefox-20`.
+**Does it work on macOS?** No. The engine ships for Windows and Linux on x86_64
+only; the last macOS build was `firefox-20`.
 
 **Can Claude Code and the invisible_playwright_mcp UI share the setup?** The downloaded engine
 is cached once and shared. The server process itself is per-client - each
@@ -175,16 +176,16 @@ arithmetic measured on this one.
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-12-26.
 
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), this repository's
-  README (the verbatim install commands, the prerequisites and platforms, the
-  engine download and prefetch, "anything the interface can do, your assistant
-  can do too"), its `.claude-plugin/` (the plugin manifest and the marketplace
-  file the first command registers) and source: `src/invisible_playwright_mcp/link.py` and `src/invisible_playwright_mcp/web.py` (the
-  interface reaching the browser over MCP as an ordinary client),
-  `src/invisible_playwright_mcp/actions_help.py` (the tool names above), and `pyproject.toml`
-  (the engine version floor, and the server that ships inside the package since 0.10.0).
+  README (the install commands), its `.claude-plugin/` (the plugin manifest and
+  the marketplace file the first command registers) and source:
+  `src/invisible_playwright_mcp/link.py` and `routes.py` (the interface reaching
+  the browser over MCP as an ordinary client), `actions_help.py` (the tool names
+  above), and `pyproject.toml` (Python 3.11 or newer, the engine version floor).
+- [oss-invisible/playwright](https://github.com/oss-invisible/playwright), its
+  README, for the supported platforms and the engine download.
 - [The MCP server page](mcp-server.md),
   the server itself: config blocks for other clients, server-side options, and
   the current tool list.
@@ -193,10 +194,12 @@ All retrieved 2026-09-03.
 [running invisible_playwright_mcp with Cursor](how-to-add-a-browser-to-cursor-as-an-mcp-server.md),
 [how to extract data to CSV with an AI agent](how-to-extract-data-to-csv-with-an-ai-agent.md),
 and [browser problem or model problem?](browser-problem-or-model-problem.md).
+Also: [a tool call that ends in -32001](mcp-error-32001-request-timed-out.md) and
+[setting variables for an MCP server](mcp-server-not-getting-environment-variables.md).
 
 ---
 
 *From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. Claude Code is
 the shortest route into this browser - a plugin, against a config file
-everywhere else - and the README calls the engine fetch "the download nobody
-warns you about", so consider yourself warned.*
+everywhere else - and the one step that takes real time is the engine
+download on first run.*

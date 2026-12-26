@@ -32,7 +32,7 @@ fastest known way to lose an account. Nothing below applies to it.
 Where a platform gives you a supported way to publish, that is the right tool:
 free or cheap, documented, stable, and inside the terms instead of adjacent to
 them. The facts below were checked against each platform's own documentation
-on 2026-09-03.
+on 2026-12-26.
 
 | Platform | Posting API | The fact that decides it |
 |---|---|---|
@@ -43,7 +43,7 @@ on 2026-09-03.
 | Facebook personal profile | No | the user feed edge does not accept creation |
 | Instagram professional account | Yes | media container plus `media_publish`, 100 API-published posts per 24 hours |
 | Instagram personal account | No | the publishing API covers professional accounts |
-| X | Yes | `POST /2/tweets`, pay-per-usage pricing, $0.015 per standard post |
+| X | Yes | `POST /2/tweets`, pay-per-usage pricing, $0.015 per post and $0.200 for one that carries a URL |
 
 Read the first three rows again, because they are the ones this page exists to
 say plainly. Threads has an official publishing API with a quota - 250
@@ -77,9 +77,9 @@ use.
 
 The category has an open-source end worth knowing about:
 [Postiz](https://github.com/gitroomhq/postiz-app), AGPL-3.0, self-hostable,
-describing itself as "An alternative to: Buffer.com, Hypefury, Twitter
-Hunter, etc..." and sitting at roughly 35 thousand GitHub stars as of this
-writing. If you want scheduling without a SaaS subscription, that is the
+describing itself as "a social media management platform for scheduling,
+automating, and analyzing your content" and sitting at roughly 44 thousand
+GitHub stars as of 2026-12-26. If you want scheduling without a SaaS subscription, that is the
 shape of thing to evaluate.
 
 To be clear about what this wiki's own tool is not: invisible_playwright_mcp is not a
@@ -109,10 +109,11 @@ architecture gives it exactly two honest advantages:
 And the honest costs, stated with the same bluntness: an agent spends model
 tokens and minutes where an API spends a fraction of a cent and milliseconds.
 Web composers are exactly the custom widgets
-[the forms page](ai-agent-fill-out-forms.md) warns about. Media is a hard
-boundary today: invisible_playwright_mcp's toolset has no file-upload action, so a post that
-needs a photo or video attached needs your hands for that step - the
-platform pages spell out what that means per site. And an agent posting at
+[the forms page](ai-agent-fill-out-forms.md) warns about. Media needs one
+extra setting: the server attaches files with `browser_upload_files`, only from
+folders you name in `INVISIBLE_MCP_UPLOAD_DIRS`, and uploads are off until you
+name one ([how that works](uploading-a-file-with-an-ai-agent.md)). Check the
+preview before you submit. And an agent posting at
 volume is indistinguishable from the behavior platforms ban, which is why
 volume is out of scope here in the first place.
 
@@ -153,10 +154,10 @@ The register matters: your own content on your own account with human review
 is the defensible end of the spectrum; scaled engagement automation is the
 banned end. Account risk is yours either way, and the pages say so plainly.
 
-**Can the agent attach images to posts?** Not by itself today: invisible_playwright_mcp's tool
-vocabulary has no file-upload action. Text and link posts are within reach;
-media posts need your hands for the file-picker step. The Instagram page
-covers the hardest version of this, since Instagram posts require media.
+**Can the agent attach images to posts?** Yes, with `browser_upload_files`,
+from folders you have listed in `INVISIBLE_MCP_UPLOAD_DIRS`; uploads are off
+until you list one. The [upload page](uploading-a-file-with-an-ai-agent.md) has
+the settings and the refusals. Read the preview before anything goes out.
 
 **Is invisible_playwright_mcp a Buffer alternative?** No. invisible_playwright_mcp is a browser agent, not a
 scheduler: no calendar, no queue, no account connections. If you want an
@@ -165,7 +166,7 @@ that need a real browser and a person in the loop.
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-12-26.
 
 - [Threads API overview](https://developers.facebook.com/docs/threads/overview),
   for the `threads_publish` endpoint and the 250 posts per 24 hours cap.
@@ -178,7 +179,7 @@ All retrieved 2026-09-03.
   for Page publishing and for the personal-profile edge not accepting creation.
 - [Instagram platform: content publishing](https://developers.facebook.com/docs/instagram-platform/content-publishing),
   for the professional-account endpoints and the 100 posts per 24 hours limit.
-- [X API: creation of a post](https://docs.x.com/x-api/posts/creation-of-a-post)
+- [X API: create a post](https://docs.x.com/x-api/posts/create-post)
   and [X API pricing](https://docs.x.com/x-api/getting-started/pricing), for
   `POST /2/tweets` and the pay-per-usage rates.
 - [Postiz on GitHub](https://github.com/gitroomhq/postiz-app), for the
@@ -192,7 +193,6 @@ rest of [Using the Agent](guides-using-the-agent.md).
 
 ---
 
-*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. The maintainer
-posts release announcements through the platforms' own tools and reads
-everything before it ships; the agent earns its keep on the surfaces that
-never got an API.*
+*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. Where a
+platform has an official posting route, use it and read everything before it
+ships; an agent earns its keep on the surfaces that never got an API.*

@@ -1,6 +1,6 @@
 ---
 title: "A browser MCP server in GitHub Copilot: setup and limits"
-description: "Give Copilot's agent mode a real browser through MCP. The config block, why isolated matters more in an editor, and the tool budget nobody warns about."
+description: "Give Copilot's agent a real browser through MCP. The config block, why isolated matters more in an editor, and what the tool list costs."
 parent: "Using the Agent"
 nav_order: 35
 ---
@@ -14,30 +14,40 @@ two of the defaults that are fine elsewhere are wrong here.
 
 ## The setup
 
-Copilot reads MCP servers from a workspace file, `.vscode/mcp.json`, or from
-your user settings if you want it in every project. The block is the same shape
-every client uses: a command and its arguments.
+In current VS Code, Copilot's own MCP servers live in `.mcp.json` at the root of
+the workspace, or in `~/.copilot/mcp-config.json` if you want them in every
+project. The top-level key is `mcpServers`, and each entry names a command, its
+arguments and which of its tools to expose.
 
 For Microsoft's server:
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "playwright": {
+      "type": "stdio",
       "command": "npx",
-      "args": ["@playwright/mcp@latest", "--isolated"]
+      "args": ["-y", "@playwright/mcp@latest", "--isolated"],
+      "tools": ["*"]
     }
   }
 }
 ```
 
+Older guides still point to a different file. `.vscode/mcp.json` with a
+`servers` key belongs to VS Code's Local harness, which is deprecated and due
+to be removed in February 2027. Copilot does not read that file directly: the
+editor can forward an eligible definition to a Copilot session (one that uses
+`${input:...}` or `${command:...}` is not eligible), and a new setup belongs
+under `mcpServers` in `.mcp.json` or `~/.copilot/mcp-config.json`.
+
 For this project's server the block is in
 [the MCP server](mcp-server.md), which also lists the settings and every tool
 with what it returns.
 
-Then switch Copilot Chat to **agent mode**. Ask mode does not call tools, and
-this is the single most common reason people conclude the server is not working
-when it is registered correctly.
+Then, in the chat input, choose the **Copilot** harness and the **Agent** role.
+**Ask** is meant for read-only questions; **Agent** is the one that uses tools
+to get something done.
 
 ## Why `--isolated` matters more in an editor
 
@@ -51,13 +61,14 @@ two assistants at once without noticing.
 If you need to be logged in, prefer `--storage-state` over a shared persistent
 profile, for the same reason.
 
-## The tool budget, which nobody warns about
+## The tool budget
 
-A browser server adds twenty-odd tool descriptions to the model's context on
-every turn, and in an editor you probably already have several servers
-registered. Copilot has a ceiling on how many tools it will offer at once, and
-crossing it means some of them stop being available without a message that says
-so.
+A browser server adds twenty-odd tool descriptions for the model to choose from,
+and in an editor you probably already have several servers registered. There is
+a hard ceiling too: VS Code documents the error **Cannot have more than 128
+tools per request** for Local-harness requests, and its remedy is **Configure
+Tools**. In the Copilot format, the `tools` list of a server entry limits which
+of its tools are exposed.
 
 The size of one browser server, measured on ours on 2026-11-24: **20 tools,
 11,565 characters of description, 4,718 tokens per turn** once each tool's
@@ -88,8 +99,8 @@ guess what the page must look like rather than opening it.
 - **Give it a stopping condition.** Same as anywhere else, and worse here,
   because an editor session is long and nobody is watching token spend.
   [Playwright MCP best practices](playwright-mcp-best-practices.md) has the rest.
-- **Point it at your dev server, not production.** Obvious, routinely ignored,
-  and the reason an agent once filled in a real form.
+- **Point it at your dev server, not production.** Obvious and routinely
+  ignored.
 
 ## When the browser is the wrong tool here
 
@@ -105,20 +116,23 @@ Playwright test instead and let the CLI run it.
 
 ## Short answers to the questions that lead here
 
-**Does Copilot support MCP?** Yes, in agent mode. Ask mode does not call tools.
+**Does Copilot support MCP?** Yes. Use the **Agent** role; **Ask** is for
+read-only questions.
 
-**Where does the config go?** `.vscode/mcp.json` for one workspace, user
-settings for all of them.
+**Where does the config go?** `.mcp.json` at the workspace root for one
+project, `~/.copilot/mcp-config.json` for all of them.
 
-**Why does Copilot not use the browser tools?** Almost always: not in agent
-mode, or the tool ceiling is hit because several servers are registered.
+**Why does Copilot not use the browser tools?** Check that the role is
+**Agent**, that the server started, and that its tools are selected in
+**Configure Tools**.
 
 **Can I use this with a local dev server?** Yes, and it is the best use of it in
 an editor.
 
-**Does it work in Cursor, Cline, Windsurf?** Yes, with a different top-level key
-in the config file. [The MCP server](mcp-server.md) lists which key each client
-expects, including the one that is not JSON.
+**Does it work in Cursor, Cline, Windsurf?** Yes. They take an `mcpServers`
+block in files of their own, and Windsurf is now called Devin Desktop.
+[The MCP server](mcp-server.md) lists where each client keeps it, including the
+one that is not JSON.
 
 **See also:** [Playwright MCP best practices](playwright-mcp-best-practices.md),
 [running invisible_playwright_mcp with Claude Code](how-to-use-a-playwright-mcp-server-with-claude-code.md), and
@@ -126,8 +140,8 @@ expects, including the one that is not JSON.
 
 ## Sources
 
-- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-09-10, for the package name, `--isolated`, `--storage-state` and `--caps`.
-- GitHub's own documentation for Copilot agent mode and MCP configuration.
+- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-12-26, for the package name, `--isolated`, `--storage-state` and `--caps`.
+- VS Code documentation, retrieved 2026-12-26: [MCP servers](https://code.visualstudio.com/docs/agent-customization/mcp-servers), [MCP configuration](https://code.visualstudio.com/docs/agents/reference/mcp-configuration), [tools](https://code.visualstudio.com/docs/agents/run/tools) and [agent harnesses](https://code.visualstudio.com/docs/agents/run/agent-harnesses).
 
 ---
 

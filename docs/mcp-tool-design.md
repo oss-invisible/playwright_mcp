@@ -42,8 +42,8 @@ the page has replaced `getBoundingClientRect` so that nothing can be measured,
 the snapshot reports `unmeasurable` with a count instead of an empty list, so a
 tampered page cannot be mistaken for a page with no controls.
 
-When an element has none of those, the selector falls back to `data-testid` and
-then to a unique `aria-label`, which together took coverage from 90.5% of
+When an element has none of those, the selector falls back to `data-testid` (or
+`data-test`, `data-qa`, `data-cy`) and then to an `aria-label`, which together took coverage from 90.5% of
 elements to 97.9%. It stops there: a text-based selector is not stable, and a
 handle that sometimes points elsewhere is the thing this exists to remove. What
 is left carries `at` and nothing else.
@@ -90,3 +90,6 @@ the tools. The run above reached for script to READ the form back before it ever
 reached for script to write it, and a gap in what a caller can see is answered
 with `evaluate` just as surely as a gap in what it can do.
 
+**See also:** [what changed for FastMCP in the Python SDK 2.x](modulenotfounderror-no-module-named-mcp-server-fastmcp.md),
+[how to return an error from an MCP tool](how-to-return-an-error-from-an-mcp-tool.md) and
+[when the model calls a tool that does not exist](llm-keeps-calling-a-tool-that-does-not-exist.md).

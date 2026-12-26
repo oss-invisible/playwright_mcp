@@ -74,10 +74,11 @@ has no way to know, because the page said thank you.
 
 ## What goes wrong in the fields themselves
 
-**Dropdowns.** A select needs the option's value, not the label you have in the
-spreadsheet. "United Kingdom" in your column may be `GB` in the form. Decide the
-mapping before the run, and have the agent record the option it actually chose,
-not the one it intended.
+**Dropdowns.** `browser_select_option` takes an option's value or its visible
+label, but your column has to match one of them. "UK" in your column and "United
+Kingdom" on the page, with `GB` as the value, matches neither. Decide the mapping
+before the run, and have the agent record the option it actually chose, not the
+one it intended.
 
 **Dates.** The same eight characters mean two different days depending on the
 form's locale. Write the format you expect into the task and have the agent read

@@ -123,6 +123,7 @@ personal data, and every read and screenshot captures it.
 which is the prior question, and
 [what a run should log](what-a-run-should-log.md), where the same data ends up if
 you are not deliberate about it.
+Also: [why your MCP server does not see an environment variable](mcp-server-not-getting-environment-variables.md).
 
 ## Sources
 

@@ -8,7 +8,7 @@ nav_order: 24
 
 # Run an AI browser agent on a schedule
 
-invisible_playwright_mcp's own interface has no headless mode: since 0.3.0 it is `uvx invisible-playwright-mcp ui`, a chat
+invisible_playwright_mcp's own interface has no headless mode: it is `uvx invisible-playwright-mcp ui`, a chat
 window for a person watching, not a cron target. A scheduled run means one of two
 routes instead: a non-interactive assistant command that still spends tokens, or the
 invisible_playwright library driving fixed steps with no model at all.
@@ -33,10 +33,10 @@ to this browser over MCP, the same one-line attachment
 [Claude Code uses](how-to-use-a-playwright-mcp-server-with-claude-code.md), most such CLIs offer a way to
 run one prompt and exit instead of opening a chat window. Cron calls that entry
 point; the assistant calls the same browser tools it always does, and the process
-ends when the task is done. Claude Code, for one, says it plainly in its own help
-output: it "starts an interactive session by default, use -p/--print for
-non-interactive output", which is the flag a crontab line wants. Check your own
-assistant's help before writing the line, because the flag differs per tool. This
+ends when the task is done. Claude Code, for one, has `-p` (`--print`) for
+exactly this: it prints the response without the interactive mode, and in that mode
+`--max-turns` and `--max-budget-usd` put a ceiling on the run. Check your own
+assistant's help before writing the line, because the flags differ per tool. This
 route still spends model
 tokens every tick, because a model is still doing the deciding.
 
@@ -64,10 +64,10 @@ model, nothing to bill.
 Every tick through an assistant's model spends money whether or not a person reads
 the answer. A job you forget about does not forget to charge you. The worked,
 illustrative example on [which model to use](best-model-for-an-mcp-browser-agent.md) puts
-one 20-turn task at about $0.19 on the default model and about $0.96 on a frontier
-one. A schedule multiplies that by frequency: every five minutes is 288 runs a day,
-roughly $55 on the cheap end and $276 on the frontier one, for a job that may only
-need to run once a morning.
+one 20-turn task at about $0.13 on the default model and about $0.64 on Claude Sonnet
+5.6. A schedule multiplies that by frequency: every five minutes is 288 runs a day,
+roughly $37 on the default and $184 on Sonnet, for a job that may only need to run
+once a morning.
 
 The script route has no such multiplier. A launch of the library, a page load, a
 short read, and it exits: seconds of wall clock and no model spend at all, the same
@@ -80,11 +80,13 @@ is most of the decision right there.
 
 In the interactive interface, a person watching the live pane notices a wrong click
 and nudges the next instruction. On a schedule nobody is looking, so the real
-question is not how to keep the run going, it is how loud the failure is when it
-happens. One bound already exists: invisible_playwright_mcp's loop caps an instruction at 25 model
-turns and stops with a plain error instead of looping forever.
+question is not how to keep the run going, it is how the run ends. The interface's
+own loop has no turn ceiling: it stops when the model answers or when a person
+presses the stop button, so a run that wanders keeps spending until something
+outside ends it. An unattended route needs its own bound, a turn or budget limit
+where the assistant offers one and a `timeout` around the command.
 
-What it can do instead is fail quietly. A cron job's non-zero exit code is one line
+A bounded run can still fail quietly. A cron job's non-zero exit code is one line
 among hundreds unless something forwards it somewhere you check, and "stopped on turn
 14 with an unreadable page" in a log file looks like success until you go looking for
 an unrelated reason. When a run that worked for weeks starts failing, replay the
@@ -119,16 +121,17 @@ general shape this whole page has been describing, not a special case of it.
 
 ## Short answers to the questions that lead here
 
-**Can I run invisible_playwright_mcp's own interface on a schedule?** Not as it ships: since 0.3.0 the
+**Can I run invisible_playwright_mcp's own interface on a schedule?** Not as it ships: the
 only subcommand is `ui`, a persistent chat server with no one-shot or headless mode.
 
 **What's cheaper for a scheduled task, an agent or a script?** A script, whenever the
 steps never change: the library run costs no model tokens at all. An agent earns its
 cost only when each run needs a fresh judgment call.
 
-**Does a scheduled agent run forever if something goes wrong?** No: one instruction
-stops at 25 model turns with a plain error. The real risk on a schedule is a stopped
-run nobody reads, not runaway spend.
+**Does a scheduled agent run forever if something goes wrong?** It can: the
+interface's loop has no turn ceiling and only the stop button ends it. Bound an
+unattended run yourself, with the assistant's turn or budget limit and a `timeout`
+around the command, then check that somebody reads the failures.
 
 **How do I know if a failing scheduled run is the site or the model?** Replay the
 failing step with no model against the library: reproduces, browser side; works by
@@ -144,12 +147,14 @@ invented just for this.
 
 ## Sources
 
-Retrieved 2026-09-05.
+Retrieved 2026-12-26.
 
-- [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), this repo's README and
-  `src/invisible_playwright_mcp/cli.py`: the `ui` subcommand, its OpenRouter-key requirement, its
-  run-until-interrupted server loop, and the `uvx invisible-playwright fetch`
-  prefetch command.
+- [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), this repo's README,
+  `src/invisible_playwright_mcp/cli.py` and `agent.py`: the `ui` subcommand, its
+  OpenRouter-key requirement, its run-until-interrupted server loop and the
+  absence of a turn ceiling.
+- [Claude Code CLI reference](https://code.claude.com/docs/en/cli-reference), for `-p`,
+  `--max-turns` and `--max-budget-usd`.
 
 ---
 

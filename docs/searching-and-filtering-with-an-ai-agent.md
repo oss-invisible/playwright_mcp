@@ -9,7 +9,7 @@ nav_order: 84
 
 Every listing has a search box and a set of filters, and using them is almost
 always better than walking the whole thing. Four hundred pages filtered down to
-four is four hundredths of the cost, and the numbers are all in the page loads
+four is one hundredth of the cost, and the numbers are all in the page loads
 rather than in the browser actions, per
 [how long an AI browser agent takes per step](how-long-an-ai-agent-takes-per-step.md).
 
@@ -40,7 +40,7 @@ memory, and then the controls are the only route.
 
 ## When you have to click the controls
 
-Three things go wrong, in rough order of frequency.
+Three things go wrong.
 
 **The filter needs an apply step.** Some panels filter as you click, some collect
 your choices and wait for a button. An agent that ticks three boxes and reads the

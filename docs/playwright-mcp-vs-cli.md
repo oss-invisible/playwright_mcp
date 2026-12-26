@@ -21,12 +21,17 @@ assertions. It runs them, in parallel, headless, deterministically, and tells
 you which failed with a trace you can step through. It has no model in it and no
 opinion about what to do next.
 
+A second thing now goes by almost the same name,
+[`playwright-cli`](https://github.com/microsoft/playwright-cli), a package for
+coding agents. It has its own section below; everywhere else on this page "the
+CLI" means the test runner.
+
 **Playwright MCP** is a server that speaks the Model Context Protocol. An
 assistant connects to it and gets tools: open a tab, snapshot the page, click,
 type, press a key. The model calls those one at a time and looks at what came
 back before deciding the next call. Microsoft ships it at
 [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp),
-Apache-2.0, 36.9k stars when read on 2026-09-13, and it exposes the page to the
+Apache-2.0, 41.5k stars when read on 2026-12-26, and it exposes the page to the
 model as an accessibility tree rather than a screenshot, so the model reads
 structure instead of pixels.
 
@@ -65,6 +70,24 @@ the thing the model does natively. That is the case MCP exists for.
 model. A CLI test doing forty steps finishes while an MCP session is still on
 step five. Speed is not why you would pick it.
 
+## The other thing called playwright-cli
+
+`playwright-cli` gives a coding agent the browser as shell commands: `open`,
+`click`, `snapshot`, `screenshot` and so on. It installs with
+`npm install -g @playwright/cli@latest`, needs Node.js 20 or newer, and
+`playwright-cli install --skills` writes the instructions the agent reads.
+
+Here the comparison with MCP is a real one, because in both the model picks the
+next step. Upstream's README says coding agents increasingly favor the CLI
+because it avoids loading large tool schemas and verbose accessibility trees into
+the model context, and it keeps MCP for loops that benefit from persistent state
+and iterative reasoning over page structure, such as exploratory automation or
+long-running autonomous work.
+
+Two defaults matter before swapping one for the other. `playwright-cli` runs
+headless unless `open` gets `--headed`, and it keeps the browser profile in
+memory unless you pass `--persistent`.
+
 ## Where this project sits
 
 [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) is the MCP shape, not the CLI shape,
@@ -91,6 +114,10 @@ same thing twice.
 **Is Playwright MCP free?** The server is Apache-2.0 and costs nothing. The
 model calls it makes are billed by whoever provides your model.
 
+**What is `playwright-cli`?** A command-line package from Microsoft for coding
+agents, separate from the test runner: each browser action is a shell command,
+and the model still decides which one comes next.
+
 **Which is better for scraping?** Neither, alone. See
 [MCP for web scraping](mcp-for-web-scraping.md): the honest pattern is a model
 to work out the shape and plain code to do the repetition.
@@ -105,7 +132,8 @@ the error most people hit in their first hour.
 
 ## Sources
 
-- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-09-10: licence, stars, browser options, and the accessibility-tree design.
+- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-12-26: licence, stars, browser options, and the accessibility-tree design.
+- [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli) README, retrieved 2026-12-26: what the package is, installation, defaults, and the comparison with MCP.
 - [Playwright's own documentation](https://playwright.dev/docs/test-cli) for what the test CLI does.
 
 ---
