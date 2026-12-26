@@ -81,13 +81,13 @@ and what to expect before you spend model tokens finding out.
 - [Collecting event and course listings with an AI agent](collect-event-listings-with-an-ai-agent.md)
 - [Cancelling a subscription with an AI agent](ai-agent-cancel-a-subscription.md)
 - [What an AI agent can and cannot do inside an iframe](an-agent-and-an-iframe.md)
-- [Shadow DOM and an AI agent: you can click it, you cannot read it](shadow-dom-and-an-ai-agent.md)
+- [Shadow DOM and an AI agent: click and read it by selector](shadow-dom-and-an-ai-agent.md)
 - [What a page snapshot costs, per control](what-a-page-snapshot-costs.md)
 - [Native selects and the ones that only look like selects](native-selects-and-fake-ones.md)
 - [Clicking by selector or by coordinates](clicking-by-selector-or-by-coordinates.md)
 - [How long the agent waits before it gives up](how-long-before-the-agent-gives-up.md)
 - [What a second browser costs](what-a-second-browser-costs.md)
-- [Uploading a file with an AI agent, and why this one cannot](uploading-a-file-with-an-ai-agent.md)
+- [Uploading a file with an AI agent](uploading-a-file-with-an-ai-agent.md)
 - [Watching the agent work, and when it is worth it](watching-the-agent-work.md)
 - [When not to use an AI browser agent](when-not-to-use-an-ai-agent.md)
 - [Agent or script: deciding once instead of every time](agent-or-script-deciding-once.md)
@@ -100,3 +100,28 @@ and what to expect before you spend model tokens finding out.
 - [Reading a table with an AI agent](reading-a-table-with-an-ai-agent.md)
 - [Driving a site's own search and filters](searching-and-filtering-with-an-ai-agent.md)
 - [The task works headed and fails headless](the-task-only-fails-in-headless.md)
+- [How to add a browser to VS Code as an MCP server](how-to-add-a-browser-to-vs-code-as-an-mcp-server.md)
+- [How to add a browser to n8n as an MCP server](how-to-add-a-browser-to-n8n-as-an-mcp-server.md)
+- [How to add a browser to Zed as an MCP server](how-to-add-a-browser-to-zed-as-an-mcp-server.md)
+- [Starting an online return with an AI agent](return-an-online-order-with-an-ai-agent.md)
+- [Unsubscribing from newsletters with an AI agent](unsubscribe-from-newsletters-with-an-ai-agent.md)
+- [Booking a restaurant table with an AI agent](book-a-restaurant-table-with-an-ai-agent.md)
+- [What hidden text does a browser agent read?](what-hidden-text-does-a-browser-agent-read.md)
+
+## MCP servers: concepts and errors
+
+For when the question is about the protocol, or a server or its client fails.
+
+- [What is an MCP server?](what-is-an-mcp-server.md) - what it offers, where it runs and what to check before adding one.
+- [What is an MCP client?](what-is-an-mcp-client.md) - host and client, the first messages and the two protocol eras.
+- [MCP Inspector: how to test an MCP server](mcp-inspector-test-a-server.md) - the web client, the CLI, and why each CLI call starts a new server.
+- [MCP server failed to connect: what to check](mcp-server-failed-to-connect.md) - where each client keeps its logs, how to run the server by hand, and what else stops it.
+- [Attempted to exit cancel scope in a different task (MCP Python)](attempted-to-exit-cancel-scope-in-a-different-task.md) - the anyio error raised when an MCP client closes in another task.
+- [MCP error -32001: Request timed out, and where the limit is](mcp-error-32001-request-timed-out.md) - which timeout fired and which setting changes it.
+- [ModuleNotFoundError: No module named 'mcp.server.fastmcp'](modulenotfounderror-no-module-named-mcp-server-fastmcp.md) - why the import broke in the Python SDK 2.x and the two ways out.
+- [MCP server not getting environment variables: what is passed](mcp-server-not-getting-environment-variables.md) - what a client passes to a stdio server and how to add your own.
+- [How to return an error from an MCP tool in Python](how-to-return-an-error-from-an-mcp-tool.md) - raise or return isError, and what the model sees in each case.
+- [Claude Desktop MCP: side-by-side configuration is incorrect](claude-desktop-mcp-side-by-side-configuration-is-incorrect.md) - what Windows error 14001 means for an MCP server started by Claude Desktop.
+- [uvx runs an old version of an MCP server: how to update it](uvx-runs-an-old-version-of-an-mcp-server.md) - why uvx reuses its cache and how to get the newest release.
+- [LLM keeps calling a tool that does not exist: the fix](llm-keeps-calling-a-tool-that-does-not-exist.md) - why a model invents tool names and the two changes that stopped it.
+- [asyncio: two coroutines open the same resource twice](asyncio-two-coroutines-open-the-same-resource-twice.md) - the check-then-await race, the lock that fixes it and its test.
