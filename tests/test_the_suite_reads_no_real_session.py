@@ -343,7 +343,7 @@ def test_the_brake_module_still_carries_all_three_defences():
     mp = _Recorder()
     rec = _cli_brake.brake(mp)
     # Two seams since 0.69.0: the link, and the engine step `ui` runs BEFORE
-    # the link, which downloads a quarter of a gigabyte if nothing records it
+    # the link, which downloads the engine if nothing records it
     # instead. The engine step is named on the module `ui` reads it from.
     assert mp.calls == [(sessions_mod, "Link", rec), (climod, "engine_on_disk", rec.engine)], (
         "the brake is not put on the names the command reads: %r"

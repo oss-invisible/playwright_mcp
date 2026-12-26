@@ -1,0 +1,23 @@
+[
+ {
+  "test": "tests/mcp_server/test_the_server_answers_on_the_host_it_was_given.py::test_a_client_of_the_named_address_is_answered",
+  "defect": "served over HTTP on the address STEALTHFOX_MCP_HOST names, the server refused every client that used that address: it was built with no address and moved afterwards, so the SDK guarded it as a local one",
+  "fix": "oss-invisible/playwright_mcp@d1f709767f7c49420d8c208344e029ad2386ee80",
+  "added": "2026-12-26",
+  "pr": "oss-invisible/playwright_mcp#63"
+ },
+ {
+  "test": "tests/mcp_server/test_the_snapshot_hides_a_password.py::test_a_card_number_is_hidden_and_its_digits_are_counted",
+  "defect": "browser_snapshot hid the security code of a card and printed its number to the model",
+  "fix": "oss-invisible/playwright_mcp@4532c75b9b0e8b013ad39ad3d36993e1bb142143",
+  "added": "2026-12-26",
+  "pr": "oss-invisible/playwright_mcp#63"
+ },
+ {
+  "test": "tests/mcp_server/test_the_snapshot_hides_a_password.py::test_read_html_hides_a_prefilled_card_number_and_counts_its_digits",
+  "defect": "browser_read_html hid the security code of a prefilled card and printed its number to the model",
+  "fix": "oss-invisible/playwright_mcp@4532c75b9b0e8b013ad39ad3d36993e1bb142143",
+  "added": "2026-12-26",
+  "pr": "oss-invisible/playwright_mcp#63"
+ }
+]

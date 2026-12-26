@@ -671,7 +671,7 @@ SNAPSHOT_JS = """() => {
         // into the conversation the moment anything typed a password. Which
         // fields are secret is decided once, in clean.SECRET_FIELD_JS.
         const secret = secretField(el);
-        const value = secret ? (el.value ? """ + json.dumps(clean.MASKED_PASSWORD) + """ : '') : el.value;
+        const value = secret ? (el.value ? secretMask(el) : '') : el.value;
         const text = (isSel ? chosen(el) : (el.innerText || value || '')).trim().replace(/\\s+/g, ' ').slice(0, 60);
         const href = el.tagName === 'A' ? useful(el.getAttribute('href')) : undefined;
 
