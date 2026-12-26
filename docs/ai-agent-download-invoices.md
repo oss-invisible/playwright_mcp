@@ -19,11 +19,11 @@ including the one part most write-ups blur: what "download" actually means.
 
 A scripted browser automation can absolutely log into one portal and fetch
 one PDF; that is a solved problem. The task rots at the multiplication.
-Skyvern, the commercial agent company whose pages rank for exactly this
-workflow, states the reason plainly in
-[its invoice-automation guide](https://www.skyvern.com/blog/how-to-automate-downloading-invoices-september-2025/):
-"each vendor portal has unique navigation patterns, different invoice formats,
-and different download mechanisms." Ten portals means ten scripts, and every
+Skyvern, a commercial agent company, says in
+[its guide to invoice downloads](https://www.skyvern.com/blog/how-to-automate-downloading-invoices-september-2025/)
+that with dozens of such accounts "fetching the PDFs becomes a job of its own",
+and that one portal may call invoices "billing documents" while another hides
+older files behind an archive tab. Ten portals means ten scripts, and every
 portal redesign quietly breaks one of them, discovered the month the invoice
 goes missing.
 
@@ -72,11 +72,10 @@ So the honest offering splits in two, and both halves are useful:
   viewer renders lazily, so a single read of a long document returns the
   beginning and nothing says the rest is missing.
 
-Skyvern, for contrast, sells the full courier service and claims more besides:
-its materials say it "supports multiple authentication flows including
-standard username/password combinations, two-factor authentication, and
-CAPTCHA solving." Those are Skyvern's claims about Skyvern's product, quoted
-here because they define what the commercial end of this market promises.
+Skyvern, for contrast, sells the full courier service: the same guide describes
+stored logins with two-factor codes, a File Download block that saves the PDFs,
+and a monthly schedule. Those are Skyvern's claims about Skyvern's product,
+noted here because they show what the commercial end of this market offers.
 invisible_playwright_mcp makes no such claims: if a portal raises a challenge, that is your
 session to complete by hand, and the boundary is stated rather than blurred.
 
@@ -88,6 +87,7 @@ What runs well today, per portal:
    persistent profile and a visible window:
 
    ```bash
+   # needs OPENROUTER_API_KEY in the environment
    uvx invisible-playwright-mcp ui --headed --profile-dir ~/.hawk-invoices
    ```
 
@@ -97,15 +97,15 @@ What runs well today, per portal:
    anything in the prompt travels through the model provider. The profile
    directory keeps the session.
 
-2. **Extract on a rhythm, honestly.** Since invisible_playwright_mcp 0.3.0 there is no headless
+2. **Extract on a rhythm, honestly.** There is no headless
    invisible_playwright_mcp command to put in cron, and this page will not pretend a scheduler
    is doing work a person starts. The monthly run is a five-minute ritual:
    open the same session (the profile still holds the login), paste the same
    instruction - "Find the most recent invoice. Reply with CSV only:
    number,date,amount,due_date, one line, no commentary." - and append the
-   line to your ledger file. Same `--seed` and `--profile-dir` as step 1, so
-   every visit is the same returning browser rather than a parade of new
-   devices.
+   line to your ledger file. Use the same `--profile-dir` as step 1: the
+   profile remembers its seed, so every visit is the same returning browser
+   rather than a parade of new devices.
 
    If a portal of yours is stable enough that finding the newest invoice is
    the same three clicks every month, that is no longer judgment work: the
@@ -147,8 +147,8 @@ where the downside is a broken run, not a frozen account.
 **Can an AI agent download my invoices automatically?** It can log in via a
 saved profile, navigate to the invoice, and extract its data as text rows;
 what it cannot do today in invisible_playwright_mcp is save the PDF itself, because the tool
-set has no download tool. Data extraction runs unattended; the PDF click is
-yours, in a headed session the agent drove to the right page.
+set has no download tool. Data extraction runs by itself once you start it; the
+PDF click is yours, in a headed session the agent drove to the right page.
 
 **How does the agent stay logged in month to month?** `--profile-dir` keeps a
 persistent profile, so a login you perform once in a headed session survives
@@ -156,13 +156,14 @@ across runs. Expect to refresh it when portals expire sessions; a run that
 reports a login page is telling you it is time.
 
 **Can it get past two-factor prompts or captchas?** No claim of that is made
-here. Vendors like Skyvern advertise handling both; on invisible_playwright_mcp a challenge
-ends the unattended run and waits for you. Complete it by hand in a headed
+here. Skyvern documents handling two-factor codes; on invisible_playwright_mcp a challenge
+ends the run and waits for you. Complete it by hand in a headed
 session and the profile carries the result forward.
 
-**Is this cheaper than doing it by hand?** For a few portals, roughly cents
-per run against minutes of your month, so yes, quickly. The real saving is
-missed-invoice risk: a scheduled run does not forget the 3rd of the month.
+**Is this cheaper than doing it by hand?** For a few portals, model calls cost
+little against minutes of your month, though the price depends on the model you
+pick. The real saving is missed-invoice risk, once the run has a fixed day in
+your calendar.
 
 **Can I automate my bank statements the same way?** Read the caution above:
 banking terms, hard defenses and account-freeze risk make this the wrong
@@ -174,11 +175,11 @@ through the import path that page describes.
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-12-26.
 
-- [Skyvern's invoice-automation guide](https://www.skyvern.com/blog/how-to-automate-downloading-invoices-september-2025/),
-  for the portal-heterogeneity quote and the vendor claims about
-  authentication flows, quoted attributively.
+- [Skyvern's invoice-download guide](https://www.skyvern.com/blog/how-to-automate-downloading-invoices-september-2025/)
+  (dated on the page 2026-10-14, updated 2026-12-09), for the quoted words and
+  the vendor's description of logins, downloads and scheduling.
 - [The MCP server page](mcp-server.md), for the complete tool list this page's "no download
   tool" statement is checked against.
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), plus its README and

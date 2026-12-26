@@ -23,10 +23,11 @@ browser reviews, and security advisories. They are not talking past each other
 by accident. There really are two things.
 
 **A browser you use, with an agent inside it.** You install it, you log in, you
-browse. When you want something done, you ask. Perplexity's Comet, OpenAI's
-ChatGPT Atlas, Opera Neon, Fellou, Dia, Sigma and the open-source BrowserOS all
-sit here, as do the agent features being folded into Chrome and Firefox. The
-agent inherits your session, your cookies and your logged-in accounts, because
+browse. When you want something done, you ask. Perplexity's Comet, Opera Neon,
+Dia, Sigma and the open-source BrowserOS all sit here, as do the agent features
+being folded into Chrome. OpenAI's ChatGPT Atlas was in this group until it was
+retired in August 2026, with its agent features moving to the ChatGPT desktop
+app and a Chrome extension. The agent inherits your session, your cookies and your logged-in accounts, because
 it is running in your browser.
 
 **A browser your code drives, with an agent in the loop.** No window you sit in
@@ -136,6 +137,7 @@ one.
 
 ## Sources
 
+- [TechCrunch on the end of ChatGPT Atlas](https://techcrunch.com/2026/07/09/openai-is-shutting-down-atlas-but-its-ai-browser-ambitions-are-still-growing/) and [MacRumors on the date](https://www.macrumors.com/2026/07/10/openais-chatgpt-atlas-browser-shutting-down/), retrieved 2026-12-26.
 - [Top 5 agentic browsers in 2026: capabilities and security risks](https://seraphicsecurity.com/learn/ai-browser/top-5-agentic-browsers-in-2026-capabilities-and-security-risks/), Seraphic Security, retrieved 2026-09-10, for the security framing and the product list.
 - [What is an agentic browser](https://www.sigmabrowser.com/blog/what-is-an-agentic-browser-best-agentic-browsers-in-2026), Sigma, retrieved 2026-09-10, a vendor overview of the consumer shape.
 - [Same-Origin Policy for Agentic Browsers](https://arxiv.org/pdf/2606.14027), arXiv preprint, retrieved 2026-09-10, for the browser-level direction on prompt injection.

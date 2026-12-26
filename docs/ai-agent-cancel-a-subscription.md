@@ -139,6 +139,7 @@ lands on the wrong thing and reports success.
 which is the prior question this task assumes you have answered, and
 [giving an AI browser agent a stopping condition](giving-an-ai-agent-a-stopping-condition.md),
 since "stop at the confirmation screen" is exactly one.
+Also: [unsubscribing from newsletters with an AI agent](unsubscribe-from-newsletters-with-an-ai-agent.md).
 
 ## Sources
 

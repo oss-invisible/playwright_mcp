@@ -8,7 +8,7 @@ nav_order: 28
 # Playwright MCP alternatives
 
 Microsoft's [playwright-mcp](https://github.com/microsoft/playwright-mcp) is
-Apache-2.0, 36.9k stars when read on 2026-09-13, and maintained by the Playwright
+Apache-2.0, about 41k stars when read on 2026-12-26, and maintained by the Playwright
 team. **If you cannot name what it fails to do for you, there is no reason to
 replace it.** This page is organised around the four complaints that are real,
 because three of them have a fix that is not a different server.
@@ -22,18 +22,19 @@ script, that is a different question with a different answer:
 
 The most common one, and it arrives as
 [browser is already in use](playwright-mcp-browser-already-in-use.md). A
-persistent profile can only be opened by one browser at a time, and the server
-defaults to a single fixed profile.
+persistent profile can only be opened by one browser at a time, and by default
+the server keeps one per workspace, so two clients working in the same workspace
+collide.
 
 **Fix without switching:** `--isolated` for a throwaway profile per session, or
 a distinct `--user-data-dir` per client. Both are documented options.
 
 **When a switch is warranted:** if your client only lets you register a bare
 command with no arguments, you may not be able to pass either flag, and a server
-that has no shared profile to fight over saves you the fight.
-[invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) is one: a server is one identity
-for its whole life, so two registered servers are two browsers by construction
-rather than two clients racing for one directory.
+with no profile by default saves you the fight.
+[invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) is one:
+a session starts fresh unless you point `STEALTHFOX_PROFILE_DIR` at a
+directory, so two registered servers do not race for one.
 
 ## Complaint 2: it costs too much context
 
@@ -64,8 +65,9 @@ no GPU, a container font set, or an agent clicking faster than a person can.
 how to tell which one you have. Switching servers over an IP problem costs you a
 day and fixes nothing.
 
-**If it really is the browser:** the engine-modified servers are the row that
-differs. Camoufox, nodriver and Patchright wrappers, and this project.
+**If it really is the browser:** the stealth-oriented servers are the row that
+differs: wrappers around a modified engine (Camoufox) or around a different
+driver (Patchright, nodriver), and this project.
 [Stealth MCP servers compared](stealth-mcp-servers-compared.md) is the
 comparison, including which of their claims we could not verify.
 
@@ -86,14 +88,14 @@ layer.
 
 ## The alternatives, plainly labelled
 
-**Engine-modified MCP servers.** Camoufox, nodriver and Patchright wrappers.
+**Stealth-oriented MCP servers.** Camoufox, nodriver and Patchright wrappers.
 Address complaint 3 only. Younger and smaller than Microsoft's, so check push
 dates.
 
 **invisible_playwright_mcp** (ours, MIT). A Firefox patched at the C++ source, identity derived
-from a seed so a failing run replays exactly, one identity per server with a
-helper browser that shares nothing with it, and the agent interface in the same
-package. Addresses complaints 1 and 3. It does
+from a seed so the same seed gives the same browser identity, a helper browser
+beside the main one with an identity of its own (by default it shares the main
+browser's proxy exit), and the agent interface in the same package. Addresses complaints 1 and 3. It does
 not make the model better, does not solve captchas, and covers Windows and Linux
 only.
 
@@ -109,7 +111,8 @@ time, and the cheapest.
 general, no, and any page telling you otherwise is selling something.
 
 **What is the closest alternative to Microsoft's server?** Functionally, the
-Camoufox and Patchright wrappers - the same shape with a different engine.
+Camoufox and Patchright wrappers - the same shape with a different engine or
+driver underneath.
 
 **Can I run two MCP browser servers at once?** Yes, and it costs context on
 every turn plus a harder choice for the model. Prefer one, configured properly.
@@ -126,7 +129,8 @@ The alternatives are the ones where maintenance tempo is worth checking.
 
 ## Sources
 
-- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-09-10: licence, stars, `--isolated`, `--user-data-dir`, `--caps`.
+- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-12-26: licence, stars, default profile, `--isolated`, `--user-data-dir`, `--caps`.
+- [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp) README and source, retrieved 2026-12-26: profile, seed and helper browser.
 - The wrappers and engines surveyed in [stealth MCP servers compared](stealth-mcp-servers-compared.md), with dates.
 
 ---

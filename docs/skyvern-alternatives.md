@@ -7,11 +7,11 @@ nav_order: 14
 
 # Skyvern alternatives
 
-Skyvern keeps one of the most honest sentences in this category near the top
-of its README, and this page is organized around it: "All of the core logic
+Skyvern keeps one of the most honest sentences in this category in the
+License section of its README, and this page is organized around it: "All of the core logic
 powering Skyvern is available in this open source repository licensed under
 the AGPL-3.0 License, with the exception of anti-bot measures available in
-our managed cloud offering." Read on 2026-09-03, at roughly 22.9k GitHub
+our managed cloud offering." Read on 2026-12-26, at roughly 24k GitHub
 stars. Most projects bury a trade like that in a pricing page; Skyvern states
 it in plain text, and it deserves credit for doing so. It also means the
 search that brought you here is usually not "is Skyvern good" - it is - but
@@ -55,8 +55,8 @@ the README calls anti-bot measures is precisely the piece kept out of the
 repository, and two fair things need saying about that. First, it is a
 legitimate design: code of that kind is kept private by essentially everyone
 who ships it, because publishing it shortens its useful life, and the cloud
-is what funds the open core. Second, the consequence for you: what `pip
-install skyvern` runs locally is standard Playwright Chromium, and its
+is what funds the open core. Second, the consequence for you: what a local
+install drives by default is a Playwright Chromium, and its
 sessions answer a page's questions the way any stock automation build does.
 That is not a Skyvern defect - it is the shared box of the whole
 Playwright-Chromium class, documented on this wiki for browser-use in
@@ -70,23 +70,24 @@ changes your IP.
 
 ### browser-use: same class, different interaction model
 
-Roughly 112.2k stars, MIT, Python. Not a workflow builder: you construct an
+Roughly 124k stars, MIT, Python. Not a workflow builder: you construct an
 `Agent` with a task and a model, call `run()`, and its loop does the rest -
-a conversational agent rather than a parameterized pipeline. If the license
-half was your problem, this is the most direct swap in the same
-Playwright-Chromium class. If the cloud half was, know that the structure
-repeats: browser-use's README points production users at Browser Use Cloud
-and describes it with features including what it calls built-in stealth and
-proxy rotation - vendor claims we did not test. The MIT core runs locally
-either way. Full treatment on
+a task-and-run agent rather than a parameterized pipeline, which since version
+1.0 drives Chromium over the DevTools Protocol, without Playwright. If the
+license half was your problem, this is the most direct swap among LLM agents on
+Chromium. If the cloud half was, know that the structure repeats: `Browser()`
+starts a Browser Use Cloud browser unless you ask for a local one with
+`Browser('chromium')`, and the README sells that cloud with what it calls
+stealth, CAPTCHA solving and residential proxies - vendor claims we did not
+test. The MIT core can run a local browser with your own model key. Full treatment on
 [browser-use alternatives](browser-use-alternatives.md).
 
 ### Stagehand: buy an SDK instead of a platform
 
-Roughly 24.1k stars, MIT, TypeScript with Python and Go SDKs, built by
-Browserbase. Three primitives - `act()`, `observe()`, `extract()` - on a
-Playwright-style API, under the banner "Playwright was built for testing,
-Stagehand is built for agents". This is the alternative for people who liked
+Roughly 26k stars, MIT, TypeScript with Python and Go SDKs, built by
+Browserbase. Three primitives - `act()`, `observe()`, `extract()` - next to a
+Playwright-style API, under the banner "Stagehand is built for agents.
+Playwright was built for testing." This is the alternative for people who liked
 Skyvern's Playwright compatibility more than they liked adopting a platform:
 you keep your own loop and mix AI steps with plain deterministic calls in
 the same script. The full referee comparison is
@@ -96,9 +97,11 @@ side of that ecosystem is covered in
 
 ### The UI-TARS class: put the capability in the model
 
-UI-TARS (roughly 11.4k stars, Apache-2.0) is not a framework but a
+UI-TARS (roughly 11.7k stars, Apache-2.0) is not a framework but a
 vision-language agent model: the GUI-operating capability is trained into
-the weights, and you bring your own scaffold or use its desktop companion.
+the weights, and you bring your own scaffold. Its repository and its
+UI-TARS-desktop companion are both archived now, so plan on hosting a model
+that is no longer being developed there.
 It is the furthest departure on this page - no workflow engine, real
 inference costs, research-grade edges - but if your read on Skyvern was
 "vision-driven operation is the right idea", this is that idea without a
@@ -107,12 +110,12 @@ platform around it. Context in
 
 ### invisible_playwright_mcp: the hard part ships in the product - ours
 
-Roughly 30k stars, MIT, and the conflict of interest from the top of the
+Roughly 600 stars, MIT, and the conflict of interest from the top of the
 page applies to this section. The contrast maps directly onto Skyvern's
 sentence: where Skyvern's README places its anti-bot measures in the managed
 cloud, invisible_playwright_mcp's equivalent hard part is the browser itself - a Firefox
 patched at the C++ level (the invisible_playwright engine) that presents a
-normal desktop fingerprint - and it ships inside the open-source product,
+normal desktop fingerprint - and it comes with the product,
 running on your machine. That is a different placement of the same problem,
 not magic: we make no promise of non-detection anywhere, sites remain free
 to challenge any visitor, and the engine wiki documents
@@ -143,9 +146,9 @@ the exception itself: the measures it describes as anti-bot are available in
 the managed cloud offering, not the repository.
 
 **Skyvern vs browser-use - what is the actual difference?** Same class
-(LLM agents driving Playwright Chromium), different models of use:
-parameterized vision-workflows versus a conversational agent loop, AGPL
-versus MIT. Neither changes what the browser underneath looks like.
+(LLM agents driving Chromium), different models of use:
+parameterized vision-workflows versus a task-and-run agent loop, AGPL
+versus MIT. Run locally, neither changes what the Chromium underneath looks like.
 
 **Is Skyvern free to self-host?** Yes, via pip or Docker, plus whatever
 your model provider charges in tokens. The cloud is a paid product.
@@ -170,15 +173,16 @@ full decision framework.
 ## Sources
 
 - The [Skyvern repository](https://github.com/Skyvern-AI/skyvern), retrieved
-  2026-09-03: star count, license, the quoted README sentence, install
+  2026-12-26: star count, license, the quoted README sentence, install
   paths, and the vision-LLM and Playwright-SDK descriptions.
 - The [browser-use repository](https://github.com/browser-use/browser-use),
-  retrieved 2026-09-03: star count, license, the agent API shape, and the
-  cloud description quoted attributively.
+  retrieved 2026-12-26, with its migration notes for 1.0: star count, license,
+  the agent API, the default cloud browser and the cloud description quoted
+  attributively.
 - The [Stagehand repository](https://github.com/browserbase/stagehand),
-  retrieved 2026-09-03: star count, license, languages, and API primitives.
+  retrieved 2026-12-26: star count, license, languages, and API primitives.
 - The [UI-TARS repository](https://github.com/bytedance/UI-TARS), retrieved
-  2026-09-03: star count, license, and model positioning.
+  2026-12-26: star count, license, model positioning and archived status.
 
 ---
 

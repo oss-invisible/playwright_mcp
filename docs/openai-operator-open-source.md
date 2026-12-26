@@ -11,14 +11,14 @@ Operator is gone, but the thing it demonstrated - tell an AI what you want,
 watch it drive a browser until it is done - is now better represented in open
 source than it ever was as a hosted preview. This page goes through the open
 repositories one by one: what each actually is, its license, and its scale as
-read from GitHub on 2026-09-03. The hosted-versus-open landscape, and what
+read from GitHub on 2026-12-26. The hosted-versus-open landscape, and what
 happened to Operator itself, are on
 [OpenAI Operator alternatives](openai-operator-alternatives.md) and
 [Is OpenAI Operator still available?](is-openai-operator-still-available.md);
 this page does not repeat them.
 
 Disclosure first: this wiki belongs to invisible_playwright_mcp, one of the projects below. Star
-counts and descriptions were read from each repository this session, and the
+counts and descriptions were read from each repository on 2026-12-26, and the
 projects that are bigger, older, or broader than ours are described as exactly
 that.
 
@@ -35,8 +35,8 @@ that bar or is included to clear up a naming collision.
 ### browser-use - the biggest, by far
 
 [github.com/browser-use/browser-use](https://github.com/browser-use/browser-use).
-Roughly 112k stars, MIT license, and the description reads "Make websites
-accessible for AI agents. Automate tasks online with ease." It drives a
+Roughly 124k stars, MIT license, and the description now reads "Stealth browser
+infrastructure for AI agents." It drives a
 Chromium-family browser, supports OpenAI, Google and Anthropic models with
 your own keys plus its own optimized models through a unified key, and has an
 active commit history in the five figures. There is also a hosted cloud, which
@@ -50,7 +50,7 @@ in [browser-use alternatives](browser-use-alternatives.md).
 ### Skyvern - vision-first browser workflows
 
 [github.com/Skyvern-AI/skyvern](https://github.com/Skyvern-AI/skyvern).
-About 23k stars, AGPL-3.0. Description: "Automate browser based workflows with
+About 24k stars, AGPL-3.0. Description: "Automate browser based workflows with
 AI". Its distinctive bet is using vision LLMs and computer vision to understand
 the page and map elements to actions, instead of depending on selectors that
 break when a layout changes. It runs on Playwright underneath and is actively
@@ -61,12 +61,14 @@ the open repository does not include.
 ### Agent S3 - the whole desktop, not just the browser
 
 [github.com/simular-ai/Agent-S](https://github.com/simular-ai/Agent-S).
-About 12k stars, Apache-2.0, from Simular. Description: "Agent S: an open
-agentic framework that uses computers like a human". This is a computer-use
-agent: it operates the GUI of the machine, browser included but not only. The
-Agent S3 release (October 2025, with a TMLR 2026 paper) reports 72.6% on
-OSWorld, which the project describes as above the human baseline on that
-benchmark. If Operator appealed to you because it could do things, not only
+About 13k stars, Apache-2.0, from Simular. Description: "Agent S: the
+state-of-the-art open source computer use agents". This is a computer-use
+agent: it operates the GUI of the machine, browser included but not only. Agent
+S3 (first released October 2025, paper accepted to TMLR 2026) reports 72.6% on
+OSWorld as of December 2025, which the project describes as above the human
+baseline on that benchmark. The repository has since released Agent S4 (20
+October 2026), a research system with its own paper, scored on the newer and
+much harder OSWorld V2. If Operator appealed to you because it could do things, not only
 web things, this is the most capable open framework we verified.
 
 The trade-off is the mirror of its breadth: a screenshot-driven desktop agent
@@ -76,10 +78,8 @@ is a real architectural fork, not a detail.
 
 ### invisible_playwright_mcp - ours, with the browser as the differentiator
 
-[github.com/oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp). About 30k
-stars, MIT (distributions before 2 September 2026 remain AGPL-3.0). The stars
-predate the current shape: the project began as a job-application bot and is
-becoming a general web agent, which its own description says plainly.
+[github.com/oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp). About 600
+stars, MIT.
 
 What makes it different in this list is not the agent loop, it is what the
 loop drives: a Firefox patched at the C++ level so the browser presents a
@@ -97,33 +97,32 @@ carefully as what it can.
 The name collision costs people time, so here it is untangled.
 
 **[browserbase/open-operator](https://github.com/browserbase/open-operator)**
-(~2k stars, MIT) was a template for building web agents with Stagehand on
+(~1.9k stars, MIT) was a template for building web agents with Stagehand on
 Browserbase, and its README called itself a proof of concept rather than a
 product. It was archived on 20 May 2026 and is read-only; the code moved into
 a demos repository. Do not adopt it expecting maintenance - its value today is
 as a worked example of the Stagehand/Browserbase stack.
 
-**[All-Hands-AI/open-operator](https://github.com/All-Hands-AI/open-operator)**
-(~428 stars, MIT), from the OpenHands organization, is not an agent at all: its
+**[OpenHands/open-operator](https://github.com/OpenHands/open-operator)**
+(~437 stars, MIT), formerly All-Hands-AI/open-operator, is not an agent at all: its
 description is "Open-source resources on agents for computer use", a curated
 reference covering benchmarks and implementations. Useful reading, wrong shelf
 if you wanted software to run.
 
 ## Reading the table honestly
 
-| Repo | Stars (2026-09-03) | License | Scope | Status |
+| Repo | Stars (2026-12-26) | License | Scope | Status |
 |---|---|---|---|---|
-| browser-use | ~112k | MIT | Browser agent | Active |
-| invisible_playwright_mcp | ~30k | MIT | Browser agent | Active |
-| Skyvern | ~23k | AGPL-3.0 | Browser workflows | Active |
-| Agent-S | ~12k | Apache-2.0 | Desktop computer use | Active |
-| browserbase/open-operator | ~2k | MIT | Template | Archived 2026-05-20 |
-| All-Hands-AI/open-operator | ~428 | MIT | Resource list | Maintained |
+| browser-use | ~124k | MIT | Browser agent | Active |
+| Skyvern | ~24k | AGPL-3.0 | Browser workflows | Active |
+| Agent-S | ~13k | Apache-2.0 | Desktop computer use | Active |
+| browserbase/open-operator | ~1.9k | MIT | Template | Archived 2026-05-20 |
+| invisible_playwright_mcp | ~600 | MIT | Browser agent | Active |
+| OpenHands/open-operator | ~437 | MIT | Resource list | Maintained |
 
 Two cautions about this table, because a table flattens things. Stars measure
-attention, not fitness for your task, and part of invisible_playwright_mcp's count is heritage
-from its job-bot era. And "active" was judged from commit and issue activity
-visible on the repo pages this session, which is a snapshot, not a guarantee.
+attention, not fitness for your task. And "active" was judged from commit
+activity visible on GitHub on 2026-12-26, which is a snapshot, not a guarantee.
 
 ## How to pick from the open field
 
@@ -134,12 +133,12 @@ visible on the repo pages this session, which is a snapshot, not a guarantee.
 - **Sites that inspect the browser, or you want the agent inside your
   existing MCP assistant:** invisible_playwright_mcp, with our conflict of interest noted and
   the macOS gap admitted.
-- **You want to survey the space first:** the All-Hands resource list, then
+- **You want to survey the space first:** the OpenHands resource list, then
   come back.
 
-Whatever you pick, run it against your real task before committing. Every
-project above is a `pip install` or a `uvx` away, which is the whole point of
-this list existing.
+Whatever you pick, run it against your real task before committing. The four
+agents above install with `pip` or run with `uvx`, so trying two of them on one
+task is an afternoon's work.
 
 ## Short answers to the questions that lead here
 
@@ -148,7 +147,7 @@ product, but several open agents do what it did: browser-use, Skyvern, Agent
 S3, and invisible_playwright_mcp are the ones this page verified.
 
 **Which open-source browser agent has the most stars?** browser-use, at
-roughly 112k when read on 2026-09-03.
+roughly 124k when read on 2026-12-26.
 
 **Is "open operator" a real project?** Two are: an archived Browserbase
 template and an OpenHands resource list. Neither is a maintained agent
@@ -158,10 +157,11 @@ product.
 (or, for invisible_playwright_mcp's MCP route, ride the assistant you already run). Model usage
 is pay-per-token to whichever provider you choose.
 
-**Are open agents as good as the hosted ones were?** On desktop benchmarks
-the open field now leads: Agent S3 reports 72.6% on OSWorld where OpenAI's
-computer-use model reported 38.1%. Benchmarks are not your workload, but the
-direction is clear.
+**Are open agents as good as the hosted ones were?** On one desktop benchmark
+the open field is far past the preview: Agent S3 reports 72.6% on OSWorld,
+against 38.1% for the computer-using agent model Operator launched with. That is
+a comparison with Operator, not with what vendors sell today, and benchmarks are
+not your workload.
 
 **See also:** [OpenAI Operator alternatives](openai-operator-alternatives.md)
 for the hosted options next to these,
@@ -178,12 +178,12 @@ framework above the level of any one repo.
   [Skyvern](https://github.com/Skyvern-AI/skyvern),
   [Agent-S](https://github.com/simular-ai/Agent-S),
   [browserbase/open-operator](https://github.com/browserbase/open-operator),
-  [All-Hands-AI/open-operator](https://github.com/All-Hands-AI/open-operator)
+  [OpenHands/open-operator](https://github.com/OpenHands/open-operator)
   and [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) repositories, all retrieved
-  2026-09-03; stars, licenses, descriptions and archive status as shown there
-  that day.
-- [OpenAI computer use guide](https://platform.openai.com/docs/guides/tools-computer-use),
-  surfaced via search 2026-09-03, for the 38.1% OSWorld figure quoted in the FAQ.
+  2026-12-26; stars, licenses, descriptions and archive status as shown there
+  that day (the archive date of browserbase/open-operator as read on 2026-09-03).
+- [OpenAI: Computer-Using Agent](https://openai.com/index/computer-using-agent/),
+  retrieved 2026-12-26, for the 38.1% OSWorld figure quoted in the FAQ.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "A stealth browser MCP, reviewed honestly by its own wiki"
-description: "What invisible_playwright_mcp does well, what it does not do at all, the real risks of running it, and its AGPL-to-MIT license history - written by the people who maintain it, with the conflict stated in the first line."
+description: "What invisible_playwright_mcp does well, what it does not do at all, and the real risks of running it - written by the people who maintain it, with the conflict stated in the first line."
 parent: "Alternatives and Comparisons"
 nav_order: 19
 ---
@@ -15,7 +15,7 @@ have not read, and because a first-party review can do one thing a
 third-party one cannot: state plainly what the project does not do, and be
 accountable for it. Every factual claim below is checkable against the
 [repository](https://github.com/oss-invisible/playwright_mcp) and the published package,
-both read on 2026-09-03 with the default model re-read on 2026-09-08, and the
+both read on 2026-12-26, and the
 honest move for a reader is to treat the praise with suspicion and the
 self-criticism as reliable.
 
@@ -23,20 +23,11 @@ self-criticism as reliable.
 
 invisible_playwright_mcp is an open-source AI web agent: you describe a task in plain
 language and it drives a real browser until the task is done. The
-repository sits at about 30,300 stars and 4,600 forks, has existed since
-August 2024, and is MIT licensed. The Python package `invisible-playwright-mcp` is on PyPI
-and needs Python 3.11 or newer. This review was written against what the
-index and the repository carried on 3 September 2026: 0.3.0 published,
-0.4.0 on the main branch. The package has shipped many times since, so
-[the PyPI page](https://pypi.org/project/invisible-playwright-mcp/) is the current answer
-and this paragraph is not; the statements below that name a version say
-which one they describe.
-
-One factual line on where it came from, because the repository description
-still says it: the project was born as an AI web agent that applied to
-jobs in bulk, drew mainstream press coverage in 2024 that was in part
-critical, and has since been rebuilt as the general-purpose agent this
-wiki documents; that earlier use is not covered here.
+repository is MIT licensed and sat at about 570 stars and 47 forks when read on
+2026-12-26. The Python package `invisible-playwright-mcp` is on PyPI and needs
+Python 3.11 or newer. This review describes the current release, and
+[the PyPI page](https://pypi.org/project/invisible-playwright-mcp/) says which version
+that is.
 
 There are two ways to run it, and they share one browser:
 
@@ -47,9 +38,9 @@ There are two ways to run it, and they share one browser:
 - **Standalone.** `uvx invisible-playwright-mcp ui` serves a local page with chat on the
   left and the live browser on the right. It takes an
   [OpenRouter](https://openrouter.ai) key, defaults to `z-ai/glm-5.3-flash`,
-  and accepts `--model` for anything OpenRouter serves. Since 0.3.0 this
-  is the only invisible_playwright_mcp entrypoint; headless one-shots run through the
-  assistant path above.
+  and accepts `--model` for anything OpenRouter serves. Without a
+  subcommand, `uvx invisible-playwright-mcp` is the MCP server over stdio, which
+  is the path above.
 
 The differentiating bet is the browser itself. Instead of driving a stock
 automation build over an automation protocol, invisible_playwright_mcp drives a Firefox
@@ -73,12 +64,13 @@ name and by value, and
 [a test in the repository](https://github.com/oss-invisible/playwright_mcp/blob/main/tests/test_key_isolation.py)
 fails if that stops being true.
 
-**Operational features match real use.** `--proxy` takes HTTP or SOCKS5
-and the browser's timezone, locale and egress follow it; `--profile-dir`
-persists logins between runs; `--headed` shows the window; on the
-assistant path the same knobs ride the MCP registration as
-`STEALTHFOX_*` variables; and for scheduled work the engine itself is a
-Python library with Playwright's API. The pieces you need to run it
+**Operational features match real use.** You can give it an HTTP or SOCKS5
+proxy, which the browser's timezone, locale and egress follow, a profile
+directory that keeps logins between runs, and a visible window. `ui` takes
+them as `--proxy`, `--profile-dir` and `--headed`; the MCP server has no
+options and reads them from `STEALTHFOX_*` variables in its registration;
+and for scheduled work the engine itself is a Python library with
+Playwright's API. The pieces you need to run it
 repeatedly are there, not left as exercises.
 
 **It is genuinely open.** MIT license, the engine and its wrapper
@@ -99,14 +91,15 @@ it is what the product is.
   wiki maintains [a whole section](guides-when-the-agent-gets-blocked.md)
   on exactly those failure modes. Distrust any tool in this category
   that promises otherwise.
-- **No macOS.** Windows x86_64 and Linux x86_64/arm64 only; the last
-  macOS engine build was `firefox-20`, and support ended. A Mac user
-  cannot run the standalone product today.
-- **There is no free mode.** Since 0.4.0 `uvx invisible-playwright-mcp ui` refuses to start
-  without an OpenRouter key: an agent is a model with a browser, and tokens
-  cost money. Driving the browser by hand without a model is the
-  invisible_playwright library's job, not this product's.
-- **The browser is a quarter-gigabyte separate download** that the server
+- **No macOS and no Linux arm64.** Windows x86_64 and Linux x86_64 only;
+  the last macOS engine build was `firefox-20` and the last Linux arm64 one
+  `firefox-55`. A Mac user cannot run the standalone product today.
+- **The standalone UI has no free mode.** `uvx invisible-playwright-mcp ui`
+  refuses to start without an OpenRouter key: an agent is a model with a
+  browser, and tokens cost money. Over MCP the model is your assistant's.
+  Driving the browser with no model at all is the invisible_playwright
+  library's job, not this product's.
+- **The browser is a separate download of more than 300 MB** that the server
   fetches on its own when it starts, unless you pre-fetch it
   (`uvx invisible-playwright fetch`); on a slow connection the first task is
   answered with the download's progress rather than a page.
@@ -126,8 +119,9 @@ sites you point it at; the README says the same thing in its
 
 **An agent with your session is an agent with your session.** Anything
 the logged-in browser can do, a misread page or a badly phrased task can
-do too. Use `--profile-dir` deliberately, keep high-value accounts out of
-it, and do not submit anything a human has not read.
+do too. Use a persistent profile (`--profile-dir` in `ui`,
+`STEALTHFOX_PROFILE_DIR` for the server) deliberately, keep high-value
+accounts out of it, and do not submit anything a human has not read.
 
 **Prompt injection is a live category.** A hostile page can try to talk
 the model into actions you did not ask for. Big-vendor agents carry
@@ -144,24 +138,12 @@ For the searcher asking "is invisible_playwright_mcp safe" in the download-sense
 canonical repository is
 [github.com/oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp) and the
 canonical package is
-[`invisible_playwright_mcp` on PyPI](https://pypi.org/project/invisible-playwright-mcp/). A project with this
-history has accumulated forks and mirrors on other sites, some carrying
-old code under the old license and the old purpose; none of them are
-maintained here, and anything this wiki says applies only to the
-canonical pair above. The code you run is auditable before you run it,
-which is the strongest safety statement an open project can truthfully
-make - not "trust us", but "check".
-
-## The license history, plainly
-
-invisible_playwright_mcp is MIT licensed today. The relicense landed on 2 September 2026,
-and the README states the boundary precisely: everything distributed
-before 2 September 2026 was released under AGPL-3.0 and stays under it.
-In practice: the current code can be used, modified and embedded under
-MIT's permissive terms; old snapshots and forks made from them remain
-AGPL, with its copyleft obligations. If you vendored invisible_playwright_mcp code before
-that date, your obligations follow the license it shipped under, not the
-current one.
+[`invisible-playwright-mcp` on PyPI](https://pypi.org/project/invisible-playwright-mcp/). The
+repository has been forked, and copies may live on other sites; none of them are
+maintained here, and anything this wiki says applies only to the canonical pair
+above. The code you run is auditable before you run it, which is the strongest
+safety statement an open project can truthfully make - not "trust us", but
+"check".
 
 ## Verdict
 
@@ -173,7 +155,7 @@ browser itself unremarkable, and we say that as the people who would.
 
 Look elsewhere if you need macOS, captcha handling, a hosted
 zero-setup product, or the largest possible community -
-[browser-use](browser-use-alternatives.md) has an order of magnitude more
+[browser-use](browser-use-alternatives.md) has far more
 adopters, and the [alternatives hub](guides-alternatives-and-comparisons.md)
 compares the field with the same disclosure this page opens with. And
 whatever this page just told you, it was the project grading its own
@@ -182,7 +164,7 @@ afternoon and answers the only question that matters.
 
 ## Short answers to the questions that lead here
 
-**Is invisible_playwright_mcp legit?** The canonical repo is `oss-invisible/playwright_mcp` (about 30k
+**Is invisible_playwright_mcp legit?** The canonical repo is `oss-invisible/playwright_mcp` (about 570
 stars, MIT) and the package is `invisible-playwright-mcp` on PyPI. It is real, maintained,
 and auditable; mirrors elsewhere are not ours.
 
@@ -195,15 +177,16 @@ log it into - are yours to manage and are listed above.
 tokens are the running cost, via your OpenRouter key or your assistant's
 subscription.
 
-**Does invisible_playwright_mcp work on macOS?** No. Windows and Linux only; macOS engine
-builds ended at `firefox-20`.
+**Does invisible_playwright_mcp work on macOS?** No. Windows and Linux on x86_64 only;
+macOS engine builds ended at `firefox-20`.
 
 **Does invisible_playwright_mcp solve captchas?** No, and it does not claim to. A
 challenge stops the run or goes to a human.
 
-**Who maintains invisible_playwright_mcp?** The developer behind the `feder-cr` account,
-who also maintains the patched-Firefox engine and this wiki - which is
-exactly the conflict declared in the first line.
+**Who maintains invisible_playwright_mcp?** The maintainers of the
+`oss-invisible` organisation on GitHub, who also maintain the patched-Firefox
+engine and this wiki - which is exactly the conflict declared in the first
+line.
 
 **See also:** [The best model for an MCP browser agent, and what it really costs](best-model-for-an-mcp-browser-agent.md)
 for the token-cost side of the decision, and
@@ -212,9 +195,10 @@ the MCP route.
 
 ## Sources
 
-- The [invisible_playwright_mcp repository](https://github.com/oss-invisible/playwright_mcp): README, LICENSE, `pyproject.toml` and `tests/test_key_isolation.py` read in the working tree on 2026-09-03; stars, forks, license and creation date read via the GitHub API the same day; `src/invisible_playwright_mcp/llm.py`, for the default model id, re-read 2026-09-08.
-- [`invisible_playwright_mcp` on PyPI](https://pypi.org/project/invisible-playwright-mcp/), version 0.3.0 metadata checked against the index 2026-09-04.
-- The relicense commit ("Relicense under MIT", dated 2026-09-02) in the repository history, and the README's license section stating the AGPL-3.0 boundary for earlier distributions, both read 2026-09-03.
+- The [invisible_playwright_mcp repository](https://github.com/oss-invisible/playwright_mcp): README, LICENSE, `pyproject.toml`, the command line and `tests/test_key_isolation.py`, read 2026-12-26; stars, forks and license via the GitHub API the same day.
+- [`invisible-playwright-mcp` on PyPI](https://pypi.org/project/invisible-playwright-mcp/), read 2026-12-26.
+- The [invisible_playwright changelog](https://github.com/oss-invisible/playwright/blob/main/CHANGELOG.md?plain=1), for the end of macOS builds at `firefox-20`.
+- [Releases of the engine](https://github.com/oss-invisible/firefox_antidetect_patch/releases), read 2026-12-26, for the download size and the platforms each build ships for.
 - For comparative claims about other tools, the pages linked above carry their own dated sources; none are repeated here.
 
 ---

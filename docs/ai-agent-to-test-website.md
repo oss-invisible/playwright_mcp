@@ -114,10 +114,10 @@ Consequences to accept up front, not discover:
   [browser problem or model problem](browser-problem-or-model-problem.md) is
   the sorting guide when the report itself seems off.
 - **Repetition is the instrument.** One clean run proves little; several
-  runs that all pass the same flow mean more. This wiki's own testing rule
-  for verdicts on nondeterministic domains is many runs, and your app under
-  an agent is exactly such a domain.
-- **`--seed` pins the browser identity, not the model's choices.** Useful so
+  runs that all pass the same flow mean more. A nondeterministic system is
+  judged on many runs, and your app under an agent is exactly such a system.
+- **A seed (`--seed` in `ui`, `STEALTHFOX_SEED` for the server) pins the
+  browser identity, not the model's choices.** Useful so
   each run is not a new device to your analytics; it does not make runs
   repeat. Nothing makes runs repeat - that is what your scripted suite is
   for.
@@ -142,14 +142,15 @@ as an on-demand explorer, and let what it finds graduate into scripted tests.
 **How do I let it test behind my app's login?** Simplest on your own app:
 create a test account and put the credentials in the instruction - it is your
 system, so the caution about credentials traveling through the model is
-yours to weigh. A persistent `--profile-dir` with a login done once by hand
-also works, same pattern as elsewhere on this wiki.
+yours to weigh. A persistent profile (`--profile-dir` in `ui`,
+`STEALTHFOX_PROFILE_DIR` for the server) with a login done once by hand also
+works, same pattern as elsewhere on this wiki.
 
 **Why does it fail on my custom datepicker?** The same reason agents fail on
 everyone's custom widgets - [the forms page](ai-agent-fill-out-forms.md)
 catalogs it. On your own site that failure is information: if an agent
-reading the accessibility tree cannot work your widget, check what a screen
-reader user meets.
+that works from the page's visible controls cannot work your widget, it is
+worth checking what a screen reader user meets too.
 
 **Is the browser realistic enough to matter for testing?** It is a real
 patched Firefox sending real input events, so handlers fire as they do for
@@ -159,7 +160,7 @@ input and synthetic events.
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-12-26.
 
 - [oss-invisible/playwright](https://github.com/oss-invisible/playwright)
   and its [wiki](https://github.com/oss-invisible/playwright/wiki), the
@@ -177,6 +178,5 @@ All retrieved 2026-09-03.
 
 ---
 
-*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. The most useful
-bug report the maintainer ever got from the agent was three words about a
-form nobody had touched in months: "Continue does nothing."*
+*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. Read the report
+as a list of leads, and turn the ones that matter into scripted tests.*
