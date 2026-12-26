@@ -1,61 +1,62 @@
 ---
-title: "Shadow DOM and an AI agent: you can click it, you cannot read it"
-description: "Measured on a closed shadow root: the click lands and the handler fires, while all three reads and standard JavaScript show nothing. The asymmetry decides how you write the task."
+title: "Shadow DOM and an AI agent: click and read it by selector"
+description: "A selector reaches into shadow roots, closed ones included, to click and to read. Whole-page reads leave shadow content out, and that decides how you write the task."
 parent: "Using the Agent"
 nav_order: 67
 ---
 
-# Shadow DOM and an AI agent: you can click it, you cannot read it
+# Shadow DOM and an AI agent: click and read it by selector
 
 Web components hide their internals in a shadow root. An open one is reachable
 from script through `shadowRoot`; a closed one is, by specification, not
 reachable at all, and Playwright's own documentation says closed-mode shadow
 roots are not supported.
 
-Measured here on 2026-09-17, one page with both kinds, served from
-`127.0.0.1`, and the snapshot row again on 2026-10-02, once it walked open roots:
+Here is what the tools see on a page with one open and one closed root:
 
 | | open shadow root | closed shadow root |
 |---|---|---|
-| `browser_read_text` | not present | not present |
-| `browser_read_html` | not present | not present |
+| `browser_read_text` of the whole page | not included | not included |
+| `browser_read_text` with a selector inside it | the text | the text |
+| `browser_read_html` | not included | not included |
 | `browser_snapshot` | **listed, as `#host >> #inner`** | not listed |
-| `browser_evaluate` via `shadowRoot` | **returns the text** | `null` |
+| `browser_evaluate` via `shadowRoot` | returns the text | `null` |
 | **`browser_click` by selector** | **`clicked #ob`** | **`clicked #cb`** |
 
-The last row is the finding, and it is not what the rest of the table would lead
-you to expect. Both clicks landed, and the page's own log element confirmed it:
+The click row was measured on a page whose own log element confirmed it:
 `open clicked`, then `closed clicked`. **The button inside a closed shadow root
-was clicked by selector, on a boundary the specification says script cannot
+was clicked by selector, on a boundary the specification says page script cannot
 cross.**
 
-## So the shape is: act yes, read no
+## So the shape is: reach by selector, not by browsing
 
-The two text reads see neither kind. The snapshot lists the controls inside an
+A selector goes through the engine's own element resolution, which is not page
+script, so it reaches both kinds of root. That covers clicking, typing and
+`browser_read_text` with a selector that points inside.
+
+What it does not cover is discovery. The snapshot lists the controls inside an
 open root, each with a selector that names its host and then the control
 (`#host >> #inner`, Playwright's own chaining), and lists nothing inside a closed
-one. Standard JavaScript sees the open one and is refused the closed one, exactly
-as the specification requires. But the engine's own element resolution reaches
-both, because it is not doing it from page script.
+one. Reading the whole page, as text or as HTML, leaves the content of both out.
 
-That asymmetry is the whole practical content of this page:
+That is the practical content of this page:
 
-- **You can drive a component whose internals you cannot inspect.** If you know
-  the selector, the click, the typing and the key press all work.
-- **You cannot verify the result from the page text**, because the state that
-  changed is inside the same boundary you cannot read.
+- **Nothing on the page tells the agent what is inside a closed root.** It needs
+  the selector from you.
+- **A read of the whole page will not show the result.** Point the read at the
+  element that changed, or name something outside the component that should
+  change: the light DOM, the URL, a network effect.
 
-Verification therefore has to come from somewhere the shadow root is not: a
-change in the light DOM, a URL change, a network effect, a value the component
-surfaces deliberately. In the measurement above it was a `<div>` outside the
-component, which the component's own handler wrote into.
+In the measurement above the proof was a `<div>` outside the component, which
+the component's own handler wrote into.
 
 ## How to write a task against a component you cannot read
 
 **For a closed root, find the selector once, by hand.** Open the page in a
-browser, inspect the component, and put the selector in the task. The agent
-cannot discover it, because the snapshot does not list what is inside a closed
-root. Inside an open one it can: the snapshot hands out the selector.
+browser, inspect the component, and put the selector in the task, one for the
+control and one for the text that should change. The agent cannot discover them,
+because the snapshot does not list what is inside a closed root. Inside an open
+one it can: the snapshot hands out the selector.
 
 **Name what should change afterwards, in the light DOM.** "Click the confirm
 control in the date picker, then check that the summary line shows a date." The
@@ -87,9 +88,10 @@ does not, and the measurement above is what that difference looks like in
 practice rather than as a claim.
 
 Be precise about what it buys, though, because overstating it would be the sort
-of thing this wiki avoids. It buys **reach**, not **visibility**. A component you
-can operate and cannot inspect is still a component you cannot inspect, and a
-task that assumes otherwise fails in a way that is hard to read.
+of thing this wiki avoids. It buys **reach by selector**, not **discovery**. An
+agent that does not know what is inside cannot list it, and a task that assumes
+otherwise fails in a way that is hard to read. The page's own scripts gain
+nothing from it: for them a closed root stays closed.
 
 ## The failure to recognise
 
@@ -98,8 +100,8 @@ produces a very characteristic run: it reads the page, reports that the control
 is not there, reads again, maybe screenshots, and concludes the page has not
 loaded.
 
-It has loaded. The control is there and is on screen. Nothing the agent can read
-contains it. If the run says "the element does not appear to exist" about
+It has loaded. The control is there and is on screen. None of the whole-page
+reads contain it. If the run says "the element does not appear to exist" about
 something you can see with your own eyes, the two candidates are a frame and a
 shadow root, and both have their page here.
 
@@ -109,13 +111,14 @@ shadow root, and both have their page here.
 measured, a click by selector into a closed shadow root landed and the
 component's handler fired.
 
-**Can it read inside a shadow root?** Not through the text reads, for either
-kind. The snapshot lists the controls inside an open root and nothing inside a
-closed one. Standard JavaScript can read an open one and gets `null` for a closed
-one.
+**Can it read inside a shadow root?** With a selector that points inside, yes,
+with `browser_read_text`, for both kinds. A read of the whole page does not
+include it, and the snapshot lists only the controls of open roots. Standard
+JavaScript can read an open one and gets `null` for a closed one.
 
-**How do I verify the click worked?** By something outside the shadow boundary: a
-change in the visible page, a URL, a summary line. Name it in the task.
+**How do I verify the click worked?** Read the element that should change by
+selector, or check something outside the shadow boundary: a change in the visible
+page, a URL, a summary line. Name it in the task.
 
 **Why can't the agent find the element?** If it is inside a closed shadow root,
 because the snapshot lists what page script can enumerate, and a closed root is
@@ -134,10 +137,11 @@ clicking, not less.
 ## Sources
 
 - Measured 2026-09-17 through this project's MCP server over stdio, on a page carrying one open and one closed shadow root, each containing a paragraph and a button, served from `127.0.0.1`. `browser_click` returned `clicked #ob` and `clicked #cb`; a light-DOM log element read back `open clicked` and then `closed clicked`. `browser_evaluate` on the open host's `shadowRoot.textContent` returned the component's text; on the closed host `shadowRoot` was `null`.
+- Checked 2026-12-26 in the source: `browser_read_text` resolves its selector with the engine's locator (`mcp/actions.py`), and the wrapper's own test `test_locators_reach_INSIDE_a_closed_shadow_root` reads text out of a closed root, including one nested inside another, while a second test confirms the page still sees nothing.
 - Measured 2026-10-02 on firefox-34, on a page whose fields live in open roots, one of them two components deep, beside a closed one: `browser_snapshot` listed `#firstName >> #input` and `#card >> #inner >> #input`, `browser_type` and `browser_click` worked through both, and nothing inside the closed root was listed. A `<select>` inside an open root was listed but could not be set on that engine: its input command refused a node in a shadow tree. From firefox-35 the engine selects through the dropdown's own path, and `browser_select_option` sets that `<select>`.
 - [Playwright's own documentation](https://playwright.dev/docs/locators) states that closed-mode shadow roots are not supported, which is the baseline the measurement above is interesting against.
 
 ---
 
-*One table, one surprising row. The rest of the page is what to do about the fact
-that you can operate something you cannot see.*
+*One table and two different limits: what a selector can reach, and what nothing
+will tell you exists.*

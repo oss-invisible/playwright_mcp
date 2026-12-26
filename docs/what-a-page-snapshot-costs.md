@@ -77,16 +77,17 @@ the "the element is not there" confusions:
   with their `frame`; a frame that cannot be read or reached is named under
   `frames` and its controls are not listed. See
   [an agent and an iframe](an-agent-and-an-iframe.md).
-- **Nothing inside a shadow root**, open or closed, even though a click by
-  selector reaches both. See
-  [shadow DOM and an AI agent](shadow-dom-and-an-ai-agent.md).
+- **Nothing inside a closed shadow root.** Open roots are walked, and their
+  controls come back with a selector that goes through the host, such as
+  `#host >> #inner`. A closed root is skipped, the way `shadowRoot` is `null`
+  there for the page's own scripts, although a click by selector still reaches
+  inside. See [shadow DOM and an AI agent](shadow-dom-and-an-ai-agent.md).
 - **Nothing that is not interactive.** It is not a description of the page. If
   you want to know what the page says, that is the text read, and it is a
   different tool for a different question.
 
-There is a fourth, subtler one: the snapshot lists elements it cannot help you
-use. A file input appears in it, complete with selector and position, and there
-is no tool that can put a file into it. See
+A file input, by contrast, is listed like any other control, and filling it takes
+its own call:
 [uploading a file with an AI agent](uploading-a-file-with-an-ai-agent.md).
 
 ## Trimming it when the page is huge
@@ -95,9 +96,9 @@ A page with hundreds of controls, a data grid with an input per cell, a settings
 screen with two hundred toggles: at a hundred bytes each that is tens of
 kilobytes of snapshot every time you look.
 
-`browser_snapshot` returns every control: there is no cap. Until 0.71 a
-`max_chars` dropped elements from the end of the list, which is cruder than
-cutting prose, because nothing said which of the dropped ones mattered.
+`browser_snapshot` returns every control: there is no cap. A limit that dropped
+elements from the end of the list would be cruder than cutting prose, because
+nothing would say which of the dropped ones mattered.
 
 Usually better: act in phases. Read the page once to decide which region you
 care about, then work within it, re-reading only when the layout has changed.
@@ -118,12 +119,12 @@ thirty-four times larger.
 **Does a long page make a bigger snapshot?** Not by itself. Only more controls
 do. Prose contributes nothing.
 
-**Why is an element missing from the snapshot?** It is inside a frame, inside a
-shadow root, or genuinely not interactive. Each of the first two has its own page
-here.
+**Why is an element missing from the snapshot?** It is in a frame that could not
+be read, inside a closed shadow root, or genuinely not interactive. The first two
+have their own pages here.
 
 **Can I make it smaller?** Scope the work to a region of the page. The snapshot
-itself is not capped, since 0.72.0, so nothing in it is silently missing.
+itself is not capped, so nothing in it is silently missing.
 
 **See also:**
 [text, HTML, snapshot or screenshot](what-should-the-agent-read.md), the companion
@@ -134,6 +135,7 @@ the context cost you pay every turn regardless of what you read.
 ## Sources
 
 - Measured 2026-09-17 through this project's MCP server over stdio, against four pages differing only in the number of text inputs (0, 5, 20, 60), each served from `127.0.0.1`. Byte counts are the length of the text payload each tool returned. The example element is copied verbatim from a snapshot taken during the same session.
+- What the snapshot lists and skips (frames, shadow roots) checked against the server's source on 2026-12-26.
 
 ---
 

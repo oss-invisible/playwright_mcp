@@ -84,14 +84,11 @@ This is less a category of task than a state of the requester, and it is worth
 noticing before spending rather than after:
 [giving an AI browser agent a stopping condition](giving-an-ai-agent-a-stopping-condition.md).
 
-## And two where it is not a judgement call at all
-
-**Uploading a file.** Not possible with this tool surface, measured and explained
-in [its own page](uploading-a-file-with-an-ai-agent.md).
+## And one where it is not a judgement call at all
 
 **Anything requiring a code from your phone, a hardware key, or a signature.**
-Those are deliberately outside what any automation reaches, and the honest design
-is a headed browser with you present.
+Those are meant to need you, and the honest design is a headed browser with you
+present.
 
 ## What is left, which is the actual case for the thing
 

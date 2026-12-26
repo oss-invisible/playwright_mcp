@@ -1,6 +1,6 @@
 ---
 title: "Writing an MCP client in Python: the thirty-line version"
-description: "A client is a process that speaks JSON-RPC to a server. Here is one that connects, lists the tools and calls one, with its real output and one surprise."
+description: "A client is a process that speaks JSON-RPC to a server. Here is one that connects, lists the tools and calls one, with what it prints and one trap."
 parent: "Using the Agent"
 nav_order: 44
 ---
@@ -50,11 +50,15 @@ async def main():
 asyncio.run(main())
 ```
 
-Run against this project's server on 2026-09-14, that prints:
+The script uses the 1.x Python SDK, the line this server depends on
+(`mcp>=1.19.0,<2`); 2.x renamed fields such as `serverInfo` to `server_info`. Run
+it from a checkout of this project's repository (drop the `PYTHONPATH` line if
+the package is installed). It prints this, with the number of your release in
+place of the placeholder:
 
 ```text
-server: stealth 0.54.0
-tools: 16
+server: stealth <your release>
+tools: 20
     browser_open
     browser_close
     browser_list
@@ -74,9 +78,12 @@ process, hands you its pipes, and kills it when the block exits. That is what
 makes a stdio server easy to develop against and is the same mechanism every
 desktop client uses when you paste a config block.
 
-**`initialize` is a handshake, not a formality.** Nothing else is legal before
-it. Its answer is where you learn the protocol version and what the server
-declares it can do.
+**`initialize` is a handshake, not a formality.** In the protocol revisions this
+SDK speaks, nothing else is legal before it, and its answer is where you learn the
+protocol version and what the server declares it can do. The 2026-07-28 revision
+of the specification removes the handshake: every request carries its own version
+and capabilities, and a server answers `server/discover` for anyone who wants to
+ask first. A client that meets both kinds has to handle both.
 
 **`list_tools` is the same call the model's host makes.** What comes back is
 exactly what would be spent on context every turn, so a client is also how you
@@ -89,14 +96,16 @@ browser server that content might be text, a snapshot, or an image. Read the
 text rather than the shape of the object: the answer above is JSON in a string,
 which is a choice this server makes and not a rule.
 
-## The surprise in the output
+## The trap in the first line
 
-`init.serverInfo.version` reported **1.28.0**. That is the version of the
-installed `mcp` SDK, not of the server package, which is on a completely
-different number. It is not a bug, but it is a trap: **do not use `serverInfo`
-to decide which version of a server you are talking to** unless that server
-explicitly sets it. If you need to branch on a server's version, ask the server,
-through a tool that answers it.
+This server sets `serverInfo.version` to its own release, and it did not always:
+the handshake used to report **1.28.0**, the version of the installed `mcp` SDK,
+for every build of the package. The 1.x SDK's `FastMCP` takes no version of its
+own, so a server that does not set the field gets the SDK's number, and the 2.x
+SDK reports an empty string instead. It is not a bug, but it is a trap: **do not trust `serverInfo` to name the version of a server you
+do not know**. If you need to branch on a server's version, find out whether that
+server sets the field first. The 2.x SDK changes more than that field: see
+[the mcp.server.fastmcp import that stopped working](modulenotfounderror-no-module-named-mcp-server-fastmcp.md).
 
 This is the kind of thing a thirty-line client finds in thirty seconds and a
 week of reading documentation does not.
@@ -155,15 +164,19 @@ your client's config is the problem, not the server.
 **See also:** [How to build an MCP server](how-to-build-an-mcp-server.md),
 [tools, resources and prompts](mcp-tools-resources-and-prompts.md), and
 [the MCP server](mcp-server.md) for the server this was run against.
+Also: [the "Attempted to exit cancel scope" error on close](attempted-to-exit-cancel-scope-in-a-different-task.md),
+[what MCP error -32001 means](mcp-error-32001-request-timed-out.md) and
+[opening one connection when many coroutines ask](asyncio-two-coroutines-open-the-same-resource-twice.md).
 
 ## Sources
 
-- [The MCP transports overview](https://modelcontextprotocol.io/docs/concepts/transports), retrieved 2026-09-13, for stdio framing and the identical-semantics guarantee across bindings.
-- The `mcp` Python SDK, version 1.28.0 as installed here on 2026-09-13, for `ClientSession`, `stdio_client` and `StdioServerParameters`.
-- The script above was executed against this project's server on 2026-09-13; the output block is its real output, wrapped to fit.
+- [The MCP transports overview](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports), retrieved 2026-12-26, for stdio framing and the identical-semantics guarantee across transports.
+- [The specification's changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog), retrieved 2026-12-26, for the removal of the handshake and `server/discover`.
+- The Python SDK's migration guide, https://github.com/modelcontextprotocol/python-sdk/blob/main/docs/migration.md, retrieved 2026-12-26, for what 2.x renamed and what an unversioned server reports.
+- The `mcp` Python SDK 1.x, for `ClientSession`, `stdio_client` and `StdioServerParameters`.
+- The output block is read from the server's source on 2026-12-26: the name and version it sends at the handshake, the number of tools and their order, and the answer of `browser_list` with no browser open. The note about `FastMCP` and 1.28.0 is recorded in a comment in `mcp/server.py`.
 
 ---
 
 *Written while maintaining a server, which is why the client is pointed at ours.
-It is thirty lines against any server, and the paragraph that cost us something
-is the one about `serverInfo`.*
+It is thirty lines against any server.*

@@ -60,11 +60,13 @@ operator matters more than the individual address, is on the wiki:
 
 **Can the framework fix it? No, and be suspicious of anything claiming to.** The
 exit address is supplied by you: your machine's connection, or a proxy you
-configure. What a good framework does is honor the choice cleanly; invisible_playwright_mcp's
-`--proxy` option, for instance, routes egress through the proxy you give it and
-aligns timezone and locale to the exit so the browser does not contradict its own
-address. Choosing an exit worth using, an address that is not a datacenter range
-and not shared with a crowd, is a purchasing decision, not a software feature.
+configure. What a good framework does is honor the choice cleanly; with
+invisible_playwright_mcp, for instance, the `proxy` argument of `browser_open`
+(or `--proxy` in the `ui` interface) routes egress through the proxy you give it,
+and the timezone and locale follow the exit so the browser does not contradict its
+own address. Choosing an exit worth using, an address that is not a datacenter
+range and not shared with a crowd, is a purchasing decision, not a software
+feature.
 
 ## Layer 3: volume and rate
 
@@ -95,9 +97,10 @@ and no reputation database, just timestamps. The full anatomy is on
 
 **Can the framework fix it? Partly, and honestly only partly.** The browser layer
 can make individual actions human-shaped; invisible_playwright_mcp's engine, for example, moves the
-pointer along curved paths rather than teleporting it, and the agent acts through
-real input events rather than setting values from JavaScript, because pages can
-tell the difference. What no browser can supply is the cadence between actions,
+pointer along curved paths rather than teleporting it, and its click and type
+tools produce real input events rather than setting values from JavaScript,
+because pages can tell the difference. What no browser can supply is the cadence
+between actions,
 the pauses, the reading time, the irregularity, because that rhythm is produced by
 the loop above the browser. With an agent you drive through prompts, pacing is
 partly promptable: asking for one thing at a time, at human speed, is not a joke
@@ -177,12 +180,11 @@ timing. The rhythm signal is the agent-specific tell, covered on
 **Which layer does invisible_playwright_mcp actually fix?** The fingerprint layer, because its
 browser is a real Firefox patched at the C++ level rather than a stock automation
 build, plus human-shaped individual actions. It does not fix IP reputation, volume
-or the loop's cadence, and this wiki says so on every page that touches the
-subject.
+or the loop's cadence.
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-12-26.
 
 - [How do websites detect bots](https://github.com/oss-invisible/playwright/wiki/how-do-websites-detect-bots),
   the mechanism-level overview of the same four-layer model.

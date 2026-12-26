@@ -45,7 +45,8 @@ snapshot gives the structure that makes those phrasings resolvable.
 
 An agent can only click what it can identify. Things that routinely do not appear
 as elements: a control drawn on a canvas, a slider built from unlabelled divs, a
-custom widget in a shadow tree, a map pin, anything rendered as an image.
+custom widget behind a closed shadow root, a map pin, anything rendered as an
+image.
 
 Here the agent is not wrong so much as blind, and the answer is the next rung of
 the ladder: coordinates from the snapshot, or the picture when the snapshot does
@@ -58,9 +59,9 @@ has the trade between the first two rungs with the timings.
 Two of the cases on that list have been measured since, and both are worth
 recognising by sight. An element inside an **iframe** is in the snapshot with a `frame`, and a selector
 given without it spends a full fifteen seconds failing:
-[an agent and an iframe](an-agent-and-an-iframe.md). An element inside a **shadow
-root** is equally absent from the reads, and yet a click by selector reaches it,
-even a closed one:
+[an agent and an iframe](an-agent-and-an-iframe.md). An element inside a **closed
+shadow root** is absent from the snapshot and the HTML read, and yet a click by
+selector reaches it:
 [shadow DOM and an AI agent](shadow-dom-and-an-ai-agent.md). Same symptom, opposite
 remedy, which is why they are worth telling apart.
 

@@ -39,10 +39,9 @@ paragraphs, 37,538 bytes of served HTML:
 Three things change, and each one contradicts something you would have assumed
 from the first table.
 
-**Text comes back whole, so on a long page it is long.** Until 0.71 the default
-read stopped at 6,000 characters (6,101 bytes here) with a last line asking for a
-larger `max_chars`; since 0.72.0 there is no ceiling and no such parameter, and
-the read above is all 35,490. Scope the selector when you only need a region.
+**Text comes back whole, so on a long page it is long.** The server puts no
+ceiling on the text read, and the one above is all 35,490 bytes. Scope the
+selector when you only need a region.
 
 **HTML does not truncate, so on a long page it is the expensive one.** It was 1.3
 times the text on the small page and it is the largest text payload here, bigger
@@ -66,8 +65,8 @@ interactive element:
 when it does not.**
 
 - **`browser_read_text`** when you want what the page says. Prices, an address, a
-  confirmation number, an article. It is a tenth of a snapshot and a ninetieth of
-  a picture.
+  confirmation number, an article. On the small page it is half a snapshot and a
+  ninetieth of a picture.
 - **`browser_snapshot`** when you want to *act*. It is the only one of the four
   that hands back the selectors and the coordinates for each element, which is
   what a click or a fill needs. It costs what the page's controls cost, not what
@@ -141,10 +140,11 @@ displayed. On a small page it is 1.3x the text; on a long one it was the largest
 of the four text payloads, so it is a cheap escalation only while the page is
 short.
 
-**Does a read come back truncated?** Not since 0.72.0. Until 0.71 the text read
-had a 6,000-character ceiling and, on the long page here, returned 6,000 of
-35,490 characters with a line saying so. Now the whole text comes back, and a
-selector is how to ask for less.
+**Does a read come back truncated?** Not by the server: it returns the whole
+text, and a selector is how to ask for less. The built-in `ui` chat is the
+exception on the way to the model, which gets at most 8,000 characters of any one
+tool result, ending in a line that says how many were left out. Your own MCP
+client may have a limit of its own.
 
 **See also:**
 [how many MCP tools is too many](how-many-mcp-tools-is-too-many.md), which counts
@@ -156,7 +156,8 @@ in context.
 
 ## Sources
 
-- Measured 2026-09-17 through the MCP server over stdio, tools called in turn against pages served from `127.0.0.1`. Small page: 3,665 bytes of HTML (one heading, one paragraph, a twenty-item nav list, a five-control form, a forty-row table, no images), medians over three runs. Large page: 37,538 bytes of HTML, 400 paragraphs, no interactive elements, one run per tool. Byte counts are the length of the text or image payload the tool returned, and the truncation line is quoted verbatim from the response.
+- Measured 2026-09-17 through the MCP server over stdio, tools called in turn against pages served from `127.0.0.1`. Small page: 3,665 bytes of HTML (one heading, one paragraph, a twenty-item nav list, a five-control form, a forty-row table, no images), medians over three runs. Large page: 37,538 bytes of HTML, 400 paragraphs, no interactive elements, one run per tool. Byte counts are the length of the text or image payload the tool returned.
+- The 8,000-character limit on what the built-in `ui` chat sends the model comes from the source (`agent.py`), checked 2026-12-26.
 
 ---
 

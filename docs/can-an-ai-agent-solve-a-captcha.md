@@ -1,6 +1,6 @@
 ---
 title: "Can an AI agent solve a captcha? The honest answer"
-description: "Usually no, and not because the model is not smart enough. Most challenges ask no question at all. What the score reads, and the three routes that work."
+description: "Usually no, and not because the model is not smart enough. Many challenges ask no question at all. What the decision reads, and the three routes that work."
 parent: "When the Agent Gets Blocked"
 nav_order: 9
 ---
@@ -8,8 +8,8 @@ nav_order: 9
 # Can an AI agent solve a captcha?
 
 **Usually no, and the reason is not that the model is not smart enough.** A
-modern challenge is not a puzzle waiting to be answered. It is a score computed
-from your session, and most of the time it shows nothing to read at all.
+modern challenge is usually not a puzzle waiting to be answered. It is a
+judgement about your session, and often it shows nothing to read at all.
 
 This page is the honest version of a question that has a lot of dishonest
 answers, including in this product category.
@@ -20,28 +20,29 @@ The intuition is reasonable: models can read distorted text and identify traffic
 lights, therefore an agent should be able to click through. Three things break
 it.
 
-**Most challenges do not ask a question.** reCAPTCHA v3 has no interactive
-element. Turnstile in its usual mode has a widget that resolves without asking
-anything. Both produce a score from the address, the connection, the browser's
-observable properties and the interaction history. There is no image, so vision
-is irrelevant.
+**Many challenges do not ask a question.** reCAPTCHA v3 shows nothing and
+returns the site a score between 0.0 and 1.0. Cloudflare's Turnstile runs its
+checks in the browser; in its recommended mode it asks for a checkbox only when
+the visitor looks risky, and never for images or text. There is nothing to look
+at, so vision is irrelevant.
 
 **When there is a puzzle, answering it is not the transaction.** The site does
 not accept your answer. It accepts a token, issued by the challenge provider's
-client-side code, which observed how the answer was produced. Right answer,
-wrong provenance, no token.
+client-side code, which can take into account how the answer was produced. A
+right answer with no token is no answer.
 
-**The challenge is usually a symptom.** Being shown one at all is the signal. It
-means something about the session was already unusual, and the same something
-will be true on the next page. Solving instances of a symptom is an infinite job.
+**The challenge is often a symptom.** Being shown one can mean that something
+about the session already looked unusual, and the same something is likely to be
+true on the next page. Solving instances of a symptom is an endless job.
 
 There are narrow exceptions. Old-style text-in-an-image challenges on small
 sites are readable, and some accessibility paths exist for reasons that have
-nothing to do with automation. Neither is what people are hitting in 2026.
+nothing to do with automation. Neither covers the scored challenges above.
 
-## What the score is made of
+## What the decision is made of
 
-Roughly in order of weight:
+The providers do not publish how much each input counts. What a page or a server
+can see about a session falls into four groups:
 
 - **Where the request came from.** Address type and reputation. A cloud host is
   a category, not a detail.
@@ -52,31 +53,35 @@ Roughly in order of weight:
 - **How the interaction went.** Pointer paths, timing, whether the form was
   filled faster than a person can read it.
 
-An agent can influence the last two and, with a proxy, the first. It cannot
-argue with any of them by being clever.
+The first changes with the network you go out through, the second and third with
+the browser you drive, and the fourth with how the agent behaves. None of them
+changes because the model is clever.
 
 ## The three routes that work
 
-**Remove the reason.** Better address, slower and less regular pacing, a browser
-that is not a stock automation build. In that order, because that is the order
-of weight. [Why an agent gets blocked](why-does-my-ai-agent-get-blocked.md) has
-the attribution procedure, which is worth ten minutes before any of this.
+**Remove the reason.** A better address, slower and less regular pacing, a
+browser that is not a stock automation build. Which one matters depends on your
+case, so find out before changing anything:
+[why an agent gets blocked](why-does-my-ai-agent-get-blocked.md) has the
+procedure.
 
 **Use the sanctioned route.** Many sites people fight have an API, a feed or an
 export. Faster to build, stable, and permitted. This is the answer that feels
 like losing and is usually correct.
 
 **Put a person in the loop, once.** For an occasional interactive flow: solve it
-by hand in a headed browser, save the session state, and let the agent continue
-from there. This is legitimate, it is what the state-saving options in these
-servers are for, and it is the pattern most working setups actually use.
+by hand in a visible window, keep the session, and let the agent continue from
+there. With this server that means running headed (`STEALTHFOX_HEADLESS=0`) and
+passing a `profile` to `browser_open`, so the cookies are still there next time.
+Playwright MCP keeps a persistent profile by default, and for its isolated
+sessions it takes a saved state through `--storage-state`.
 
 ## What this project does, and does not
 
 [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) drives a Firefox patched at the C++
-source. That changes what a page can observe about the browser, which is one of
-four inputs above, and the third by weight. **It does not solve captchas, and we
-do not claim non-detection.**
+source. That changes what a page can observe about the browser, which is only
+part of what is listed above. **It does not solve captchas, and we do not claim
+non-detection.**
 
 We are explicit because several tools in this category are not. A repository
 description promising a proven bypass of a named challenge product, or an AI
@@ -96,7 +101,10 @@ triggering one, which is a different and more achievable thing.
 **Can an AI agent pass a captcha?** Sometimes, when the challenge is scoring a
 session that looks fine. That is passing by not being suspicious, not by solving.
 
-**Does browser-use or Playwright MCP solve captchas?** No. Neither claims to.
+**Does browser-use or Playwright MCP solve captchas?** browser-use advertises
+CAPTCHA solving for its hosted cloud browser, a paid service, and offers the
+switch only there; we have not tested it. The README of Playwright MCP does not
+mention captchas.
 
 **Are there tools that solve them?** Paid services exist that route challenges
 to human workers or specialised models. They are outside what this project does
@@ -115,11 +123,12 @@ and the sanctioned route usually exists.
 
 ## Sources
 
-- Public documentation from the challenge providers on scoring-based challenges (reCAPTCHA v3, Turnstile), which describe the mechanism in their own words.
+- [reCAPTCHA v3](https://developers.google.com/recaptcha/docs/v3) and [Turnstile widget modes](https://developers.cloudflare.com/turnstile/concepts/widget/), read 2026-12-26.
+- [browser-use](https://github.com/browser-use/browser-use) and [Playwright MCP](https://github.com/microsoft/playwright-mcp) READMEs, read 2026-12-26.
 - The engine wiki's explainers on the individual challenge products, written to describe how they work rather than how to defeat them.
 
 ---
 
-*Written by a project that sells a browser, in a category where claiming to
-defeat challenges is normal marketing. Saying no here costs us the search
-result and keeps the page true.*
+*Written while maintaining [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp),
+in a category where claiming to defeat challenges is normal marketing. It does
+not solve captchas.*

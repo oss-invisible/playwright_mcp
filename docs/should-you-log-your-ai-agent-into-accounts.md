@@ -24,8 +24,8 @@ as you.
 If the account can delete a listing, cancel a subscription, send a message, or
 move money, an agent signed into it can do all of that without pausing to ask
 whether it should. The login is not a formality, it is a set of permissions,
-and [invisible_playwright_mcp's own review](stealth-browser-mcp-review.md) names this same trade-off as a
-declared limit of the project, not a footnote.
+and [invisible_playwright_mcp's own review](stealth-browser-mcp-review.md) lists this same trade-off among
+the real risks of running it.
 
 ## What can go wrong: the three real risks
 
@@ -41,6 +41,10 @@ than you. A "delete" placed where "cancel" usually sits, or a bulk-select
 that grabbed one row too many, turns a routine task into an action nobody
 asked for. A human notices when something looks off; an agent following
 instructions literally often does not.
+
+This server gives a page's own confirm box one extra look: the first time it is
+answered Cancel and the agent is told what it asked. Repeating the same action
+answers OK, so treat it as a pause and not as a guard.
 
 ### Prompt injection: hostile page content talking to the model
 
@@ -85,9 +89,10 @@ log in.
 None of the above argues against ever logging an agent in. It argues for
 doing it deliberately, the way you would hand a new employee access.
 
-- **A separate profile directory per task.** invisible_playwright_mcp's `--profile-dir` flag
-  keeps logins and cookies in one folder, so a research task and a task on a
-  paid account never share a session.
+- **A separate profile directory per task.** Over MCP, `browser_open` takes a
+  `profile` folder, or `STEALTHFOX_PROFILE_DIR` sets one for the server, and logins and
+  cookies stay in it, so a research task and a task on a paid account never
+  share a session.
 - **Never the profile that holds your highest-value accounts.** Bank logins,
   a primary email, stored payment methods: keep those out of any profile an
   agent drives.
@@ -150,16 +155,16 @@ choices instead.
 
 ## Sources
 
-All retrieved 2026-09-05 unless noted.
+All re-read 2026-12-26.
 
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), this repository's
-  README, for the `--profile-dir` option and the "Using it responsibly"
-  section, read in the working tree 2026-09-05.
+  README, for the "Using it responsibly" section, and the server source for
+  `browser_open(profile=...)` and what a confirm box is answered.
 - OWASP GenAI Security Project, "LLM01:2025 Prompt Injection",
   https://genai.owasp.org/llmrisk/llm01-prompt-injection/ - the quoted
   definition, the indirect-injection passage about websites and files, and
   the mitigations on least privilege and human approval for high-risk
-  operations. Read 5 September 2026.
+  operations. Read 26 December 2026.
 
 ---
 

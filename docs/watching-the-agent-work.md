@@ -21,8 +21,9 @@ difference carries four things you cannot otherwise see:
 - **The pointer.** Where the mouse actually is, which is the only direct evidence
   for a coordinate click landing where you meant. When a click by position goes
   wrong, this is the artifact that shows why.
-- **The tab strip.** Whether a click opened a second tab, which is a common and
-  otherwise invisible reason the agent seems to be acting on the wrong page.
+- **The tab strip.** Whether a click opened a second tab, which moves the tools
+  to the new page and is a common reason the agent seems to be acting on the
+  wrong one.
 - **The address bar.** The URL as the browser has it, including a redirect the
   page body gives no sign of.
 - **The window itself**, including anything drawn over the page by the browser
@@ -52,8 +53,12 @@ The full list of causes is in
 [why did the AI agent click the wrong thing](why-did-the-agent-click-the-wrong-thing.md).
 
 **"The agent is reading the wrong page."** Look at the tab strip. A link with a
-target opened a new tab, the agent is still driving the old one, and every read
-it takes is correct and about the wrong document.
+target, or a script calling `window.open`, opened a new tab, and from that moment
+the tools drive the newest page, not the one you were looking at. If a site opens
+a help page or an advert in a new tab, every read is correct and about that
+document. `browser_list` shows every page the browser holds in `urls`. No tool
+switches tabs, so the way back is to navigate the page being driven to where the
+task needs to be.
 
 ## The honest limits
 
@@ -78,9 +83,9 @@ Headless is the default and the live view still works: there is a window being
 composited, it is simply not on your screen.
 
 Running headed is the other way to watch, and it is the better one when a human
-step is coming: a login, a code from an app, an upload the agent
-[cannot perform](uploading-a-file-with-an-ai-agent.md). Then the point is not
-observation, it is that you can reach in and do the step yourself.
+step is coming: a login, a code from an app, a confirmation you would rather
+make with your own hand. Then the point is not observation, it is that you can
+reach in and do the step yourself.
 
 ## Short answers to the questions that lead here
 
@@ -110,6 +115,7 @@ since the pointer's position is the evidence a coordinate click needs.
 ## Sources
 
 - Measured 2026-09-17 through this project's MCP server over stdio: one `browser_watch` call returned an image payload of 37,236 bytes in 0.36 s. The capture behaviour on a minimised window, and the refusal to answer with a stale frame, are the tool's documented behaviour in this project's own MCP server page.
+- Checked 2026-12-26 in the server source: the tools drive the newest live page of a browser (`mcp/session.py`), and the live capture is started again when it goes quiet.
 
 ---
 

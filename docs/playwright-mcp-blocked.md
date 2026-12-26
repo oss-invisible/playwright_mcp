@@ -25,7 +25,7 @@ is a judgement made mostly before your page interaction, on the address and the
 connection. [Cloudflare and Playwright MCP](cloudflare-and-playwright-mcp.md)
 covers what one is actually reading.
 
-**It worked for a while and then stopped.** A rate limit, almost always. The
+**It worked for a while and then stopped.** Often a rate limit. The
 signature is that it is time-based rather than immediate, and that waiting fixes
 it. No browser setting reaches this. Slow down.
 
@@ -93,11 +93,12 @@ build.
 one more thing that is unusual, though far less decisive than the address.
 
 **Will a different MCP server fix it?** Only if the browser was the cause, which
-is the least common of the four. Attribute first.
+is one case of four. Attribute first.
 
-**Is a headless browser more likely to be blocked?** Headless is detectable in
-its own right, and running headed costs you nothing on a desktop. Try headed
-before concluding anything.
+**Is a headless browser more likely to be blocked?** A stock headless build can
+carry signs a headed one does not. Playwright MCP runs headed unless you pass
+`--headless`, so if you passed it, drop it and try again before concluding
+anything.
 
 **Why does it work locally but fail on the server?** The classic case, and it is
 the machine and the address rather than the code: no GPU, a container font set,
@@ -109,11 +110,11 @@ a datacenter address.
 
 ## Sources
 
-- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-09-10, for the snapshot model and the isolation options.
+- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-12-26, for the snapshot model and the isolation options.
 - The engine wiki's [how to test bot detection](https://github.com/oss-invisible/playwright/wiki/how-to-test-bot-detection) for running the comparison yourself.
 
 ---
 
-*Written while maintaining a server whose differentiator is the browser. The
-page puts the browser fourth out of four causes, because that is where it
-belongs by frequency.*
+*Written while maintaining [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp),
+a server whose difference is the browser. Most of what this page lists is not
+the browser's to fix.*
