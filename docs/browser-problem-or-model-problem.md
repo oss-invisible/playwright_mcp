@@ -80,7 +80,7 @@ These appear with any model, and with no model:
   [retry loops and rate limits](agent-retry-loops-rate-limits.md) is that
   failure's own page.
 - **The very first instruction ever answers that the engine is downloading.**
-  Not a failure at all: the browser engine, roughly a quarter of a gigabyte, is
+  Not a failure at all: the browser engine, about 350 MB on Windows and 380 MB on Linux, is
   fetched by the server when it starts, and `browser_open` reports the progress
   until it is there. `uvx invisible-playwright fetch` in a terminal gets it over
   with where you can watch it.

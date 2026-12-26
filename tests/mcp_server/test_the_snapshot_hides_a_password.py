@@ -153,6 +153,51 @@ def test_the_markup_rule_and_the_page_rule_name_the_same_secrets():
     assert not clean.is_secret_field("textarea", {"type": "password"})
 
 
+# --- a card number: hidden like the others, and its digits counted -----------
+
+CARD = "4111 1111 1111 1111"
+#: Sixteen digits, written with the spaces a card form adds. The model is told
+#: how many digits the field holds, never which.
+COUNTED = BULLETS + " (digits: 16)"
+
+
+@needs_node
+@pytest.mark.parametrize("autocomplete", ["cc-number", "billing CC-NUMBER"])
+def test_a_card_number_is_hidden_and_its_digits_are_counted(autocomplete):
+    """The person types their card in the window and the agent reads the page.
+
+    Known-bad: `cc-csc` is masked and the number beside it is printed whole."""
+    el = {"tagName": "INPUT", "type": "text", "value": CARD, "innerText": "",
+          "attrs": {"autocomplete": autocomplete}}
+    assert text_of(el) == COUNTED
+
+
+@needs_node
+def test_an_empty_card_number_shows_nothing():
+    el = {"tagName": "INPUT", "type": "text", "value": "", "innerText": "",
+          "attrs": {"autocomplete": "cc-number"}}
+    assert text_of(el) == ""
+
+
+@pytest.mark.parametrize("mode", ["form", "full"])
+def test_read_html_hides_a_prefilled_card_number_and_counts_its_digits(mode):
+    html = (f"<html><body><form><input id=c name=card autocomplete=cc-number value='{CARD}'>"
+            "<button>Go</button></form></body></html>")
+    out = clean.clean_page(html, mode)
+    assert "4111" not in out and "1111" not in out, mode
+    assert _field(out, "input#c").get("value") == COUNTED, mode
+
+
+@needs_node
+def test_the_expiry_and_the_holder_of_a_card_are_still_read():
+    """Without the number they pay for nothing, and a model has to check them."""
+    for autocomplete, value in (("cc-exp", "12/29"), ("cc-exp-month", "12"),
+                                ("cc-exp-year", "2029"), ("cc-name", "A Person")):
+        el = {"tagName": "INPUT", "type": "text", "value": value, "innerText": "",
+              "attrs": {"autocomplete": autocomplete}}
+        assert text_of(el) == value, autocomplete
+
+
 # --- both readers, on a real page ------------------------------------------
 
 @pytest.fixture(scope="module")

@@ -124,7 +124,7 @@ def test_the_engine_step_comes_after_the_key_and_before_the_link(monkeypatch):
 
 
 def test_no_key_means_no_download(monkeypatch):
-    """A refusal must not cost anybody a quarter of a gigabyte."""
+    """A refusal must not cost anybody the download of the engine."""
     rec = brake(monkeypatch)
     result = run_cli("ui")
     assert result.exit_code != 0

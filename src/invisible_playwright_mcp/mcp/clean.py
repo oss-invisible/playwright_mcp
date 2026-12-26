@@ -158,9 +158,17 @@ SNAPSHOT_CSS = ",".join(
 #: length, so the mask does not say how long the secret is either.
 MASKED_PASSWORD = "\u2022" * 8
 
+#: The autocomplete token of a payment card's number. It is a secret like the
+#: others, with one difference: its mask also says how many digits the field
+#: holds, so a model can tell a whole number from half of one. Never which.
+#: The expiry and the holder's name (`cc-exp*`, `cc-name`) are shown: without
+#: the number they pay for nothing, and a model has to check them.
+CARD_NUMBER_AUTOCOMPLETE = "cc-number"
+
 #: The autocomplete tokens that name a secret, from the HTML autofill field
 #: names: a password being entered or chosen, a code sent to the person, and a
-#: card's security code. A field carrying one is masked whatever its `type`.
+#: card's number and security code. A field carrying one is masked whatever its
+#: `type`.
 #:
 #: \u26d4 THIS IS ALSO HOW A SHOWN PASSWORD STAYS MASKED, AS FAR AS IT CAN. A "show
 #: password" button turns `type=password` into `type=text`, and from then on
@@ -171,7 +179,8 @@ MASKED_PASSWORD = "\u2022" * 8
 #: (`hasBeenTypePassword`) but only to privileged code, and keeping a record of
 #: our own in the page would be a write a detector can read. That residue is a
 #: known limit, not a guess this predicate makes.
-SECRET_AUTOCOMPLETE = ("current-password", "new-password", "one-time-code", "cc-csc")
+SECRET_AUTOCOMPLETE = ("current-password", "new-password", "one-time-code",
+                       CARD_NUMBER_AUTOCOMPLETE, "cc-csc")
 
 
 def is_secret_field(tag: str, attrs: dict) -> bool:
@@ -181,19 +190,37 @@ def is_secret_field(tag: str, attrs: dict) -> bool:
         return False
     if (attrs.get("type") or "").lower() == "password":
         return True
-    tokens = (attrs.get("autocomplete") or "").lower().split()
-    return any(t in SECRET_AUTOCOMPLETE for t in tokens)
+    return any(t in SECRET_AUTOCOMPLETE for t in _autocomplete_tokens(attrs))
 
 
-#: The same rule for the live page, built from the same tuple. Joined into the
-#: scripts by concatenation, for the reason given above SNAPSHOT_CSS.
+def _autocomplete_tokens(attrs: dict) -> list:
+    return (attrs.get("autocomplete") or "").lower().split()
+
+
+def masked_value(attrs: dict, value: str) -> str:
+    """What stands where the value of a filled secret field would: the markup's
+    half of `secretMask` in `SECRET_FIELD_JS`."""
+    if CARD_NUMBER_AUTOCOMPLETE not in _autocomplete_tokens(attrs):
+        return MASKED_PASSWORD
+    return "%s (digits: %d)" % (MASKED_PASSWORD, len(re.findall("[0-9]", value)))
+
+
+#: The same rules for the live page, built from the same constants. Joined into
+#: the scripts by concatenation, for the reason given above SNAPSHOT_CSS.
 SECRET_FIELD_JS = """
+    function autocompleteTokens(el) {
+        return String(el.getAttribute('autocomplete') || '').toLowerCase().split(/\\s+/);
+    }
     function secretField(el) {
         if (!el || el.tagName !== 'INPUT') return false;
         if (String(el.type || '').toLowerCase() === 'password') return true;
-        const tokens = String(el.getAttribute('autocomplete') || '').toLowerCase().split(/\\s+/);
         const SECRET = """ + json.dumps(list(SECRET_AUTOCOMPLETE)) + """;
-        return tokens.some(t => SECRET.indexOf(t) >= 0);
+        return autocompleteTokens(el).some(t => SECRET.indexOf(t) >= 0);
+    }
+    function secretMask(el) {
+        const mask = """ + json.dumps(MASKED_PASSWORD) + """;
+        if (autocompleteTokens(el).indexOf(""" + json.dumps(CARD_NUMBER_AUTOCOMPLETE) + """) < 0) return mask;
+        return mask + ' (digits: ' + (String(el.value).match(/[0-9]/g) || []).length + ')';
     }
 """
 
@@ -407,7 +434,7 @@ def _slim_attributes(tree: LexborHTMLParser) -> None:
         # a prefilled password, or mirrors a typed one into the attribute,
         # would otherwise put the password in the conversation.
         if is_secret_field(node.tag, attrs) and attrs.get("value"):
-            node.attrs["value"] = MASKED_PASSWORD
+            node.attrs["value"] = masked_value(attrs, attrs["value"])
             attrs = _attrs(node)
         for name, value in list(attrs.items()):
             if name not in KEEP_ATTRS:

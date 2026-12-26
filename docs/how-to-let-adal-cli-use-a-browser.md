@@ -123,7 +123,7 @@ seed among them, are on the [MCP server page](mcp-server.md).
 ## Common first-run issues
 
 1. **The first page-touching prompt answers that the engine is downloading.**
-   The engine, about a quarter of a gigabyte, is fetched by the server on its
+   The engine, about 350 MB on Windows and 380 MB on Linux, is fetched by the server on its
    own from the moment AdaL starts it; a browser asked for before it is done
    is answered with the progress, and AdaL asks again a minute later. To
    prefetch it once, in a terminal where you can watch:
@@ -173,7 +173,7 @@ untouched. The OpenRouter key belongs to invisible_playwright_mcp's own interfac
 (`uvx invisible-playwright-mcp ui`), a different way in, and that one requires it.
 
 **Why does the first instruction say the engine is downloading?** Engine
-download: about a quarter of a gigabyte, started by the server when AdaL
+download: about 350 MB on Windows and 380 MB on Linux, started by the server when AdaL
 starts it, reported by `browser_open` until it is done.
 `uvx invisible-playwright fetch` in a terminal moves that wait to a moment
 you choose.

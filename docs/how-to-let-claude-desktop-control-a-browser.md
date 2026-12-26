@@ -105,7 +105,7 @@ is a syntax or path problem, not an invisible_playwright_mcp one.
 In the order people hit them:
 
 1. **The first real prompt answers that the engine is downloading.** The
-   engine is about a quarter of a gigabyte and the server fetches it on its
+   engine is about 350 MB on Windows and 380 MB on Linux, and the server fetches it on its
    own from the moment Desktop starts it; a browser asked for before that is
    done is answered with the download's progress, not opened, and asking again
    a minute later is all it takes. To get it over with first, in a terminal
@@ -151,7 +151,7 @@ OpenRouter key belongs to a different way in, invisible_playwright_mcp's own int
 (`uvx invisible-playwright-mcp ui`), which requires one.
 
 **Why does the first instruction say the engine is downloading?** The server
-fetches the engine, about a quarter of a gigabyte, when it starts, and reports
+fetches the engine, about 350 MB on Windows and 380 MB on Linux, when it starts, and reports
 the progress instead of waiting. Prefetch it with
 `uvx invisible-playwright fetch` and the first instruction behaves like every
 later one.

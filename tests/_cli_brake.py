@@ -61,8 +61,8 @@ class LinkRecorder:
         #: The binary `ui` handed to the engine step, one entry per call: the
         #: step runs BEFORE the link, so the brake at the link would let a
         #: real download through. Recorded instead of run, for the same
-        #: reason the link is: a test in the fast selection must not fetch a
-        #: quarter of a gigabyte, and the guard in
+        #: reason the link is: a test in the fast selection must not fetch the
+        #: engine, and the guard in
         #: `test_the_suite_reads_no_real_session` would say so hours later.
         self.engine_calls: list = []
 

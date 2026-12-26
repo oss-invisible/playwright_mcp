@@ -106,7 +106,7 @@ it is what the product is.
   without an OpenRouter key: an agent is a model with a browser, and tokens
   cost money. Driving the browser by hand without a model is the
   invisible_playwright library's job, not this product's.
-- **The browser is a quarter-gigabyte separate download** that the server
+- **The browser is a separate download of about 350 MB on Windows and 380 MB on Linux** that the server
   fetches on its own when it starts, unless you pre-fetch it
   (`uvx invisible-playwright fetch`); on a slow connection the first task is
   answered with the download's progress rather than a page.

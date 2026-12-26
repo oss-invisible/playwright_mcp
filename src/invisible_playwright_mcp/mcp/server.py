@@ -285,7 +285,12 @@ INSTRUCTIONS = (PAGE_RULES if _HOST_MANAGED
                 else "\n\n".join((_OPENING, PAGE_RULES, _TWO_BROWSERS)))
 
 
-mcp = FastMCP("stealth", instructions=INSTRUCTIONS, lifespan=_lifespan)
+# ⛔ THE ADDRESS IS GIVEN HERE, NOT BEFORE SERVING. Over HTTP the SDK decides at
+# construction what it guards: a server built for a local address refuses every
+# other `Host` (DNS rebinding). Built with no address and moved afterwards, it
+# listened where the variable said and refused every client there.
+mcp = FastMCP("stealth", instructions=INSTRUCTIONS, lifespan=_lifespan,
+              host=os.environ.get("STEALTHFOX_MCP_HOST", "127.0.0.1"))
 
 # ⛔ WHO THE CLIENT IS TALKING TO, AND WHY THIS REACHES PAST FastMCP.
 # `initialize` carries a serverInfo with a name and a version, and a client
@@ -840,7 +845,6 @@ def main() -> None:
     if transport in ("http", "streamable-http"):
         # streamable-http ships with the `mcp` package, which already requires
         # starlette and uvicorn, so serving over HTTP costs no new dependency.
-        mcp.settings.host = os.environ.get("STEALTHFOX_MCP_HOST", "127.0.0.1")
         # ⛔ NOT 8765, WHICH IS THE INTERFACE'S PORT. `invisible-playwright-mcp ui` defaults to
         # 8765 (cli.py), and this default used to be the same number in a
         # module that does not know about that one. Nobody had hit it because
