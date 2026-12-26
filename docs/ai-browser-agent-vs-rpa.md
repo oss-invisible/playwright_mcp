@@ -52,7 +52,10 @@ Past a certain number of identical runs a day, RPA's upfront cost stops matterin
 
 ## Where RPA is genuinely ahead: governance and approval
 
-Enterprises adopted RPA as much for the paper trail as for the automation, and this is where an agent has nothing comparable yet: an orchestrator console showing every bot, who approved it, and a full log per run is what lets compliance sign off on a regulated process. Rebuilding that around an agent is possible but is not what any framework ships by default, ours included.
+Enterprises adopted RPA as much for the paper trail as for the automation, and this is where an agent has nothing comparable yet: an orchestrator console showing every bot, who approved it, and a full log per run is what lets compliance sign off on a regulated process. Rebuilding that around an agent is possible but is not what any framework ships by default, ours included. The line is
+blurring from the RPA side too: UiPath now documents ScreenPlay, an automation
+agent that it says interacts with applications much like a human would and
+adapts to change.
 
 ## The hybrid most teams actually ship
 
@@ -74,8 +77,9 @@ This does not decide which agent to run once volume has pointed you at "agent"; 
 
 ## Sources
 
-- [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), plus its source in this repository (`src/invisible_playwright_mcp/cli.py`, `src/invisible_playwright_mcp/web.py`), retrieved 2026-09-05, for the claim that invisible_playwright_mcp ships no built-in approval console.
-- UiPath Studio documentation, https://docs.uipath.com/studio/standalone/latest/user-guide/introduction - the quoted description of Studio, Orchestrator and Robot, and the low-code versus coded build modes. Read 5 September 2026. No pricing or licensing figures are quoted anywhere on this page, because those move and a stale number is worse than none.urrent naming and licensing before publication.
+- [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), plus its source in this repository (`src/invisible_playwright_mcp/cli.py`, `src/invisible_playwright_mcp/mcp/server.py`), retrieved 2026-12-26, for the claim that invisible_playwright_mcp ships no built-in approval console.
+- UiPath Studio documentation, https://docs.uipath.com/studio/standalone/latest/user-guide/introduction - the quoted description of Studio, Orchestrator and Robot, and the low-code versus coded build modes. Read 5 September 2026. No pricing or licensing figures are quoted anywhere on this page, because those move and a stale number is worse than none.
+- UiPath ScreenPlay documentation, https://docs.uipath.com/activities/other/latest/ui-automation/screenplay - ScreenPlay as an automation agent. Read 26 December 2026.
 
 ---
 

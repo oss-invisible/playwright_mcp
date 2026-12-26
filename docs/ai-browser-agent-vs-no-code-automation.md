@@ -89,10 +89,9 @@ genuinely does not exist. In practice that call-out is usually an HTTP
 request to whatever endpoint fronts the agent, or an MCP client talking to
 a server the agent exposes; invisible_playwright_mcp runs through
 `uvx invisible-playwright-mcp` for exactly this kind of hookup. n8n's own
-documentation describes the generic route in one line: the HTTP Request
-node "allows you to make HTTP requests to query data from any app or
-service with a REST API", and calls it one of the most versatile nodes
-they ship. That is the node the agent hangs off.
+documentation describes the generic route in one line: use the HTTP
+Request node "to query data from any app or service with a REST API".
+That is the node the agent hangs off.
 
 ## One sentence on where we stand
 
@@ -102,10 +101,11 @@ in mind.
 
 ## Short answers to the questions that lead here
 
-**Can Zapier or Make control a web browser directly?** Not the way an
-agent does. Both can run a fixed sequence of browser steps in some
-integrations, but you write that sequence in advance; nothing decides the
-next move on the fly.
+**Can Zapier or Make control a web browser directly?** Partly, and it is
+moving. Make documents an AI Browser Agent module, in closed beta, that
+takes a task in plain language and carries it out on a website. Zapier
+Agents can visit a public page and read it, but Zapier's help says they
+cannot log in to websites.
 
 **Is an AI browser agent cheaper than n8n?** Wrong comparison. n8n's cost
 per run stays close to flat; an agent's cost shifts with page complexity
@@ -130,13 +130,16 @@ the decision framework,
 [what an AI browser agent actually is](ai-web-agent-explained.md), and
 [AI browser agents vs traditional scraping](ai-browser-agents-vs-traditional-scraping.md)
 for the cost and reliability math above.
+Also: [connecting n8n to a browser MCP server](how-to-add-a-browser-to-n8n-as-an-mcp-server.md).
 
 ## Sources
 
 No pricing figure is quoted anywhere above, by choice: those change
 faster than a wiki page does.
 
-- n8n, HTTP Request node, https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/ - the quoted description and its role for services with no dedicated integration. Read 5 September 2026.
+- n8n, HTTP Request node, https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/ - the quoted sentence. Read 26 December 2026.
+- Make, AI Browser Agent app documentation, https://apps.make.com/make-ai-browser-agent - closed beta, a plain-language task on a website. Read 26 December 2026.
+- Zapier help, the agent's default tools, https://help.zapier.com/hc/en-us/articles/36818595712397-Use-the-agent-s-default-tools - the Visit site tool and no logins. Read 26 December 2026.
 - n8n docs, https://docs.n8n.io/ - triggers, the HTTP Request node,
   pricing.
 - Zapier docs, https://zapier.com/help - Zap structure, any browser-step

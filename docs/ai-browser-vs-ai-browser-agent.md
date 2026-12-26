@@ -1,6 +1,6 @@
 ---
 title: "AI browser vs AI browser agent: which one do you want?"
-description: "An AI browser is software you browse with; an AI browser agent is software that browses for you. The distinction nobody defines, the products on each side in September 2026, and how to tell which one your problem needs."
+description: "An AI browser is software you browse with; an AI browser agent is software that browses for you. The distinction nobody defines, the products on each side in December 2026, and how to tell which one your problem needs."
 parent: "Alternatives and Comparisons"
 nav_order: 20
 ---
@@ -15,17 +15,17 @@ the browsing: you state a goal, it drives a browser - often one you never
 see - and returns the result. One is a better window; the other is a
 worker. Most disappointment in this category comes from buying one when
 the problem needed the other, so this page draws the line, lists what
-actually exists on each side as of September 2026, and gives you the
+actually exists on each side as of December 2026, and gives you the
 test.
 
 Disclosure, as on every comparison here: this wiki belongs to
 [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp), an open-source project on
 the agent side of the line. Product statuses below were verified against
-vendors' pages and coverage on 2026-09-03.
+vendors' pages and coverage on 2026-12-26.
 
 ## The AI browser: software you browse with
 
-The category's living products, checked this session:
+The category's living products:
 
 **Comet (Perplexity).** A Chromium-based browser with Perplexity's
 assistant built in, able to summarize, draft, and act on pages. It
@@ -40,15 +40,15 @@ live-page risks, whichever vendor ships them.
 
 **Dia (The Browser Company, under Atlassian).** Atlassian agreed to buy
 The Browser Company for $610 million in September 2025 with Dia as the
-focus. Dia today is in beta, macOS 14+ on Apple silicon only, and leans
-knowledge-work: briefs of your calendar and inbox, synthesis across
-tools, chat with your tabs. Design-forward and promising, but a Windows
-user cannot run it, and it is a workplace bet more than a general one.
+focus. Dia is now offered for macOS and Windows, free to download, and
+leans knowledge-work: briefs of your calendar and inbox, synthesis across
+tools, questions over your open tabs. Design-forward and promising, and a
+workplace bet more than a general one.
 
 **Chrome with Gemini.** The incumbent went AI browser in place: a Gemini
-side panel, and since 28 January 2026 the auto browse agent for AI Pro
-and Ultra subscribers in the US, which drives pages in a marked tab with
-an action log and confirmation gates. Chrome is the clearest evidence
+side panel, and the auto browse agent, launched on 28 January 2026 for AI
+Pro and Ultra subscribers in the US, which drives pages in a marked tab
+with an action log and confirmation gates. Chrome is the clearest evidence
 that the AI browser is becoming a feature of every browser rather than
 a product category.
 
@@ -56,7 +56,9 @@ a product category.
 Atlas, launched October 2025 - and shut it down in August 2026,
 concluding, per coverage of the shutdown, that the browser is "a
 feature, not the destination". What remains is agentic browsing inside
-the ChatGPT desktop app and a Chrome extension. **Claude in Chrome**
+the ChatGPT desktop app and a Chrome extension, plus a cloud browser
+inside ChatGPT, on paid plans, that works on a remote computer.
+**Claude in Chrome**
 (generally available on paid Claude plans since 26 August 2026) takes
 the same extension-shaped route: your Chrome, with an AI that can act
 in it.
@@ -123,8 +125,8 @@ holds is structural:
 - **You browse all day and want it to hurt less** - summaries, drafting,
   tab wrangling, an occasional "just do this bit for me": AI browser.
   Comet if you want it free and cross-platform today; Chrome if you
-  want it inside what you already run; Dia if you are macOS and
-  work-tool centric.
+  want it inside what you already run; Dia if your day is mostly work
+  tools.
 - **You have tasks, and the browser is incidental to them**: agent. If
   the tasks are occasional and you already pay OpenAI, Google or
   Anthropic, their built-in agents cover the easy cases. If the tasks
@@ -153,7 +155,8 @@ on your behalf the way agent software does.
 
 **Is ChatGPT an AI browser?** OpenAI's standalone browser, Atlas, shut
 down in August 2026; ChatGPT now offers agentic browsing inside its
-desktop app and a Chrome extension.
+desktop app and a Chrome extension, and a cloud browser in the chat on
+paid plans.
 
 **Are AI browsers safe?** They inherit live-page risks: Comet's
 CometJacking prompt injection exploit was demonstrated and patched, and
@@ -162,7 +165,7 @@ category of risk applies to agents, where you choose the guardrails.
 
 **Do I need an AI browser to use an AI browser agent?** No. Agents
 bring their own browser - invisible_playwright_mcp ships its own patched Firefox, others
-drive Chromium builds - and run alongside whatever you browse with.
+mostly drive Chromium builds - and run alongside whatever you browse with.
 
 **Can one product do both?** Chrome with auto browse is the closest
 today: a normal browser that can hand a tab to an agent. The unattended,
@@ -177,10 +180,11 @@ agents that sit above both categories.
 ## Sources
 
 - [Wikipedia: Comet (browser)](https://en.wikipedia.org/wiki/Comet_(browser)), fetched 2026-09-03: platform rollout dates, the free-for-everyone change, the assistant's capabilities, and the CometJacking episode.
-- [Dia's site](https://www.diabrowser.com/), fetched 2026-09-03: beta status, macOS 14+ Apple silicon requirement, and feature descriptions. [CNBC: Atlassian agrees to acquire The Browser Co. for $610 million](https://www.cnbc.com/2025/09/04/atlassian-the-browser-company-deal.html), surfaced via search 2026-09-03.
+- [Dia's site](https://www.diabrowser.com/), fetched 2026-12-26: macOS and Windows availability, free download, and feature descriptions. [CNBC: Atlassian agrees to acquire The Browser Co. for $610 million](https://www.cnbc.com/2025/09/04/atlassian-the-browser-company-deal.html), surfaced via search 2026-09-03.
 - [9to5Google: Chrome rolling out Gemini 3-powered auto browse](https://9to5google.com/2026/01/28/chrome-gemini-auto-browse/), fetched 2026-09-03: launch date, tiers, confirmation gates and the action log.
 - [TechCrunch: OpenAI is shutting down Atlas](https://techcrunch.com/2026/07/09/openai-is-shutting-down-atlas-but-its-ai-browser-ambitions-are-still-growing/), fetched 2026-09-03: the shutdown, the "feature, not the destination" framing, and where the capabilities moved.
 - [Anthropic: Claude in Chrome is generally available](https://claude.com/blog/claude-in-chrome-generally-available), surfaced via search 2026-09-03, for the 26 August 2026 general availability on paid plans.
+- [OpenAI help: Using cloud browser in ChatGPT](https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt), retrieved 2026-12-26.
 
 ---
 

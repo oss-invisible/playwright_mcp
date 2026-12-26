@@ -41,13 +41,15 @@ What MCP adds on top of the API, and why the wrapper is not pointless:
 
 Every comparison of these two skips the price, so here is ours. **A tool is not
 free to declare: its name, its description and the JSON schema for its
-arguments are sent to the model on every turn**, for the life of every session.
-Not once at registration. Every turn.
+arguments are sent to the model on every turn**, for the life of every session,
+by a client that loads tools up front. Some now load a definition only when the
+model asks for it, as [Claude Code does by
+default](https://code.claude.com/docs/en/mcp). Ask which kind yours is.
 
 Enumerated from this project's own browser server on 2026-11-24 and counted
 with a tokenizer rather than a characters-per-token rule of thumb: **20 tools,
 11,565 characters of description, 4,718 tokens on every single turn.** A
-forty-turn session spends around 185,000 tokens restating what the tools are,
+forty-turn session spends close to 190,000 tokens restating what the tools are,
 before a page has been read.
 
 Call the same API from your own code and that number is zero. Call it through
@@ -137,7 +139,8 @@ measured cost attached.
 
 ## Sources
 
-- [Understanding MCP servers](https://modelcontextprotocol.io/docs/learn/server-concepts), the protocol's own documentation, retrieved 2026-09-11: the three primitives, `tools/list` and its schemas, resources as read-only URIs retrieved by the application, and the oversight mechanisms described above.
+- [Understanding MCP servers](https://modelcontextprotocol.io/docs/learn/server-concepts), the protocol's own documentation, retrieved 2026-12-26: the three primitives, `tools/list` and its schemas, resources as read-only URIs retrieved by the application, and the oversight mechanisms described above.
+- [Claude Code's MCP documentation](https://code.claude.com/docs/en/mcp), retrieved 2026-12-26, for loading tool definitions on demand.
 
 ---
 

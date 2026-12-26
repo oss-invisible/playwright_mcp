@@ -8,7 +8,7 @@ nav_order: 26
 # Choosing an MCP server for browser automation
 
 **Start with Microsoft's playwright-mcp.** It is the reference implementation,
-Apache-2.0, 36.9k stars when read on 2026-09-13, maintained by the team that
+Apache-2.0, 41.5k stars when read on 2026-12-26, maintained by the team that
 maintains Playwright, and it covers the ordinary case well. If you have no
 specific complaint, installing anything else first is a mistake.
 
@@ -62,8 +62,8 @@ CDP**. That is a specific, well-studied set of observable choices, and it
 travels with the server regardless of which server you picked. Switching from
 one CDP-based server to another does not change it.
 
-The exceptions are the servers built on engines that were modified rather than
-scripted: the Camoufox, nodriver and Patchright wrappers, and this project.
+The exceptions are the servers that change the engine or the driver underneath:
+the Camoufox, nodriver and Patchright wrappers, and this project.
 [Stealth MCP servers compared](stealth-mcp-servers-compared.md) goes through
 them. Read that page for the caveat as well as the list: several of them
 advertise capabilities we could not verify, and none of them repairs an IP's
@@ -82,7 +82,8 @@ To put a number on the cost rather than assert it, here is ours, read from our
 own registry on 2026-11-24: **20 tools, 11,565 characters of description, and
 4,718 tokens on every turn** once the JSON schema for each tool's arguments
 is counted with it, which it always is. Descriptions alone are 2,671 of those
-tokens; the schemas are the other 1,985, nearly half, and they are the half nobody counts.
+tokens; names and argument schemas are the other 2,047, over 40 percent, and
+they are the part nobody counts.
 A server advertising a hundred tools of similar size is asking for roughly
 five times that, on every turn, for the whole session. Ask any server you are
 evaluating for the same figure before believing that more tools is more
@@ -101,8 +102,8 @@ reasoning on that, and it applies to servers other than ours.
 - **No specific complaint:** playwright-mcp.
 - **Two clients, or several browsers at once:** playwright-mcp with `--isolated`
   per client, or a server with no shared pool to collide inside.
-- **You need Firefox or WebKit specifically:** playwright-mcp covers all four
-  engines with `--browser`.
+- **You need Firefox or WebKit specifically:** playwright-mcp covers Chromium,
+  Firefox and WebKit with `--browser`.
 - **The site recognises the browser:** the engine axis, and only there does
   ours or the stealth wrappers change anything. Attribute the failure first:
   [why an agent gets blocked](why-does-my-ai-agent-get-blocked.md).
@@ -135,7 +136,7 @@ your pacing or a site's rate limits.
 
 ## Sources
 
-- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-09-10: licence, stars, `--caps`, `--browser`, `--isolated` and the accessibility-tree design.
+- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-12-26: licence, stars, `--caps`, `--browser`, `--isolated` and the accessibility-tree design.
 - The stealth-oriented servers surveyed in [stealth MCP servers compared](stealth-mcp-servers-compared.md), with their own retrieval dates.
 
 ---

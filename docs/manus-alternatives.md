@@ -1,6 +1,6 @@
 ---
 title: "Manus alternatives"
-description: "Manus survived a $2B acquisition and a forced unwinding inside nine months. The alternatives in September 2026: hosted general agents, the open-source stack Manus itself was built on, and what each choice trades away."
+description: "Manus survived a $2B acquisition and a forced unwinding inside nine months. The alternatives in December 2026: hosted general agents, the open-source stack Manus itself was built on, and what each choice trades away."
 parent: "Alternatives and Comparisons"
 nav_order: 17
 ---
@@ -21,8 +21,8 @@ Manus's browsing in the first place.
 
 The disclosure that this wiki attaches to every comparison: invisible_playwright_mcp, whose
 wiki this is, appears in the open-source list below. Facts about Manus and
-every other tool were checked against their own pages or press coverage on
-2026-09-03, and the sources are at the bottom.
+every other tool were checked against their own pages or press coverage,
+with repository figures read on 2026-12-26; the sources are at the bottom.
 
 ## The year Manus had, in one paragraph each
 
@@ -75,7 +75,7 @@ without open source".
 
 So "browser use vs Manus" is not two rival products; it is a component
 versus a product built above that layer. browser-use is an MIT-licensed
-Python library, about 112k GitHub stars as of this writing, that connects
+Python library, about 124k GitHub stars as of this writing, that connects
 an LLM of your choice to a Chromium-family browser. Manus at the time
 wrapped that layer, and much else, in a planner, a cloud sandbox and a
 subscription. If what you valued in Manus was the browsing, the raw
@@ -109,15 +109,15 @@ on decisions you do not get a vote in.
 
 ## The open-source route
 
-Stars and licenses below were read from each repository on 2026-09-03.
+Stars and licenses below were read from each repository on 2026-12-26.
 
 | Project | Stars | License | What it is |
 |---|---|---|---|
-| [OpenManus](https://github.com/FoundationAgents/OpenManus) | ~58k | MIT | A community general agent built in Manus's image after the launch, when Manus was invite-only |
-| [browser-use](https://github.com/browser-use/browser-use) | ~112k | MIT | The browsing layer itself; the component found inside Manus |
-| [Skyvern](https://github.com/Skyvern-AI/skyvern) | ~23k | AGPL-3.0 | Vision-first browser workflows on Playwright, with a managed cloud |
-| [Agent S](https://github.com/simular-ai/Agent-S) | ~12k | Apache-2.0 | Whole-desktop computer use, the widest environment of the open set |
-| [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) | ~30k | MIT | Ours: an agent bound to its own source-patched Firefox |
+| [OpenManus](https://github.com/FoundationAgents/OpenManus) | ~59k | MIT | A community general agent built in Manus's image after the launch, when Manus was invite-only |
+| [browser-use](https://github.com/browser-use/browser-use) | ~124k | MIT | The browsing layer itself; the component found inside Manus |
+| [Skyvern](https://github.com/Skyvern-AI/skyvern) | ~24k | AGPL-3.0 | Vision-first browser workflows on Playwright, with a managed cloud |
+| [Agent S](https://github.com/simular-ai/Agent-S) | ~13k | Apache-2.0 | Whole-desktop computer use, the widest environment of the open set |
+| [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) | under 1k | MIT | Ours: an agent bound to its own source-patched Firefox |
 
 OpenManus is the most literal alternative in the list: it exists because
 Manus's launch was invite-only and the community built an open one. The
@@ -210,7 +210,7 @@ itself is new to you.
 - [Crypto Briefing: Tencent leads effort to unwind Meta's $2B Manus acquisition](https://cryptobriefing.com/tencent-unwind-meta-manus-acquisition/), fetched 2026-09-03: the Tencent and HongShan consortium and the buyback at the original price. [CNBC: Manus to return as independent company](https://www.cnbc.com/2026/08/11/manus-china-meta-acquisition.html) and [Bloomberg: Tencent in talks to take big Manus stake](https://www.bloomberg.com/news/articles/2026-07-10/tencent-in-talks-to-become-largest-holder-of-manus-ft-reports-mrectviz), surfaced via search 2026-09-03.
 - [The Decoder: Chinese AI agent Manus uses Claude Sonnet and open-source technology](https://the-decoder.com/chinese-ai-agent-manus-uses-claude-sonnet-and-open-source-technology/), fetched 2026-09-03: the March 2025 finding and the chief researcher's quotes.
 - [Wikipedia: Manus (AI agent)](https://en.wikipedia.org/wiki/Manus_(AI_agent)), surfaced via search 2026-09-03, for the 6 March 2025 release date.
-- The [OpenManus](https://github.com/FoundationAgents/OpenManus), [browser-use](https://github.com/browser-use/browser-use), [Skyvern](https://github.com/Skyvern-AI/skyvern), [Agent-S](https://github.com/simular-ai/Agent-S) and [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) repositories, stars and licenses read via the GitHub API 2026-09-03.
+- The [OpenManus](https://github.com/FoundationAgents/OpenManus), [browser-use](https://github.com/browser-use/browser-use), [Skyvern](https://github.com/Skyvern-AI/skyvern), [Agent-S](https://github.com/simular-ai/Agent-S) and [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) repositories, stars and licenses read via the GitHub API 2026-12-26.
 - [9to5Google on Gemini Agent's launch](https://9to5google.com/2025/11/18/gemini-3-pro-app/), fetched 2026-09-03; ChatGPT Work launch date per [Bloomberg](https://www.bloomberg.com/news/articles/2026-07-09/openai-unveils-chatgpt-work-agent-to-field-tasks-for-hours), surfaced via search 2026-09-03.
 
 ---

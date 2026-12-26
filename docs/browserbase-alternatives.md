@@ -19,7 +19,7 @@ This page answers both, with the disclosure up front: it lives on the wiki of
 [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp), an open-source local agent that
 appears in the second half. Every claim about Browserbase and the other
 vendors below was read from their own sites, pricing pages and repositories
-on 2026-09-03.
+on 2026-12-26.
 
 ## What Browserbase gets right, first
 
@@ -28,14 +28,14 @@ Fairness before alternatives. Browserbase is the mindshare leader of the
 and earned it. The pricing is legible: a free tier (3 concurrent browsers,
 sessions capped at 15 minutes), a $20/mo Developer tier with 100 browser
 hours then $0.12/hr, a $99/mo Startup tier with 500 hours, and custom above
-that. Its homepage claims "10,000+ companies building beyond the API"; that
-is the company's own number, but the ecosystem gravity around it is checkable
-another way: it open-sourced [Stagehand](https://github.com/browserbase/stagehand)
-(MIT, ~24.1k stars), an SDK for browser agents that people use who never buy
-the cloud, and it gives away [Director](https://www.browserbase.com/director),
-which turns plain-English instructions into working agents and exports real
-Stagehand code. A vendor whose free, open layers are this good is not one you
-leave casually.
+that ([what each tier includes](browserbase-pricing.md)). Its homepage claims
+"10,000+ companies building beyond the API"; that is the company's own number,
+but the ecosystem gravity around it is checkable another way: it open-sourced
+[Stagehand](https://github.com/browserbase/stagehand) (MIT, ~26.4k stars), an
+SDK for browser agents that people use who never buy the cloud, and it offers
+[Director](https://www.browserbase.com/director), free to try, which turns
+plain-English instructions into working agents and exports real Stagehand code.
+A vendor whose free, open layers are this good is not one you leave casually.
 
 So the reasons to look elsewhere are specific, not general: you want open
 source you can self-host and audit; you want to own the metered costs at
@@ -47,15 +47,15 @@ page, you never needed managed fleets at all.
 If concurrent browsers in the cloud are genuinely your requirement - a
 product feature, CI, scale beyond one machine - these are the real
 alternatives, one line of facts each, read from their own pages on
-2026-09-03.
+2026-12-26.
 
 | Alternative | Open? | The one-line honest version |
 |---|---|---|
-| [Steel](https://github.com/steel-dev/steel-browser) | Apache-2.0, ~7.6k stars | The credible open-source answer: a browser API you self-host with one `docker run`, Chrome over CDP, Puppeteer/Playwright/Selenium supported, plus a paid cloud if you want one |
-| [BrowserStation](https://github.com/ReinforceNow/browserstation) | MIT, ~166 stars | New and small, but architecturally serious: Kubernetes plus Ray, Chrome sidecars exposing CDP, self-described as an open-source alternative to Browserbase |
-| [Browserless](https://github.com/browserless/browserless) | SSPL-1.0 OR commercial, ~13.7k stars | The veteran (repo since 2017), Docker-deployable, but the SSPL is source-available, not OSI-approved open source; read the license before you build on it |
-| [Hyperbrowser](https://hyperbrowser.ai/docs) | SaaS | Hosted sessions plus scraping and crawl APIs, reachable over Playwright, Puppeteer and CDP |
-| [Anchor Browser](https://anchorbrowser.io/) | SaaS | Sells its own Chromium fork it calls "humanized chromium", in credit tiers from free to $2,000/mo; the fork's properties are Anchor's claims, untested by us |
+| [Steel](https://github.com/steel-dev/steel-browser) | Apache-2.0, ~8.2k stars | The credible open-source answer: a browser API you self-host with one `docker run`, Chrome over CDP, Puppeteer/Playwright/Selenium supported, plus a paid cloud if you want one |
+| [BrowserStation](https://github.com/ReinforceNow/browserstation) | MIT, ~165 stars | Small, but architecturally serious: Kubernetes plus Ray, Chrome sidecars exposing CDP, self-described as an open-source alternative to Browserbase; no commits since September 2025 |
+| [Browserless](https://github.com/browserless/browserless) | SSPL-1.0 OR commercial, ~14.1k stars | The veteran (repo since 2017), Docker-deployable, but the SSPL is source-available, not OSI-approved open source; read the license before you build on it |
+| [Hyperbrowser](https://hyperbrowser.ai/docs) | SaaS | Hosted Chrome sessions over CDP (Playwright, Puppeteer, Selenium), plus fetch, crawl and search APIs and sandboxes |
+| [Anchor Browser](https://anchorbrowser.io/) | SaaS | Sells its own Chromium fork it calls "humanized chromium", in credit tiers from free to $2,000/mo plus a custom one; the fork's properties are Anchor's claims, untested by us |
 | [Kernel](https://www.kernel.sh/) | SaaS | Chromium sessions over Playwright, CDP or WebDriver BiDi, and a hosted MCP server so tool-calling assistants can drive it directly |
 | [Cloudflare Browser Run](https://developers.cloudflare.com/browser-rendering/) | Big-cloud SaaS | Headless Chrome on Cloudflare's network, driven over Puppeteer, Playwright, CDP or Stagehand; the safe-default choice if you are already on Workers |
 
@@ -93,7 +93,7 @@ version relevant here:
   fleet is. If your usage of Browserbase is "I like Stagehand", the code is
   open. How Stagehand compares to the agent frameworks is its own page:
   [Stagehand vs browser-use](stagehand-vs-browser-use.md).
-- **invisible_playwright_mcp** (MIT, ~30k stars) - ours, disclosure above. It runs locally and
+- **invisible_playwright_mcp** (MIT, under 1k stars) - ours, disclosure above. It runs locally and
   ships its own browser: a Firefox patched at the C++ level rather than a
   stock Chromium build, driven through an MCP server from an assistant you
   already run (Claude Code, Claude Desktop, Cursor) or from its own UI with
@@ -133,8 +133,8 @@ Kubernetes-native option. Browserless self-hosts but is SSPL-licensed, which
 is not OSI open source.
 
 **Is Browserbase free?** It has a real free tier: 3 concurrent browsers, 1
-browser hour, 15-minute session cap (read 2026-09-03). Paid starts at
-$20/mo. Stagehand and Director are free layers around the paid cloud.
+browser hour, 15-minute session cap (read 2026-12-26). Paid starts at
+$20/mo. Stagehand is open source and Director is free to try.
 
 **Can I self-host Browserbase?** No; the cloud is the product. Stagehand,
 its MIT SDK, runs wherever you want. For the managed fleet itself, the
@@ -160,7 +160,7 @@ for the same exercise applied to the biggest agent framework.
 
 ## Sources
 
-All retrieved 2026-09-03; prices, limits and star counts were read from each
+All retrieved 2026-12-26; prices, limits and star counts were read from each
 vendor's own page on that date and will drift.
 
 - [Browserbase](https://www.browserbase.com/), [its pricing page](https://www.browserbase.com/pricing), [its docs](https://docs.browserbase.com/introduction) and [Director](https://www.browserbase.com/director).

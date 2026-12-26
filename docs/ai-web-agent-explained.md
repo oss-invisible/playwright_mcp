@@ -58,7 +58,9 @@ adjacent OSWorld benchmark for full computer tasks, Agent S3's own README report
 72.6%, which it states is above the measured human level of roughly 72%. Those two
 numbers are from different benchmarks and the second is self-reported, so do not
 lay them end to end as one curve; the honest reading is narrower: in about three
-years, scoped agent tasks went from mostly failing to mostly succeeding.
+years, scoped agent tasks went from mostly failing to mostly succeeding. The
+harder tests are still open: the same repository reports 21.3% for its newer Agent
+S4 on OSWorld V2.
 
 ## What agents still fail at
 
@@ -74,8 +76,8 @@ This is the section vendors skip, so it gets the detail here.
   spend are not optional.
 - **Cost per task.** Every observation of a complex page is thousands of tokens.
   Multiply by steps and by retries. Concretely: invisible_playwright_mcp's default model,
-  GLM-5.3-Flash, is priced on OpenRouter between $0.071 and $0.388 per million
-  input tokens and between $0.237 and $1.358 per million output, depending which
+  GLM-5.3-Flash, is priced on OpenRouter between $0.038 and $0.40 per million
+  input tokens and between $0.125 and $1.30 per million output, depending which
   provider serves the request, which is cheap even for the cheap end of the class;
   a multi-step task still routinely moves hundreds of thousands of input tokens. On
   frontier-priced models the same task costs one to two orders of magnitude more.
@@ -104,7 +106,9 @@ category pages carry the specifics:
 [open-source browser agents](ai-browser-agent-open-source.md) for the structural
 side, [open-source computer-use agents](computer-use-agent-open-source.md) for the
 pixel side. The field is converging on hybrids: structure where it exists, pixels
-where it does not.
+where it does not. A third design, the one browser-use adopted in version 1.0, has
+the model write code that reads and drives the page, so it chooses for itself what
+to look at.
 
 **Where it runs: hosted versus local.** A hosted agent runs browser and loop on a
 vendor's infrastructure: nothing to install, and in exchange the vendor sees your
@@ -173,14 +177,15 @@ fix the first, influence the fourth, and cannot fix the middle two;
 
 ## Sources
 
-All retrieved 2026-09-03, except the OpenRouter pricing, retrieved 2026-09-08.
+All retrieved 2026-09-03, except the OpenRouter pricing and the Agent-S and
+browser-use repositories, retrieved 2026-12-26.
 
 - [WebArena paper abstract (arXiv:2307.13854)](https://arxiv.org/abs/2307.13854),
   for the 14.41% agent versus 78.24% human end-to-end success rates.
 - [simular-ai/Agent-S](https://github.com/simular-ai/Agent-S), for the self-reported
   OSWorld figure and its human-level comparison.
 - [browser-use/browser-use](https://github.com/browser-use/browser-use), as the
-  reference example of a DOM-plus-screenshot observation design.
+  example of a design where the model writes code against the browser protocol.
 - [GLM-5.3-Flash on OpenRouter](https://openrouter.ai/z-ai/glm-5.3-flash), for
   current per-token pricing of invisible_playwright_mcp's default model.
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), plus its README in this
