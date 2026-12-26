@@ -66,24 +66,26 @@ clean fingerprint still gets blocked, volume and address are the usual reasons -
 ## What bounds the loop in invisible_playwright_mcp
 
 Less than you might assume, and it is worth being exact, because this is what
-decides how big a runaway task can get. There is no turn ceiling: the loop takes
-turns until the model stops calling tools, so nothing in the code ends a task
-that keeps deciding to look again. What is actually there:
+decides how big a runaway task can get. This is about the agent built into
+`invisible-playwright-mcp ui`; if your own MCP client drives the server, the
+client's loop and limits are the ones that apply. In the built-in agent there is
+no turn ceiling: the loop takes turns until the model stops calling tools, so
+nothing in the code ends a task that keeps deciding to look again. What is
+actually there:
 
-- **One thing at a time.** Instructions are serialised - one instruction at a time
-  on one browser - and the system prompt tells the model to prefer one clear action
-  per turn over long chains.
+- **One thing at a time.** Tool calls are serialised, so two never race on one
+  browser, a conversation takes one instruction at a time, and the system prompt
+  tells the model to prefer one clear action over long chains.
 - **A ceiling on each reply.** 8,192 tokens per model reply. That bounds how big a
   single turn gets, not how many turns happen.
 - **Tolerance for a malformed tool call.** Unreadable arguments go back to the model
   to try again rather than ending the task. Good for finishing the job, and also one
   more request.
-- **A person watching.** The interface holds the running task's handle, and while
-  work is in flight the send button becomes a red stop button that cancels it. Two
-  details matter when you reach for it: it is a stop button only while the message
-  box is empty (type something and the same button queues that message for the next
-  turn instead), and the cancel lands at the next tool call, so the step already in
-  flight finishes first.
+- **A person watching.** While work is in flight the interface shows a red Stop
+  button beside Send, and Escape does the same unless you are typing a draft.
+  Send itself queues your message for the next turn. Stop cancels promptly but
+  undoes nothing: a model request already sent is still billed, and what the
+  browser already did stays done.
 
 Be honest about what that adds up to: a person is a stop, not a throttle, and a stop
 that only works while someone is looking. It does not pace the requests inside a
@@ -140,8 +142,8 @@ tasks. A real-looking browser on a
 [datacenter address is still on a datacenter address](https://github.com/oss-invisible/playwright/wiki/can-websites-detect-a-datacenter-proxy-ip),
 and a counter on the address does not care how good the browser is.
 
-Put plainly: the engine makes each request look like it came from a real person. It
-does not make thirty requests look like one. That second job belongs to whoever
+Put plainly: the engine is built so that each request looks like an ordinary
+Firefox. It does not make thirty requests look like one. That second job belongs to whoever
 decides how often the agent runs, which is you.
 
 ## Conclusion
@@ -178,7 +180,7 @@ a run is in flight. And stopping is not a throttle: re-issuing the same instruct
 immediately is still a retry loop, just with you in it.
 
 **Where should backoff live?** In whatever decides when tasks run: your habits at
-the prompt, or the script wrapping the one-shot run. No browser setting paces a loop
+the prompt, or the script that schedules the check. No browser setting paces a loop
 that was told to try until it succeeds.
 
 **Is a per-account quota a fingerprint problem?** No. A quota is counted against the
@@ -191,12 +193,12 @@ immediate identical re-run.
 
 ## Sources
 
-- invisible_playwright_mcp's own source, read 2026-09-03 and the loop re-read 2026-09-08:
-  `src/invisible_playwright_mcp/agent.py` (a loop with no turn ceiling, the per-reply token cap, tool
-  errors fed back to the model as results, the one-action-at-a-time system prompt),
-  `src/invisible_playwright_mcp/web.py` (the task handle, the stop button, and the cancel landing at
-  the next tool call) and `src/invisible_playwright_mcp/link.py` (one instruction at a time on one
-  browser).
+- invisible_playwright_mcp's own source, read 2026-12-26:
+  `src/invisible_playwright_mcp/agent.py` (a loop with no turn ceiling, the per-reply token cap,
+  unreadable tool arguments fed back to the model, the one-action-at-a-time system prompt),
+  `src/invisible_playwright_mcp/chat.py` and `ui/js/04-composer.js` (the Stop button, what it
+  cancels, queued messages) and `src/invisible_playwright_mcp/link.py` (tool calls serialised on
+  one browser).
 - The engine wiki's
   [rate limiting mechanics](https://github.com/oss-invisible/playwright/wiki/how-to-rate-limit-your-scraper-playwright)
   and its notes on
@@ -213,6 +215,4 @@ another agent framework.
 ---
 
 *Written while maintaining [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp), an AI agent
-on a Firefox patched at the C++ level. The first velocity flag I ever chased was
-raised by our own test harness hammering one endpoint from one address - the browser
-was innocent, the loop was not.*
+on a Firefox patched at the C++ level.*

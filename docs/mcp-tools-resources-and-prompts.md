@@ -106,10 +106,11 @@ context on every turn and hand the model choices it may not need.
 **See also:** [how the tools are shaped, and why](mcp-tool-design.md) for this
 project's own design reasoning, and
 [the MCP server](mcp-server.md) for the tools it actually exposes.
+Also: [how a tool reports an error](how-to-return-an-error-from-an-mcp-tool.md).
 
 ## Sources
 
-- [Understanding MCP servers](https://modelcontextprotocol.io/docs/learn/server-concepts), the protocol's own documentation, retrieved 2026-09-11: the three primitives, the control column, the protocol methods (`tools/list`, `tools/call`, `resources/list`, `resources/read`, `prompts/list`, `prompts/get`), resource templates and subscriptions, and the human-oversight mechanisms around tools.
+- [Understanding MCP servers](https://modelcontextprotocol.io/docs/2026-07-28/learn/server-concepts), the protocol's own documentation, retrieved 2026-12-26: the three primitives, the control column, the protocol methods (`tools/list`, `tools/call`, `resources/list`, `resources/read`, `prompts/list`, `prompts/get`), resource templates and subscriptions, and the human-oversight mechanisms around tools.
 
 ---
 

@@ -27,9 +27,10 @@ next, and `--json` makes the output parseable rather than pretty.
 
 Two details matter when you compare it with the rest. First, an agent can
 also reach it over the Model Context Protocol, because the binary can run
-as an MCP server, so it is not CLI-only in practice. Second, it drives
-local Chrome or a cloud browser provider, which puts it in the same
-Chromium-family camp as most of this category.
+as an MCP server, so it is not CLI-only in practice. Second, its default is
+Chrome for Testing, driven over the Chrome DevTools Protocol, with other
+engines and cloud providers as options. Its documentation also lists Firefox
+150 or newer over WebDriver BiDi, where some commands are not supported.
 
 Its feature list leans toward what an agent needs rather than what a test
 suite needs: semantic locators and element refs, accessibility audits,
@@ -39,24 +40,25 @@ tool is for.
 
 ## The alternatives, on facts you can check
 
-Every cell below was read from the project's own repository on 5 September
-2026. Licenses and runtimes change, so re-check before you standardise on
-one.
+Every cell below was read from the project's own repository or documentation
+on 26 December 2026. Licenses and runtimes change, so re-check before you
+standardise on one.
 
 | Tool | License | Browser it drives | How an agent talks to it | Runtime |
 |---|---|---|---|---|
-| Vercel agent-browser | Apache-2.0 | Chrome locally, or a cloud browser provider | CLI with JSON output, or as an MCP server | Rust binary |
-| browser-use | MIT | Chromium family, through Playwright | Python library; the agent loop decides each action | Python 3.11+ |
-| Playwright MCP | Apache-2.0 | Chromium, Firefox or WebKit | MCP server; any MCP client calls its tools | Node.js 18+ |
-| Stagehand | MIT | Chromium, through Playwright | Library with act, observe and extract calls beside raw Playwright | TypeScript, Python or Go |
+| Vercel agent-browser | Apache-2.0 | Chrome for Testing by default, Firefox over BiDi, or a cloud provider | CLI with JSON output, a skill, or an MCP server | Rust binary |
+| browser-use | MIT | Chromium family, over the DevTools Protocol; its cloud browser by default | Python library, CLI or MCP server; its model decides each action | Python 3.11+ |
+| Playwright MCP | Apache-2.0 | Chrome, Edge, Firefox or WebKit | MCP server; any MCP client calls its tools | Node.js 20+ |
+| Stagehand | MIT | Chromium, over the DevTools Protocol | SDK with act, observe and extract calls, or the `browse` CLI and skill | TypeScript, Python or Go |
 | invisible_playwright_mcp (ours) | MIT | Firefox, patched at the source level rather than a stock automation build | MCP server, or a local two-pane UI | Python 3.11+ |
 
 Three honest notes on that table. Playwright MCP reads the page's
 accessibility snapshot instead of screenshots, which keeps each step cheap
 when a page exposes good semantics and hurts when it does not. Stagehand is
-the only one that lets you mix plain-language steps and hand-written
-Playwright calls in the same script, which is the right shape if you already
-have Playwright code. And browser-use has by some distance the largest
+the one built to mix plain-language steps with hand-written browser calls in
+the same script; its method names follow Playwright's, but it does not run on
+Playwright, so existing Playwright code has to be ported. And browser-use has
+by some distance the largest
 community in this list, which matters more than any feature comparison when
 you hit a problem at midnight.
 
@@ -66,8 +68,9 @@ you hit a problem at midnight.
 so a crash in the browser layer does not take your agent with it. A library
 is in-process, which is simpler to debug and easier to bring down.
 
-**Who decides the next action.** browser-use and Stagehand put a model in
-the loop by design. Playwright MCP and agent-browser expose actions and let
+**Who decides the next action.** browser-use puts a model in the loop by
+design, and Stagehand's act, observe and extract call one. Playwright MCP and
+agent-browser are mainly used the other way, exposing actions and letting
 whatever assistant you already run do the deciding. invisible_playwright_mcp does both,
 depending on which of its two entry points you use.
 
@@ -80,14 +83,15 @@ any missing feature.
 - **You already run an MCP-first assistant and want the plainest hookup:**
   Playwright MCP. It is Microsoft's own, it speaks three browser engines,
   and there is nothing extra to learn.
-- **You have Playwright code and want AI-directed steps inside it:**
-  Stagehand, because `act()` sits in the same file as your selectors.
+- **You want AI-directed steps inside your own code:** Stagehand, because
+  `act()` sits in the same file as your ordinary `goto` and `click` calls.
 - **You want the biggest community and a Python agent loop:** browser-use.
   [Its own tradeoffs are covered here](browser-use-alternatives.md).
 - **You want a compiled binary with no runtime to install and a daemon that
   holds sessions:** agent-browser.
 - **You care that the browser presents as an ordinary desktop browser, and
-  you want a run to repeat identically:** invisible_playwright_mcp, ours, conflict noted.
+  you want one seed to give the same identity on every run:**
+  invisible_playwright_mcp, ours, conflict noted.
 
 ## Short answers to the questions that lead here
 
@@ -100,18 +104,21 @@ that persists between commands.
 vercel-labs repository.
 
 **What is the difference between agent-browser and browser-use?**
-agent-browser is a compiled binary an agent shells out to or reaches over
-MCP, with no model inside it. browser-use is a Python library with an
-LLM-driven agent loop built in: you give it a task, it decides the actions.
+agent-browser is a compiled binary your own agent calls, from the shell or
+over MCP. browser-use is an agent first: you give it a task and its model
+decides the actions, and it can also be used as a CLI or an MCP server.
 
 **Does Playwright have its own MCP server?** Yes. Microsoft publishes it
-under Apache-2.0, it needs Node.js 18 or newer, and it drives Chromium,
+under Apache-2.0, it needs Node.js 20 or newer, and it drives Chromium,
 Firefox or WebKit while exposing accessibility snapshots rather than
-screenshots.
+screenshots. Its README points coding agents to
+[the Playwright CLI and its skills](playwright-mcp-vs-cli.md) instead.
 
-**Is Stagehand the same as Playwright?** No. Stagehand builds on Playwright
-and adds act, observe and extract, so a step can be written in plain
-language instead of a selector. It ships TypeScript, Python and Go SDKs.
+**Is Stagehand the same as Playwright?** No. Stagehand v4 drives Chromium
+over the Chrome DevTools Protocol, and its migration guide says it has no
+Playwright dependency. Its method names look familiar, and act, observe and
+extract let a step be written in plain language instead of a selector. It
+ships TypeScript, Python and Go SDKs.
 
 **See also:** [browser-use alternatives](browser-use-alternatives.md) for the
 most-adopted option above, [Stagehand vs browser-use](stagehand-vs-browser-use.md)
@@ -123,16 +130,18 @@ framework these picks come from.
 
 - Vercel agent-browser repository, https://github.com/vercel-labs/agent-browser -
   description, Apache-2.0 license, Rust runtime, CLI and MCP interfaces,
-  daemon and feature list. Read 5 September 2026.
+  daemon, engines and feature list. Read 26 December 2026.
 - browser-use repository, https://github.com/browser-use/browser-use - MIT
-  license, Python 3.11 or newer, Playwright underneath, LLM-driven agent
-  loop. Read 5 September 2026.
+  license, Python 3.11 or newer, its CLI, library and MCP server. Read 26
+  December 2026.
 - Playwright MCP repository, https://github.com/microsoft/playwright-mcp -
-  Apache-2.0, Node.js 18 or newer, accessibility-snapshot approach, browser
-  coverage. Read 5 September 2026.
-- Stagehand repository, https://github.com/browserbase/stagehand - MIT
-  license, TypeScript, Python and Go SDKs, act/observe/extract on top of
-  Playwright. Read 5 September 2026.
+  Apache-2.0, Node.js 20 or newer, accessibility-snapshot approach, browser
+  coverage. Read 26 December 2026.
+- Stagehand repository, https://github.com/browserbase/stagehand, and its
+  Playwright migration guide,
+  https://docs.stagehand.dev/v4/migrations/playwright - MIT license,
+  TypeScript, Python and Go SDKs, no Playwright dependency. Read 26 December
+  2026.
 
 ---
 

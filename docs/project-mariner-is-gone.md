@@ -20,7 +20,8 @@ A disclosure before anything else: this page lives on the wiki of
 [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp), an open-source agent in the
 same category, which appears in that last section with the conflict stated.
 Every date and claim here was checked against Google's pages or press
-coverage of them on 2026-09-03.
+coverage of them, the dated ones on 2026-09-03 and what is current on
+2026-12-26.
 
 ## What Mariner was
 
@@ -57,8 +58,8 @@ someone else's product strategy, and it moves when the strategy moves.
 
 ## Where the capability went
 
-Three heirs, each a different shape, all verified against Google's material
-this session.
+Three heirs, each a different shape, checked against Google's material and
+coverage of it on 2026-12-26.
 
 ### Gemini Agent, for subscribers
 
@@ -69,8 +70,15 @@ Google has learned with Project Mariner to the Gemini app". It handles
 multi-step tasks that mix live web browsing with Google's own tools -
 inbox triage, reminders, research tasks like pricing a rental car within a
 budget - and it asks for confirmation before sending emails, making
-purchases, and other consequential actions. During 2026 an Agent Mode
-toggle spread further down the subscription tiers.
+purchases, and other consequential actions.
+
+The name has moved since. At I/O in May 2026 Google announced Gemini Spark, an
+agent that keeps working in the background, and in October the app began giving
+the Spark brand a lower profile behind a plain Task button, which needs an AI
+Pro or AI Ultra subscription. Google's help page now calls the feature Tasks and
+says Gemini can use your local Chrome, or a remote browser in the cloud, to act
+on websites. It is not offered in the European Economic Area, the United
+Kingdom, Switzerland or Nigeria.
 
 This is the closest thing to "Mariner, continued" for a person rather than
 a developer, with one honest caveat: it is an agent that lives inside
@@ -86,7 +94,8 @@ slot - and Chrome opens a visually distinct tab, drives the page itself,
 and shows a step-by-step action log in a side panel. There is a daily
 limit on agentic actions, purchases and social posts require manual
 confirmation, and a Take over task button hands the tab back to you at any
-point. It reached Android later in the year.
+point. Google announced it for Android in May 2026, rolling out from the end of
+June to Pro and Ultra subscribers in the US.
 
 Auto browse is the most literal answer to "what replaced Mariner",
 because it is the same capability in the same browser, now shipped as a
@@ -99,9 +108,8 @@ introduced a dedicated Gemini 2.5 Computer Use model on 7 October 2025,
 built on Gemini 2.5 Pro, and described it at the time as primarily
 optimized for web browsers and not yet optimized for desktop OS-level
 control. Since then the offering has evolved from a dedicated model into a
-computer use tool that current mainline models call: the docs today
-recommend `gemini-3.8-flash`, list several other Gemini 3-family models,
-and keep `gemini-2.5-computer-use-preview-10-2025` as the legacy entry.
+computer use tool that current mainline models call: the docs today list the
+Gemini 4 models and several Gemini 3.x ones as supporting it.
 
 The loop is the standard one for the category: you send a screenshot and a
 task, the model returns a suggested UI action with coordinates normalized
@@ -110,9 +118,9 @@ Browser control is the primary target, with Android-optimized mobile
 support and OS-level cursor commands for desktop. Safety is configurable
 per category - financial transactions and account creation can be set to
 require confirmation - and prompt injection detection is available as an
-opt-in. Worth knowing before you build on it: Google's docs still label
-Computer Use a Preview capability that "may contain errors and security
-vulnerabilities", in the docs' own words.
+opt-in. Worth knowing before you build on it: Google's docs still warn that
+Computer Use "may contain errors and security vulnerabilities" and recommend
+close supervision for important tasks.
 
 ## If you want the capability without the subscription
 
@@ -121,14 +129,14 @@ bill, and all of it can be reorganized again, as 4 May demonstrated. The
 open-source column of this category runs on your machine with a model key
 you choose, and it survives vendor strategy changes by not having a vendor.
 
-The maintained options, with stars read from each repository on 2026-09-03:
-[browser-use](https://github.com/browser-use/browser-use) (~112k stars,
+The maintained options, with stars read from each repository on 2026-12-26:
+[browser-use](https://github.com/browser-use/browser-use) (~124k stars,
 MIT) is the adoption leader and drives Chromium-family browsers;
-[Skyvern](https://github.com/Skyvern-AI/skyvern) (~23k, AGPL-3.0) takes a
+[Skyvern](https://github.com/Skyvern-AI/skyvern) (~24k, AGPL-3.0) takes a
 vision-first approach on Playwright; [Agent S](https://github.com/simular-ai/Agent-S)
-(~12k, Apache-2.0) operates the whole desktop, which makes it the nearest
+(~13k, Apache-2.0) operates the whole desktop, which makes it the nearest
 open relative of Mariner's screenshot generality; and
-[invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) (~30k, MIT), our own project,
+[invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) (~600, MIT), our own project,
 pairs the agent with a Firefox patched at the source level so that what a
 page inspects looks like a normal desktop browser rather than an
 automation build. Ours is the one claim on this page we cannot make
@@ -154,15 +162,16 @@ page changed, press coverage noticed, and the page now redirects users to
 Gemini Agent and AI Mode.
 
 **What replaced Project Mariner?** For subscribers, Gemini Agent in the
-Gemini app (since 18 November 2025) and auto browse in Chrome (since
-28 January 2026). For developers, the computer use tool in the Gemini API.
+Gemini app (since 18 November 2025, now surfaced as Tasks) and auto browse in
+Chrome (since 28 January 2026). For developers, the computer use tool in the Gemini API.
 
 **Was Mariner folded into Gemini?** Yes, in Google's own words: Gemini
 Agent "brings what Google has learned with Project Mariner to the Gemini
 app", and the Gemini API carries the browser-control tooling.
 
 **Do I still need Ultra to get the capability?** Auto browse reaches AI
-Pro as well as Ultra in the US; Gemini Agent launched Ultra-first. The API
+Pro as well as Ultra in the US; Gemini Agent launched Ultra-first, and Tasks
+now asks for AI Pro or Ultra. The API
 route is pay-per-token, and the open-source route needs no Google
 subscription at all.
 
@@ -183,8 +192,9 @@ replacement that will not need replacing.
 - Additional shutdown coverage surfaced via search 2026-09-03: [Digital Trends](https://www.digitaltrends.com/computing/google-pulls-the-plug-on-project-mariner-the-ai-agent-that-browsed-the-web-like-a-human/), [Technobezz](https://www.technobezz.com/news/google-quietly-shut-down-project-mariner-on-may-4-without-public-announcement) and [Android Headlines](https://www.androidheadlines.com/2026/05/google-shuts-down-project-mariner-ai-agent.html).
 - [9to5Google: Gemini app rolling out Gemini 3 Pro and Gemini Agent](https://9to5google.com/2025/11/18/gemini-3-pro-app/), fetched 2026-09-03: the 18 November 2025 launch, Ultra-only US availability, the Mariner lineage quote, and the confirmation behavior.
 - [9to5Google: Chrome rolling out Gemini 3-powered auto browse](https://9to5google.com/2026/01/28/chrome-gemini-auto-browse/), fetched 2026-09-03: the 28 January 2026 rollout, AI Pro and Ultra tiers, daily action limits, the action log and Take over task.
-- [Google: Introducing the Gemini 2.5 Computer Use model](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-computer-use-model/), fetched 2026-09-03, and the [Gemini API computer use docs](https://ai.google.dev/gemini-api/docs/computer-use), fetched 2026-09-03: model naming, the action loop, environment support, safety options and the Preview caveat.
-- The [browser-use](https://github.com/browser-use/browser-use), [Skyvern](https://github.com/Skyvern-AI/skyvern), [Agent-S](https://github.com/simular-ai/Agent-S) and [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) repositories, star counts and licenses read via the GitHub API 2026-09-03.
+- [9to5Google on the October 2026 redesign of Gemini Spark](https://9to5google.com/2026/10/12/gemini-spark-task-redesign/), [Google's help page for Tasks](https://support.google.com/gemini/answer/17094507) and [Google on auto browse for Android](https://blog.google/products-and-platforms/products/chrome/bringing-chrome-ai-to-android/), all retrieved 2026-12-26.
+- [Google: Introducing the Gemini 2.5 Computer Use model](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-computer-use-model/), fetched 2026-09-03, and the [Gemini API computer use docs](https://ai.google.dev/gemini-api/docs/computer-use), fetched 2026-12-26: model naming, the action loop, environment support, safety options and the warning quoted above.
+- The [browser-use](https://github.com/browser-use/browser-use), [Skyvern](https://github.com/Skyvern-AI/skyvern), [Agent-S](https://github.com/simular-ai/Agent-S) and [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) repositories, star counts and licenses read via the GitHub API 2026-12-26.
 
 ---
 

@@ -14,7 +14,7 @@ choice separates it from the browser agents on
 structure and acts on named elements, a computer-use agent sees exactly what a person
 sees, pixels, and acts exactly where a person acts, at a point on the screen. This
 page maps the open-source projects in the screenshot-and-click category, verified
-against their own repositories on 2026-09-03, and is honest about when the category
+against their own repositories on 2026-12-26, and is honest about when the category
 is the right one, which is less often than the demos suggest.
 
 Disclosure, as on every comparison page here: this is invisible_playwright_mcp's wiki, and invisible_playwright_mcp is a
@@ -50,36 +50,38 @@ touches anything outside a browser, only this category can do it at all.
 
 ## The projects
 
-### UI-TARS Desktop / Agent TARS (ByteDance)
+### UI-TARS Desktop / Agent TARS (ByteDance, archived)
 
-38.8k stars, TypeScript, Apache-2.0. Two things in one repository: UI-TARS Desktop,
+39.6k stars, TypeScript, Apache-2.0. Two things in one repository: UI-TARS Desktop,
 a native GUI-agent application for your own computer, and Agent TARS, a multimodal
 agent stack with a CLI and web UI. The distinctive part is the model: the stack is
 driven by ByteDance's own UI-TARS vision-language models, built for GUI grounding,
 with the research paper published (arXiv:2501.12326). Agent TARS also documents a
 hybrid browser mode that mixes the GUI (pixel) approach with DOM reading, which is
 the clearest sign in the whole category that pure pixels are not always enough.
+The catch: GitHub now marks the repository as archived and read-only, with its last
+push in October 2026. Read it for the ideas and the model; do not expect fixes.
 
 ### Cua (trycua)
 
-22.1k stars, Python, MIT. Cua is the infrastructure answer: sandboxed computer-use
-environments across macOS, Windows, Linux and Android, built on VMs rather than
-containers, with agents perceiving through screenshots and acting through mouse,
-keyboard and touch at pixel coordinates. It aims at running fleets of sandboxes for
-training, evaluation and data generation as much as at single-agent use. Pick it
-when the question is "where do I safely run a computer-use agent" rather than
-"which agent".
+37.1k stars, mostly Rust, MIT. Cua is the infrastructure answer. Its front door today
+is Cua Driver, a tool layer that gives any agent GUI and browser automation over a CLI
+and MCP on macOS, Windows and Linux, and the same repository holds sandbox tooling, a
+VM manager for Apple silicon and a benchmark, with a paid cloud of dedicated macOS
+environments beside them. Pick it when the question is "where does a computer-use
+agent run, and with which hands" rather than "which agent".
 
 ### Agent S (Simular)
 
-12.2k stars, Python, Apache-2.0. A research-driven framework that takes screenshots
-and acts through pyautogui on Linux, macOS and Windows, using grounding models
-(UI-TARS among them) for locating elements. Its README reports Agent S3 at 72.6% on
-the OSWorld benchmark, which it states surpasses the roughly 72% human level, plus
-56.6% on WindowsAgentArena and 71.6% on AndroidWorld. Benchmark numbers from a
-project's own README deserve the usual discount, but OSWorld is a real benchmark
-and the trajectory of these numbers over two years is the honest signal: the
-category has moved from demo to competent on scoped desktop tasks.
+13.3k stars, Apache-2.0. A research-driven framework that looks at the screen and
+clicks, types and scrolls in ordinary desktop and web apps on macOS, Windows and
+Linux, now also shipped as signed desktop apps for macOS and Windows with an on-device
+mode that runs a local model. Its README reports Agent S3 at 72.6% on the OSWorld
+benchmark, which it states is the first to surpass human performance, and the newer
+Agent S4 at 21.3% on the much harder OSWorld V2. Benchmark numbers from a project's
+own README deserve the usual discount, but OSWorld is a real benchmark and the
+trajectory of these numbers over two years is the honest signal: the category has
+moved from demo to competent on scoped desktop tasks.
 
 ### self-operating-computer (OthersideAI)
 
@@ -92,9 +94,9 @@ sitting, which is worth something.
 
 ### OpenHands, and why it is only adjacent
 
-86.1k stars, MIT, the largest project anywhere near this page, listed here because
+96.4k stars, MIT, the largest project anywhere near this page, listed here because
 people search for it in this category. Its repository positions it as a self-hosted
-control center for coding agents and automations, running agents like its own,
+developer control center for coding agents and automations, running agents like its own,
 Claude Code or Codex against development tasks. Its agents work in sandboxed
 environments, but the product is code-and-terminal shaped, not
 screenshot-and-click shaped. If your task is "operate this GUI", it is the wrong
@@ -102,13 +104,13 @@ shelf; if your task is "build and fix software", it is a strong one.
 
 ## The table
 
-| Project | Stars (2026-09-03) | Language | License | Sees | Acts |
+| Project | Stars (2026-12-26) | Language | License | Sees | Acts |
 |---|---|---|---|---|---|
-| UI-TARS Desktop / Agent TARS | 38.8k | TypeScript | Apache-2.0 | screenshots (hybrid DOM mode in Agent TARS) | mouse and keyboard, own VLM |
-| Cua | 22.1k | Python | MIT | screenshots in sandboxed VMs | pixel-coordinate input, cross-OS |
-| Agent S | 12.2k | Python | Apache-2.0 | screenshots plus grounding models | pyautogui |
+| UI-TARS Desktop / Agent TARS (archived) | 39.6k | TypeScript | Apache-2.0 | screenshots (hybrid DOM mode in Agent TARS) | mouse and keyboard, own VLM |
+| Cua | 37.1k | Rust and others | MIT | desktop apps and browsers | driver over CLI and MCP, cross-OS |
+| Agent S | 13.3k | Python library, desktop apps | Apache-2.0 | screenshots | mouse and keyboard |
 | self-operating-computer | 10.3k | Python | MIT | screenshots, optional OCR / Set-of-Mark | mouse and keyboard |
-| OpenHands (adjacent) | 86.1k | TypeScript, Python | MIT | code, terminals, sandboxes | developer tooling, not GUI clicks |
+| OpenHands (adjacent) | 96.4k | TypeScript, Python | MIT | code, terminals, sandboxes | developer tooling, not GUI clicks |
 
 ## Choosing between the two categories
 
@@ -120,9 +122,9 @@ The decision is about the task surface, not the project quality.
   them, and that sentence carries this wiki's standing disclosure.
 - **The task touches desktop applications, or a UI with no readable structure:**
   computer-use is the only category that reaches it. Take the sandbox seriously.
-- **Mixed:** the field's own direction is instructive. Agent TARS ships a hybrid
-  GUI-plus-DOM browser mode, and browser agents like browser-use attach screenshots
-  next to the DOM. Both categories are converging on "structure where it exists,
+- **Mixed:** the field's own direction is instructive. Agent TARS shipped a hybrid
+  GUI-plus-DOM browser mode, and Cua Driver offers both GUI and browser control from
+  one tool set. Both categories are converging on "structure where it exists,
   pixels where it does not".
 
 One thing the pixel view does not buy, because the question comes up: it does not
@@ -141,9 +143,9 @@ acts by moving the mouse and typing at coordinates, the way a person does, rathe
 than reading page structure the way a browser agent does.
 
 **Which open-source computer-use agent is the most capable right now?** By its own
-published benchmarks, Agent S3 leads on OSWorld at 72.6%; ByteDance's UI-TARS stack
-is the largest by stars and ships its own grounding models. Both readings are from
-the projects' repositories on 2026-09-03, not independent evaluation.
+published benchmarks, Agent S posts the highest figures of the projects here; ByteDance's
+UI-TARS stack is still the largest by stars but its repository is archived. Both readings
+are from the projects' repositories on 2026-12-26, not independent evaluation.
 
 **Can a computer-use agent browse the web?** Yes, by driving a browser as pixels,
 and for web-only tasks that is usually the worse tool: more tokens, weaker
@@ -151,8 +153,8 @@ targeting, silent misclicks. Use it for the web only when the page offers no usa
 structure.
 
 **Do these run locally?** Agent S, self-operating-computer and the TARS desktop app
-run on your machine; Cua exists precisely to give the agent a VM instead of your
-machine. Local model support varies; self-operating-computer documents Ollama.
+run on your machine; Cua drives your own machine or a separate environment. Local
+model support varies; Agent S and self-operating-computer document Ollama.
 
 **Is OpenAI Operator part of this category?** Operator-style products are hosted
 computer-use agents. This page covers open-source ones; for the hosted comparison
@@ -165,14 +167,14 @@ browser, use one of the projects on this page instead.
 
 ## Sources
 
-All retrieved 2026-09-03, from each project's own repository.
+All retrieved 2026-12-26, from each project's own repository.
 
 - [bytedance/UI-TARS-desktop](https://github.com/bytedance/UI-TARS-desktop)
 - [trycua/cua](https://github.com/trycua/cua)
 - [simular-ai/Agent-S](https://github.com/simular-ai/Agent-S), including its
   self-reported OSWorld, WindowsAgentArena and AndroidWorld figures.
 - [OthersideAI/self-operating-computer](https://github.com/OthersideAI/self-operating-computer)
-- [All-Hands-AI/OpenHands](https://github.com/All-Hands-AI/OpenHands)
+- [OpenHands/OpenHands](https://github.com/OpenHands/OpenHands)
 
 **See also:** [open-source AI browser agents](ai-browser-agent-open-source.md),
 [what is an AI web agent?](ai-web-agent-explained.md), and

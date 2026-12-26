@@ -22,7 +22,7 @@ agent, chose not to publish the guide you may have arrived expecting.
 
 LinkedIn's User Agreement carries a section numbered 8.2, the "Don'ts", a list
 of things members agree not to do. Two of its clauses are the ones that matter
-here, quoted from the agreement as it stands today. Members agree not to:
+here, quoted from the agreement as it stood on 2026-12-26. Members agree not to:
 
 > "Develop, support or use software, devices, scripts, robots or any other
 > means or processes (such as crawlers, browser plugins and add-ons or any
@@ -44,9 +44,9 @@ go through it is the thing the sentence prohibits.
 The help center restates the same position in plainer language. LinkedIn's
 page on automated activity says:
 
-> "We don't allow the use of third-party software or browser extensions that
-> scrape, modify the appearance of, or automate activity on LinkedIn's
-> website."
+> "we don't allow the use of unauthorized third-party software or browser
+> extensions that scrape, modify the appearance of, or automate activity on
+> LinkedIn's website."
 
 and the account restrictions page connects it to the consequence:
 
@@ -61,10 +61,10 @@ Two exist, and for most of the demand behind this search they are the complete
 answer.
 
 **Native post scheduling.** LinkedIn ships scheduling as a platform feature,
-no third party involved. The help page for member posts, checked today,
+no third party involved. The help page for member posts, checked on 2026-12-26,
 describes composing a post and picking a publish time, with the constraint
-that "The time selected must be within 10 minutes to 3 months from the current
-time"; a few special post types are excluded. LinkedIn Pages have their own
+that "You can schedule a post between 10 minutes and 3 months from the current
+time."; event posts and a few other types are excluded. LinkedIn Pages have their own
 scheduling for Page admins, from an hour ahead to three months out. If the
 need underneath "automate my posts" is actually "write now, publish later",
 which it very often is, the platform already covers it, inside the terms, for
@@ -117,8 +117,8 @@ The social posting series here has per-platform pages for
 [Instagram](post-to-instagram-with-an-ai-agent.md) and
 [X](ai-agent-post-to-x.md). LinkedIn is deliberately absent, and this page is
 the explanation rather than the replacement. Reading one of the three next to
-this one is the clearest way to see the difference: they open with what their
-platform's terms say and then continue, and here the opening is where the page
+this one is the clearest way to see the difference: they say what their
+platform allows and then continue, and here the opening is where the page
 ends.
 
 An honest LinkedIn automation guide would have to open by telling you that the
@@ -131,8 +131,8 @@ conflict of interest that makes it credible: this wiki documents a
 browser-automation agent, a walkthrough would have been easy traffic, and a
 tool vendor teaching you to automate the most automation-restricted mainstream
 platform would be marketing dressed as documentation. The pages we do publish
-for other platforms open with what their terms say, too; LinkedIn is the
-platform where that opening is the whole story.
+for other platforms say what their platform allows before any step, too;
+LinkedIn is the platform where that opening is the whole story.
 
 If you take one thing from this page: the sanctioned routes, native scheduling
 and the approved developer products, cover the legitimate demand. What they do
@@ -146,8 +146,8 @@ platform covers authorized programmatic posting. Outside those routes, the
 User Agreement's 8.2 list prohibits bots and unauthorized automated methods
 for creating posts, in exactly those words.
 
-**Does LinkedIn have built-in post scheduling?** Yes, verified against the
-help pages today: member posts can be scheduled from 10 minutes to 3 months
+**Does LinkedIn have built-in post scheduling?** Yes, checked against the
+help pages on 2026-12-26: member posts can be scheduled from 10 minutes to 3 months
 ahead, and Pages have scheduling for admins. No third-party tool is needed for
 scheduling alone.
 
@@ -157,8 +157,8 @@ broader access requires applying to LinkedIn's partner programs, and LinkedIn's
 own documentation says most permissions require its explicit approval.
 
 **Will a LinkedIn automation tool get my account restricted?** LinkedIn states
-that it does not allow software or extensions that automate activity on the
-site, and that automated inauthentic activity can lead to temporary or
+that it does not allow unauthorized third-party software or extensions that
+automate activity on the site, and that automated inauthentic activity can lead to temporary or
 permanent restriction. That is the platform's own description of the risk, not
 this wiki's estimate.
 
@@ -169,7 +169,7 @@ has this page instead.
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-09-03 and checked again on 2026-12-26.
 
 - [LinkedIn User Agreement](https://www.linkedin.com/legal/user-agreement),
   section 8.2, for the two "Don'ts" clauses quoted above.

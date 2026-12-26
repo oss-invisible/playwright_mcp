@@ -17,8 +17,9 @@ worth knowing before you meet it.
 Measured on 2026-09-17, opening each in turn and asking the session what it had:
 
 ```
-browser_open                      -> main opens.    identity: seed 982240811
-browser_open  browser: support    -> support opens. identity: seed 1206782028
+browser_open                    -> the main browser is open. identity: seed 982240811 ...
+browser_open  browser: support  -> the support browser is open. identity: seed 1206782028 ...
+                                   exit: this machine's own address, the same as main.
 ```
 
 ```json
@@ -35,7 +36,8 @@ is a different person, not a second window belonging to the first. That is the
 whole reason the feature exists.
 
 **The exit is the same.** Both go out from the same address unless you say
-otherwise. The support browser's own opening line says so: same exit as main.
+otherwise. The support browser's own opening line says so, in the `exit:` part:
+this machine's own address, the same as main, or main's proxy if main has one.
 Different identity, same address, which is a combination worth understanding
 before you rely on it.
 
@@ -150,10 +152,11 @@ unrelated. Two browsers when one task needs two views at the same time.
 browser inherits, and
 [how the tools are shaped, and why](mcp-tool-design.md) for why the browser is an
 argument on every tool rather than a mode you switch.
+Also: [the asyncio race behind duplicate servers](asyncio-two-coroutines-open-the-same-resource-twice.md).
 
 ## Sources
 
-- Measured 2026-09-17 against this project's MCP server over stdio: `browser_open` with no arguments and then with `browser: support`, followed by `browser_list` and `browser_status` on each. Seeds 982240811 and 1206782028 are from that run and are the session's own, not values to expect yourself. The listing note and the no-page error message are quoted verbatim from the responses.
+- Measured 2026-09-17 against this project's MCP server over stdio: `browser_open` with no arguments and then with `browser: support`, followed by `browser_list` and `browser_status` on each. Seeds 982240811 and 1206782028 are from that run and are the session's own, not values to expect yourself. The listing note and the no-page error message are quoted verbatim from the responses. Checked 2026-12-26 against the server source: the opening line, the listing fields and the support browser inheriting main's proxy.
 
 ---
 

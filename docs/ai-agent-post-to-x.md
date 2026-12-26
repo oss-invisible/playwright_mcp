@@ -12,7 +12,7 @@ X is the platform where the API-versus-agent question is genuinely close,
 so this page does the arithmetic instead of picking a side first. X has a
 real, working write API; it costs money per request; and X publishes a
 dedicated automation policy that governs whichever route you take. All
-three facts were checked on 2026-09-03, and the honest conclusion is at the
+three facts were checked on 2026-12-26, and the honest conclusion is at the
 end rather than assumed at the start.
 
 Scope, as on every page in this set: your own posts, your own account, one
@@ -36,7 +36,8 @@ per 15 minutes per user, 10,000 per 24 hours per app.
 The part that changed and that older articles get wrong: X API pricing is
 now pay-per-usage, no subscription tiers. Per X's own pricing page, a
 standard post costs $0.015 per request, and a post containing a URL costs
-$0.200 per request. There is no free allowance; every call is charged.
+$0.200 per request. There is no recurring free tier; the pricing page offers
+a one-off credit bonus to accounts that start paying.
 
 Do the math for the register this page assumes. A person posting three
 times a day, every day, spends about $1.35 a month at the standard rate,
@@ -59,8 +60,8 @@ browser route earns a look.
 
 X maintains a dedicated automation rules page:
 [help.x.com/en/rules-and-policies/x-automation](https://help.x.com/en/rules-and-policies/x-automation).
-That page returns a 403 to plain fetchers - it did to this wiki's checks
-this session - so nothing from it is quoted here, because quoting a page
+That page returns a 403 to plain fetchers - it did to this wiki's check
+on 2026-12-26 - so nothing from it is quoted here, because quoting a page
 you could not read is how documentation rots. It exists, it is X's
 governing document on automated behavior, and you should read it in a
 browser before automating anything on X, through the API or otherwise.
@@ -101,9 +102,10 @@ invisible_playwright_mcp types through real input events rather than script inje
 composer is an ordinary rich-text widget by
 [the forms page's](ai-agent-fill-out-forms.md) standards, and the
 human-review rule is the README's own: nothing submits that a person has
-not read. Media carries the same boundary as everywhere: the toolset has no
-file-upload action, so an image post needs your hands for the attachment
-in a headed session; text and link posts are fully within reach.
+not read. Media is possible too, with a condition: `browser_upload_files`
+attaches a local file only from folders named in `INVISIBLE_MCP_UPLOAD_DIRS`,
+and is off until you name one
+([uploading a file](uploading-a-file-with-an-ai-agent.md)).
 
 ```bash
 uvx invisible-playwright-mcp ui --profile-dir ~/.invisible_playwright_mcp-x
@@ -131,8 +133,8 @@ check the API first: `POST /2/tweets` at $0.015 per standard post is the
 supported route, and for anything programmatic it is the better one.
 
 **How much does the X API cost for posting?** Pay-per-usage, per X's
-pricing page fetched 2026-09-03: $0.015 per standard post, $0.200 per post
-containing a URL, no subscriptions and no free allowance. Per-user rate
+pricing page fetched 2026-12-26: $0.015 per standard post, $0.200 per post
+containing a URL, no subscriptions and no recurring free tier. Per-user rate
 limit on the endpoint: 100 requests per 15 minutes.
 
 **Is automating posts against X's rules?** X publishes dedicated
@@ -141,9 +143,9 @@ read it in a browser). Automated engagement and spam are the enforced
 core; posting your own content at human frequency with review is the
 defensible end. Account risk exists on every route and it is yours.
 
-**Can the agent post with an image?** Not unattended - the toolset has no
-file-upload action. Text and link posts work; attach media yourself in a
-headed session, or use the API, which has proper media upload endpoints.
+**Can the agent post with an image?** Yes, if you name an upload folder:
+`browser_upload_files` attaches the file from it, and you still click Post
+yourself. The API also has media upload endpoints.
 
 **Should I use the agent to save on API costs?** Mostly no. At $0.015 a
 post, three posts a day costs under two dollars a month through the API,
@@ -152,9 +154,9 @@ naming is link-heavy low-volume posting at the $0.200 URL price.
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-12-26.
 
-- [X API: creation of a post](https://docs.x.com/x-api/posts/creation-of-a-post),
+- [X API: create a post](https://docs.x.com/x-api/posts/create-post),
   for `POST /2/tweets`, the `tweet.write` scope and media constraints.
 - [X API: rate limits](https://docs.x.com/x-api/fundamentals/rate-limits),
   for the 100 per 15 minutes per user and 10,000 per 24 hours per app
@@ -162,11 +164,11 @@ All retrieved 2026-09-03.
 - [X API: pricing](https://docs.x.com/x-api/getting-started/pricing), for
   the pay-per-usage model and the per-request prices quoted above.
 - [X automation rules](https://help.x.com/en/rules-and-policies/x-automation),
-  cited by reference; it returned 403 to plain fetches this session, so no
+  cited by reference; it returned 403 to plain fetches, so no
   text from it is quoted.
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), plus its README
   and source in this repository, for `--profile-dir`, real input events,
-  the absence of a file-upload tool, and the human-review rule.
+  `browser_upload_files`, and the human-review rule.
 
 **See also:** [the social posting decision page](posting-to-social-media-with-an-ai-agent.md),
 [posting to Facebook](post-to-facebook-with-an-ai-agent.md),
@@ -177,5 +179,5 @@ All retrieved 2026-09-03.
 ---
 
 *From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. The page that
-tells you to pay X fifteen cents a day instead of running our agent is the
+tells you to pay X about five cents a day instead of running our agent is the
 page you can trust about the cases where the agent is the right call.*

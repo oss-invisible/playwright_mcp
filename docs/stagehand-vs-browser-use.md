@@ -9,7 +9,7 @@ nav_order: 15
 
 This comparison reads like a rivalry and mostly is not one. Both projects
 are MIT licensed, actively maintained, and descended from the same idea of
-putting an LLM in charge of a Playwright-driven Chromium browser. The real
+putting an LLM in charge of a Chromium browser. The real
 difference fits in one line: Stagehand is a kit for building an agent;
 browser-use is an agent someone already built. Almost everything else on
 this page is a consequence of that line.
@@ -18,29 +18,31 @@ Disclosure: this wiki belongs to
 [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp), an open-source agent that
 competes in the same space as both tools. Neither subject of this page is
 ours, which is what makes it a referee page; our own tool appears exactly
-once, near the end, clearly labeled. All facts were retrieved 2026-09-03
+once, near the end, clearly labeled. All facts were retrieved 2026-12-26
 from the two repositories and Stagehand's documentation.
 
 ## Day one with each
 
 **Stagehand** ([browserbase/stagehand](https://github.com/browserbase/stagehand),
-roughly 24.1k stars, a monorepo with TypeScript, Python and Go packages,
-built by Browserbase) gives you three primitives on a Playwright-style page
-object: `act()` executes an action described in natural language,
+roughly 26k stars, a monorepo with TypeScript, Python and Go packages,
+built by Browserbase) gives you three primitives next to a page object with
+Playwright-style methods: `act()` executes an action described in natural language,
 `observe()` enumerates what is actionable on the page, and `extract()`
-returns structured data against a schema. The README's positioning sentence
-is the whole thesis: "Playwright was built for testing, Stagehand is built
-for agents." The property that matters most in practice is that the
+returns structured data against a schema. The documentation's positioning line
+is the whole thesis: "Stagehand is built for agents. Playwright was built for
+testing." It drives the browser over the Chrome DevTools Protocol, with no
+Playwright dependency. The property that matters most in practice is that the
 primitives are per-step: you can mix an AI-interpreted `act()` with plain
 deterministic `goto`, `click` and `locator` calls in the same script, and
 decide for every step how much model you want in the loop.
 
 **browser-use** ([browser-use/browser-use](https://github.com/browser-use/browser-use),
-roughly 112.2k stars, Python) is the most-starred project in the category,
+roughly 124k stars, Python) is the most-starred project in the category,
 and you do not write steps at all. You construct an `Agent` with a task
-description and a model, call `run()`, and the loop - perceive the page,
-decide, act, retry - is the product. It supports its own hosted models as
-well as OpenAI, Anthropic and Google under your keys.
+description and a model, call `run()`, and the loop is the product: since
+version 1.0 the model writes Python against the raw DevTools Protocol in a
+persistent session, reads the result and goes again. It supports its own hosted
+models as well as OpenAI, Anthropic and Google under your keys.
 
 ## The axis that decides it: who owns the loop
 
@@ -66,35 +68,36 @@ lean browser-use.
 ## Language ecosystems
 
 Stagehand's monorepo is TypeScript-first with official Python and Go
-packages. browser-use is Python, full stop. A TypeScript or Go shop
-therefore chooses Stagehand almost by default, and a Python-native data
+packages. The browser-use repository is Python; its makers publish a separate
+TypeScript agent, Browser Use Pi. A TypeScript or Go shop therefore leans to
+Stagehand, and a Python-native data
 team will find browser-use the more natural fit - though the existence of
 Stagehand's Python package means the language argument alone no longer
 settles it in either direction.
 
 ## Who runs the browser
 
-Both drive Chromium-family browsers, and both run locally by default.
-Stagehand's browser configuration documents a local environment that "runs
-browsers directly on your machine" with a custom Chrome path, a fixed CDP
-debugging port and user-data persistence; Firefox and WebKit appear nowhere
+Both drive Chromium-family browsers over the DevTools Protocol. Where that
+browser runs is where they differ. Stagehand makes you name it:
+`localBrowser.launch()` starts Chrome on your machine, `localBrowser.connect()`
+attaches to one already running, and `browserbase.launch()` starts one in the
+cloud. Its local documentation covers a custom Chrome path, a fixed debugging
+port and a user-data directory; Firefox and WebKit appear nowhere
 in it. The docs are also candid about the vendor's preference:
 "Browserbase recommends running Stagehand on Browserbase. A hosted browser
 is what enables server-side caching and the Model Gateway."
 
-browser-use has the same shape with a different vendor: local by default,
-with the README pointing production users at Browser Use Cloud and
-describing it with features including what it calls built-in stealth, proxy
-rotation and CAPTCHA solving - vendor claims we did not test and quote as
-theirs.
+browser-use 1.0 goes the other way: `Browser()` starts a Browser Use Cloud
+browser unless you ask for a local one with `Browser('chromium')`, and its
+README sells that cloud with what it calls stealth, CAPTCHA solving and
+residential proxies - vendor claims we did not test and quote as theirs.
 
-So the deciding question is not local-versus-cloud, since both offer both.
-It is which features sit behind each cloud door: with Stagehand, caching
-and the Model Gateway per its own docs; with browser-use, the
-harder-environment features per its own README. And either way, both open
-cores put a stock automation Chromium on the wire, and neither reaches the
-machine and network facts that decide most challenge outcomes - the
-groundwork is in [why an agent gets blocked](why-does-my-ai-agent-get-blocked.md)
+Both offer a local browser and a cloud one, so the deciding question is which
+features sit behind each cloud door: with Stagehand, caching and the Model
+Gateway per its own docs; with browser-use, the harder-environment features per
+its own README. Run locally, both drive an ordinary Chrome or Chromium under
+automation, and neither reaches the machine and network facts that decide most
+challenge outcomes - the groundwork is in [why an agent gets blocked](why-does-my-ai-agent-get-blocked.md)
 and the infrastructure angle in
 [cloud browser infrastructure for AI agents](cloud-browser-infrastructure-for-ai-agents.md).
 
@@ -111,7 +114,7 @@ browser-use breaks first at the framework boundary. Embedding an
 autonomous loop inside an existing product is harder than embedding a
 function call, and disagreement with the loop's behavior sends you into
 framework internals. The counterweight is community scale: at roughly
-112.2k stars, the odds someone has already filed your exact issue are the
+124k stars, the odds someone has already filed your exact issue are the
 best in the category.
 
 ## How to choose
@@ -119,8 +122,8 @@ best in the category.
 If you have an existing codebase - a Playwright test suite, a product, a
 pipeline - and want to add agentic steps to it, take Stagehand. If you want
 a working automation today and Python is acceptable, take browser-use. If
-your constraint is TypeScript or Go, Stagehand is the only one of the two
-on offer. And if you are really choosing infrastructure for a fleet of
+your constraint is Go, Stagehand is the only one of the two on offer, and for
+TypeScript it is the longer-standing one. And if you are really choosing infrastructure for a fleet of
 agents rather than an API to write against, the browser and where it runs
 matter more than the SDK - start from
 [Browserbase alternatives](browserbase-alternatives.md) instead.
@@ -131,10 +134,10 @@ One labeled aside, and the disclosure from the top applies. Both subjects
 of this page assume you want to assemble or adopt an agent loop around a
 Chromium browser. If what you actually want is to hand browsing tasks to an
 assistant you already run, our own
-[invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) (roughly 30k stars, MIT) is an
+[invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) (roughly 600 stars, MIT) is an
 agent that plugs into MCP assistants (Claude Code, Claude Desktop, Cursor)
 and differs from both at the browser layer, driving a Firefox patched at
-the C++ level rather than an automation-build Chromium. It is not an SDK,
+the C++ level rather than Chrome or Chromium. It is not an SDK,
 it does not compete with Stagehand as one, and it makes no promise of
 non-detection; if you are building, build with the two tools above. The
 labeled comparison against this page's bigger subject is
@@ -152,17 +155,16 @@ if you want those two.
 to build an agent with, on a Playwright-style API. The loop is yours to
 write, which is the point.
 
-**Does browser-use support TypeScript?** The repository is Python. For a
-TypeScript-native equivalent you are in Stagehand territory or writing the
-loop yourself.
+**Does browser-use support TypeScript?** The browser-use repository is Python.
+Its makers publish a separate, newer TypeScript agent, Browser Use Pi; for an
+SDK in TypeScript or Go you are in Stagehand territory.
 
 **Do either of them support Firefox?** No. Both drive Chromium-family
 browsers; Stagehand's browser configuration documents Chrome and Chromium
 only.
 
-**Which is more popular?** browser-use by a wide margin - roughly 112.2k
-stars against 24.1k, read 2026-09-03. Within the SDK-shaped lane, Stagehand
-is the biggest thing there is.
+**Which is more popular?** browser-use by a wide margin - roughly 124k
+stars against 26k, read 2026-12-26.
 
 **Are they free?** Both cores are MIT. You pay your model provider for
 tokens either way, and both vendors run paid hosted products.
@@ -178,16 +180,19 @@ the full decision framework.
 ## Sources
 
 - The [Stagehand repository](https://github.com/browserbase/stagehand),
-  retrieved 2026-09-03: star count, license, languages, the three
-  primitives, and the positioning quote.
+  retrieved 2026-12-26: star count, license, languages, the three
+  primitives, and the current version.
 - The [browser-use repository](https://github.com/browser-use/browser-use),
-  retrieved 2026-09-03: star count, license, the `Agent` API shape, model
-  providers, and the cloud description quoted attributively.
-- The [Stagehand documentation home](https://docs.stagehand.dev/), retrieved
-  2026-09-03: the "Browserbase recommends running Stagehand on Browserbase"
-  quote.
-- The [Stagehand browser configuration docs](https://docs.stagehand.dev/v3/configuration/browser),
-  retrieved 2026-09-03: the local environment, Chrome path and CDP port
+  retrieved 2026-12-26, with its [migration notes for 1.0](https://github.com/browser-use/browser-use/blob/main/MIGRATING.md?plain=1):
+  star count, license, the `Agent` API, the default cloud browser and the cloud
+  description quoted attributively.
+- The [Browser Use Pi repository](https://github.com/browser-use/browser-use-pi),
+  retrieved 2026-12-26.
+- The [Stagehand introduction](https://docs.stagehand.dev/v4/first-steps/introduction), retrieved
+  2026-12-26: the positioning line, the DevTools Protocol statement and the
+  "Browserbase recommends running Stagehand on Browserbase" quote.
+- The [Stagehand browser configuration docs](https://docs.stagehand.dev/v4/configuration/browser),
+  retrieved 2026-12-26: local and cloud launch, Chrome path and debugging port
   options, and the absence of non-Chromium browsers.
 
 ---

@@ -22,7 +22,7 @@ much it moves.
 ## How computer use acts on a page
 
 Claude's computer use tool works on screenshots and coordinates, and on nothing
-else. The loop, per Anthropic's own documentation (retrieved 2026-09-03): your
+else. The loop, per Anthropic's own documentation (retrieved 2026-12-26): your
 application sends Claude a screenshot, Claude returns coordinate-based actions -
 `left_click` at `[x, y]`, `type`, `key`, `scroll`, `wait` - your application
 executes them on the actual desktop, and the loop repeats. Coordinates are in the
@@ -63,7 +63,7 @@ stack. None of that goes through the DOM the agent avoids.
 
 And look at where computer use typically runs. Anthropic's docs recommend a
 dedicated virtual machine or container with minimal privileges, and the reference
-implementation is containerized (both retrieved 2026-09-03). Sensible for safety -
+implementation is containerized (both retrieved 2026-12-26). Sensible for safety -
 and a container answers the machine questions like a container:
 [a software WebGL renderer](https://github.com/oss-invisible/playwright/wiki/webgl-renderer-strings),
 [a slim font set that does not match the claimed platform](https://github.com/oss-invisible/playwright/wiki/headless-fonts-differ),
@@ -126,8 +126,9 @@ pixel click never produces them. What remains is the machine it runs on - usuall
 container that answers like one - the address in front of it, and the machine-regular
 rhythm of the screenshot-click loop. Fix them in that order: a real engine under the
 agent, a clean exit, pacing in the executor, and a hard look at your retry
-behaviour. Handle all of them and the agent looks like a person at a real computer.
-Handle none and you have a brilliant model piloting an obvious server.
+behaviour. Handling them removes the tells listed here; it does not promise that
+a site will not challenge you. Handle none and you have a brilliant model
+piloting an obvious server.
 
 ## Short answers to the questions that lead here
 
@@ -160,7 +161,7 @@ the rhythm remain yours to manage.
 ## Sources
 
 - Anthropic's [computer use tool documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool),
-  retrieved 2026-09-03: the screenshot-to-coordinate loop, the
+  retrieved 2026-12-26: the screenshot-to-coordinate loop, the
   `computer_toolset_20260801` action set, coordinates in screenshot pixel space,
   batch actions executed sequentially, the recommendation to run in a dedicated VM
   or container, and the fact that the caller's application executes the actions. The
@@ -179,6 +180,4 @@ full sort.
 ---
 
 *Written while maintaining [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp), an AI agent
-on a Firefox patched at the C++ level. The pattern in this page - clean automation
-layer, guilty machine - is the single most common thing behind "my agent got
-detected", whoever's agent it is.*
+on a Firefox patched at the C++ level.*

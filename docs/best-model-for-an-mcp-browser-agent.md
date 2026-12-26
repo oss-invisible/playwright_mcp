@@ -33,9 +33,8 @@ Two consequences follow directly:
 - **Every turn resends the whole transcript.** The API is stateless, so turn
   twelve pays for the task, every earlier thought, and every earlier tool result
   again. A big page read early in a task is not paid once; it is paid on every
-  turn after it. The interface's token meter shows the last turn's prompt size
-  for exactly this reason: that number is the current occupancy of the context,
-  and it only grows.
+  turn after it. The prompt of the newest turn is therefore the current
+  occupancy of the context, and it only grows.
 - **A task's cost is roughly turns times context, times the input price.**
   Output is a minor line item here; a turn's reply is a sentence and a tool
   call, not an essay. The input side, resent and growing, dominates.
@@ -69,25 +68,23 @@ also the thing that ends a run which will not converge.
 
 ## Real prices, and one worked comparison
 
-Retrieved from OpenRouter on 2026-09-08. OpenRouter routes each model across
-several providers, so cheap models show a price range rather than one number,
+Retrieved from OpenRouter on 2026-12-26. OpenRouter can route one model to
+several providers, so a model may show a price range rather than one number,
 and all of these move; check the model's page before relying on them.
 
 | Model | Input, per 1M tokens | Output, per 1M tokens |
 |---|---|---|
-| `z-ai/glm-5.3-flash` (the default) | $0.071 - $0.388 | $0.237 - $1.358 |
-| `anthropic/claude-sonnet-4.5` | $3.00 - $3.30 | $15.00 - $16.50 |
+| `z-ai/glm-5.3-flash` (the default) | $0.0375 - $0.40 | $0.125 - $1.30 |
+| `anthropic/claude-sonnet-5.6` | $2.00 | $10.00 |
 
-The default's range is that wide because two dozen providers serve it and
+The default's range is that wide because more than thirty providers serve it and
 OpenRouter picks one per request, so a task's bill depends on where it landed as
-well as on how long it ran. Sonnet's lower figures are the standard tier; above
-200,000 prompt tokens a higher tier applies ($6.00 / $22.50), which a long agent
-transcript can reach, though clipped tool results keep an ordinary task well
-under it.
+well as on how long it ran. Sonnet 5.6 had the same price at every provider
+listed on that date.
 
-One more number from the same page, because it changes what stops a run: the
-default's context window is 1,310,720 tokens, against 204,800 for `z-ai/glm-4.6`,
-the default before it. With tool results clipped at 8,000 characters an ordinary
+One more number, because it changes what stops a run: the default's context
+window is listed as 1,048,576 tokens (some providers offer half of that),
+against 202,752 for `z-ai/glm-4.6`, the default before it. With tool results clipped at 8,000 characters an ordinary
 task stays far below either figure, so what you meet first is the bill, or your
 own decision to end the run - not the model's context. A run left to wander long
 enough does eventually meet the window, and meets it much sooner on the smaller
@@ -97,13 +94,13 @@ Now the arithmetic, illustrative rather than measured: take a 20-turn task whose
 transcript averages 15,000 tokens per turn. That is about 300,000 input tokens,
 plus a few thousand output tokens.
 
-- On the default, at the top of its range: about $0.12 of input and under a cent
-  of output. Call it **$0.12**. Routed to the cheap end of the same range, the
-  same task is about **$0.02**.
-- On Claude Sonnet 4.5: $0.90 of input and $0.06 of output. Call it **$0.96**.
+- On the default, at the top of its range: about $0.12 of input and half a cent
+  of output. Call it **$0.13**. Routed to the cheap end of the same range, the
+  same task is about **$0.01**.
+- On Claude Sonnet 5.6: $0.60 of input and $0.04 of output. Call it **$0.64**.
 
-Same task: an 8x multiplier against the default's most expensive provider, and
-around 40x against its cheapest. All of them are under a dollar, which is the
+Same task: a 5x multiplier against the default's most expensive provider, and
+around 50x against its cheapest. All of them are under a dollar, which is the
 honest scale of a single task; the multiplier is what compounds when you run
 fifty of them, or when a monitoring job runs one every hour.
 
@@ -113,8 +110,9 @@ The table above assumes both models take the same 20 turns, and they do not. A
 weaker model clicks the wrong element and has to notice and recover, re-reads
 pages it already read, or wanders without converging - and wandering is the
 expensive failure, because nothing ends it and the transcript is at its largest
-exactly while it is being resent most. Three failed cheap runs plus one
-successful one can overtake a single clean run on a model five times the price.
+exactly while it is being resent most. A few failed cheap runs, each longer than
+a clean one, plus the run that finally succeeds can cost more than a single
+clean run on a model five times the price.
 
 That caveat applies to the default as much as to anything you might downgrade
 to. It is a fast, cheap model, and this wiki has no measurement of how it holds
@@ -155,8 +153,8 @@ criteria above do not.
 `--model` or `INVISIBLE_MCP_MODEL` to use anything else OpenRouter serves.
 
 **Do I need an OpenRouter account?** For invisible_playwright_mcp's own interface, yes - the
-model comes from OpenRouter and nowhere else in the current source, and since
-0.4.0 `invisible-playwright-mcp ui` refuses to start without a key. The spend-nothing routes are
+model comes from OpenRouter and nowhere else in the current source, and
+`invisible-playwright-mcp ui` refuses to start without a key. The spend-nothing routes are
 your assistant over MCP (its subscription is the model) and the
 invisible_playwright library (no model at all).
 
@@ -177,34 +175,36 @@ stops being true.
 
 **Can I cap what a task spends?** There is no money cap in the current source,
 and no cap on turns either: the only structural one is 8,192 tokens per reply.
-What you get instead is visibility and a stop. The interface shows running token
-usage while a task runs, and while work is in flight the send button becomes a
-red stop button - as long as the message box is empty, since typing turns it
-back into a button that queues your message for the next turn. So a runaway is
-visible, and endable, while it is still cheap, but only by someone who is
-looking.
+What you get instead is a transcript you can watch and a way to stop. While work
+is in flight a red stop button sits beside Send, and Escape stops the run too
+(not while you are typing a draft in the message box); Enter during a run queues
+your message for the next turn. The interface counts tokens and saves the count
+with the conversation, but draws no meter in the page. So a runaway is endable
+while it is still cheap, but only by someone who is looking.
 
 ## Sources
 
-All retrieved 2026-09-08.
+All retrieved 2026-12-26.
 
 - [OpenRouter: Z.ai GLM 5.3 Flash](https://openrouter.ai/z-ai/glm-5.3-flash), for
   the default model's per-provider pricing range and its context length.
 - [OpenRouter: Z.ai GLM 4.6](https://openrouter.ai/z-ai/glm-4.6), the previous
   default, for the context-window comparison only.
-- [OpenRouter: Claude Sonnet 4.5](https://openrouter.ai/anthropic/claude-sonnet-4.5),
-  for the frontier comparison pricing and the long-context tier.
+- [OpenRouter: Claude Sonnet 5.6](https://openrouter.ai/anthropic/claude-sonnet-5.6),
+  for the comparison pricing.
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), this repository's
   source: `src/invisible_playwright_mcp/llm.py` (default model, OpenRouter-only base URL, key and
   model resolution), `src/invisible_playwright_mcp/agent.py` (the loop, its lack of a turn cap,
-  the per-reply token cap, transcript resending, usage meter),
-  `src/invisible_playwright_mcp/web.py` (the token meter and the stop button), and
+  the per-reply token cap, transcript resending, token counting),
+  `src/invisible_playwright_mcp/chat.py` with `ui/js/04-composer.js` (stop, Escape and
+  queueing), and
   `src/invisible_playwright_mcp/runner.py` with `tests/test_key_isolation.py` (the key never
   reaching the browser process).
 
 **See also:** [browser problem or model problem?](browser-problem-or-model-problem.md),
 [agent retry loops and rate limits](agent-retry-loops-rate-limits.md), and the
 rest of [Using the Agent](guides-using-the-agent.md).
+Also: [invented tool names and what to do about them](llm-keeps-calling-a-tool-that-does-not-exist.md).
 
 ---
 

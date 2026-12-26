@@ -42,12 +42,10 @@ with InvisiblePlaywright(seed=7) as browser:
 ```
 
 Each call is the same engine, the same fingerprint work, the same connection
-path the agent would use - minus the model. One line of hard-won detail is in
-there on purpose: after a `click` that navigates, wait for something the
-DESTINATION shows (`wait_for()` on its heading) before reading. The first
-version of this snippet read the old page's heading and reported the wrong
-page confidently - which is exactly the kind of off-by-one a model in the
-loop would have papered over.
+path the agent would use - minus the model. One detail matters: after a
+`click` that navigates, wait for something the destination page shows
+(`wait_for()` on its heading) before reading, or the read can come from the
+old page.
 
 Swap in your own URL, your own selectors, and the failing step, and you can
 see verbatim what the browser saw with zero model behavior mixed in.
@@ -80,7 +78,7 @@ These appear with any model, and with no model:
   [retry loops and rate limits](agent-retry-loops-rate-limits.md) is that
   failure's own page.
 - **The very first instruction ever answers that the engine is downloading.**
-  Not a failure at all: the browser engine, about 350 MB on Windows and 380 MB on Linux, is
+  Not a failure at all: the browser engine, more than 300 MB, is
   fetched by the server when it starts, and `browser_open` reports the progress
   until it is there. `uvx invisible-playwright fetch` in a terminal gets it over
   with where you can watch it.
@@ -170,14 +168,13 @@ transcript shows the page loaded correctly. Try a sharper instruction first,
 then a stronger model on the same task and seed.
 
 **The run keeps going and never finishes - how do I stop it?** From the
-interface: while work is in flight the send button becomes a red stop button,
-and pressing it cancels the run. One detail worth knowing before you go looking
-for it: the button is a stop button only while the message box is empty, so if
-you have typed something the same button queues that message for the next turn
-instead - clear the box and the stop button is back. The cancel lands at the
-next tool call, so the step already in flight finishes first. Nothing else ends
-a run: the loop has no turn ceiling, so on a short task that will not converge,
-stopping it and narrowing the instruction is the move.
+interface: while work is in flight a red stop button sits next to the send
+button, and pressing it (or the Escape key) cancels the run. A model reply
+already on its way is thrown away, though it is still billed, and an action
+already handed to the browser may still finish. A message you type while it
+works is queued for the next turn instead of being sent at once. Nothing else
+ends a run: the loop has no turn ceiling, so on a short task that will not
+converge, stopping it and narrowing the instruction is the move.
 
 **Can I run this diagnosis without spending anything?** The replay half, yes -
 the library needs no model and no key, and the engine download is one-time.
@@ -189,14 +186,16 @@ which is a certainty no model-driven run gives you.
 
 ## Sources
 
-All retrieved 2026-09-03, except the loop itself, re-read 2026-09-08.
+All retrieved 2026-09-03, except the loop, the stop control and the engine
+size, re-read 2026-12-26.
 
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), this repository's
   source: `src/invisible_playwright_mcp/agent.py` (the shared loop, which runs until the model
   stops calling tools and has no turn ceiling, and the invalid-arguments
-  retry), `src/invisible_playwright_mcp/web.py` (the task handle, the stop button and the cancel
-  that lands at the next tool call), and the README (the engine download and
-  prefetch command).
+  retry), `src/invisible_playwright_mcp/chat.py` and
+  `src/invisible_playwright_mcp/ui/js/04-composer.js` (the task handle, the
+  stop button, the Escape key and the queued message), and the README (the
+  engine download and prefetch command).
 - [invisible_playwright](https://github.com/oss-invisible/playwright),
   the engine as a library; the replay snippet above was executed against
   books.toscrape.com on 2026-09-03 and printed the line quoted.
@@ -207,7 +206,5 @@ All retrieved 2026-09-03, except the loop itself, re-read 2026-09-08.
 
 ---
 
-*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. The model-free
-replay is how the maintainer runs this exact split while debugging; the wrong
-first version of the snippet above is left described because that is how it
-went.*
+*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. Replay first
+with no model: it is the cheapest way to learn which side broke.*

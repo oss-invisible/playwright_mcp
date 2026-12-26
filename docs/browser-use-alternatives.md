@@ -8,8 +8,8 @@ nav_order: 5
 # browser-use alternatives
 
 Start with the part a page like this usually buries: browser-use is good. It
-is the most adopted open-source browser agent by a wide margin - roughly 112k
-GitHub stars when read on 2026-09-03, MIT licensed, actively developed, backed
+is the most adopted open-source browser agent by a wide margin - roughly 124k
+GitHub stars when read on 2026-12-26, MIT licensed, actively developed, backed
 by a $17M seed round in March 2025, with support for multiple model providers
 under your own keys. If you have no specific reason to look elsewhere, it is
 the reasonable default, and nothing below changes that.
@@ -24,10 +24,10 @@ beyond what its own repository and configuration surface show.
 
 ### It is Chromium-family only
 
-browser-use drives a Chromium-family browser, and its configuration surface
-says so structurally: the browser-profile code is Chrome logic - locating a
-Chrome executable, deriving Chrome user-data directories, Chromium channel
-types. There is no Firefox path. That is a coherent engineering choice, not a
+browser-use drives a Chromium-family browser over the Chrome DevTools Protocol:
+the local choices its README lists are Chrome, Chromium and Edge, and since
+version 1.0 the model writes Python against raw CDP instead of going through
+Playwright. There is no Firefox path. That is a coherent engineering choice, not a
 flaw, but it means every browser-use session inherits the Chromium automation
 stack whole: the same build type, the same driving protocol, the same
 well-studied tells. If your problem is specifically that this stack is being
@@ -50,17 +50,16 @@ attribute your failure correctly; switching agents does not change your IP.
 
 ### The center of gravity is moving cloudward
 
-The project's README today gives most of its space to Browser Use Cloud: a
-hosted agent with rotating egress, integrations, persistence, and a unified
-API key that also unlocks the company's own optimized models. Reasonable
-business, genuinely useful for teams that want managed scale. But if you came
-to open source to keep the agent local, keyed to providers you chose, some of
-the ecosystem's energy is now pointed somewhere you do not want to go. The
-open MIT core still works standalone; you should just know which direction
-the wind blows. As of 2026-09-03 the split is explicit on browser-use's own
-site, which sells two commercial products, "Browser Use Agents" and "Browser
-Infrastructure" (managed cloud browsers for your own code) - the
-[infrastructure layer itself is explained here](cloud-browser-infrastructure-for-ai-agents.md).
+In version 1.0 a cloud browser is the default: `Browser()` starts one on Browser
+Use Cloud, and you ask for `Browser('chromium')` or `Browser('chrome')` to stay
+on your own machine. The same README describes cloud browsers with stealth,
+CAPTCHA solving and residential proxies, and a hosted agent API, next to the
+company's own models. Reasonable business, genuinely useful for teams that want
+managed scale. But if you came to open source to keep the agent local, keyed to
+providers you chose, know that you now have to say so in the code. The open MIT
+core still works standalone, and
+[what the hosted side costs](browser-use-pricing.md) is a separate question from
+[what the infrastructure layer does](cloud-browser-infrastructure-for-ai-agents.md).
 
 ### What is not on this list
 
@@ -73,39 +72,41 @@ to practice.
 ## The first alternative is configuring browser-use better
 
 Boundary honesty: if you are on browser-use and mostly happy, try its own
-levers before switching. Point `executable_path` at a real installed Chrome
-rather than the bundled build, and give `user_data_dir` a profile with real
-history - the second one addresses the thing hardest for any fresh browser to
-fake, which is having existed yesterday.
+levers before switching. Run your installed Chrome with `Browser('chrome',
+profile='Work')`, which works on a temporary copy of that profile (on Windows,
+close Chrome first), or keep a dedicated
+profile between runs with `Browser('chromium', user_data_dir=...)` - a used
+profile addresses the thing hardest for any fresh browser to fake, which is
+having existed yesterday.
 [What a persistent profile fixes and breaks](https://github.com/oss-invisible/playwright/wiki/persistent-profiles)
 covers the trade. If that clears your problem, keep the ecosystem you already
 know and close this tab.
 
 ## The alternatives, honestly labeled
 
-**Skyvern** ([repo](https://github.com/Skyvern-AI/skyvern), ~23k stars,
+**Skyvern** ([repo](https://github.com/Skyvern-AI/skyvern), ~24k stars,
 AGPL-3.0). Vision-LLM driven workflows on Playwright: it reads the rendered
 page rather than depending on selectors, which trades token cost for
 resilience to layout changes. Still Chromium underneath, so it is an
 alternative agent, not an alternative detection surface. Mind the AGPL if you
 embed it.
 
-**Agent S3** ([repo](https://github.com/simular-ai/Agent-S), ~12k stars,
+**Agent S** ([repo](https://github.com/simular-ai/Agent-S), ~13k stars,
 Apache-2.0). A different scope entirely: an open computer-use framework that
-operates the whole desktop, reporting 72.6% on OSWorld. If your automation
-keeps leaving the browser for spreadsheets and dialogs, this is the switch
-that actually addresses it.
+operates the whole desktop; its Agent S3 release reports 72.6% on OSWorld. If
+your automation keeps leaving the browser for spreadsheets and dialogs, this is
+the switch that actually addresses it.
 
-**invisible_playwright_mcp** ([repo](https://github.com/oss-invisible/playwright_mcp), ~30k stars, MIT) -
+**invisible_playwright_mcp** ([repo](https://github.com/oss-invisible/playwright_mcp), under 1k stars, MIT) -
 ours. The differentiator against browser-use is the browser, not the agent
 loop: invisible_playwright_mcp drives a Firefox patched at the C++ level (the
 invisible_playwright engine), a real browser presenting a normal desktop
 fingerprint, rather than a stock automation build driven over CDP. Identity is
-derived from a seed, so a failing run replays exactly. It plugs into an MCP
+derived from a seed, so a failing run can be repeated as the same visitor. It plugs into an MCP
 assistant you already run (Claude Code, Claude Desktop, Cursor) or runs its
 own local UI with an OpenRouter key.
 
-Where browser-use covers more, plainly: it has several times our community
+Where browser-use covers more, plainly: it has far more community
 and integrations, it supports macOS and we do not (Windows and Linux only),
 its cloud exists if you want managed scale and we have none, and its
 documentation surface for the agent loop is larger. And the hardened browser
@@ -120,22 +121,21 @@ rather than asking you to believe a claim.
 - **Happy with browser-use, occasional challenge pages:** real Chrome binary,
   used profile, better egress. Stay.
 - **Layouts keep breaking your flows:** Skyvern.
-- **The task leaves the browser:** Agent S3.
+- **The task leaves the browser:** Agent S.
 - **The browser itself is what gets recognized, or you want the agent inside
-  your MCP assistant, or you need runs to replay deterministically:** invisible_playwright_mcp,
-  conflict of interest noted.
+  your MCP assistant, or you need to repeat a run with the same browser
+  identity:** invisible_playwright_mcp, conflict of interest noted.
 - **You want a hosted service:** Browser Use Cloud or Skyvern's cloud - both
   vendors' own material describes them; we did not test either.
 
 ## Short answers to the questions that lead here
 
 **What is the best alternative to browser-use?** Wrong axis. Skyvern changes
-the perception approach, Agent S3 changes the scope, invisible_playwright_mcp changes the
+the perception approach, Agent S changes the scope, invisible_playwright_mcp changes the
 browser. Pick by which of those three is your actual problem.
 
-**Does browser-use work with Firefox?** Its configuration expects a
-Chromium-family browser; the profile and channel machinery is Chrome logic.
-If you need Firefox, you need a different stack.
+**Does browser-use work with Firefox?** No. It drives Chrome, Chromium or Edge
+over CDP. If you need Firefox, you need a different stack.
 
 **Is browser-use detectable?** Any automation stack is a set of observable
 choices, and a stock Chromium over CDP is the most-studied set there is. But
@@ -159,11 +159,11 @@ for whether you need an agent at all.
 
 ## Sources
 
-- The [browser-use repository](https://github.com/browser-use/browser-use), retrieved 2026-09-03: stars, license, description, model support and the cloud material.
-- [browser-use.com](https://browser-use.com/), retrieved 2026-09-03, for the two commercial products named above.
+- The [browser-use repository](https://github.com/browser-use/browser-use), retrieved 2026-12-26: stars, license, README (1.0, local browsers, cloud default).
+- [Browser Use pricing](https://browser-use.com/pricing), retrieved 2026-12-26, for the hosted products.
 - [SiliconANGLE: Browser Use raises $17M](https://siliconangle.com/2025/03/23/browser-use-raises-17m-help-steer-ai-agents-internet/), surfaced via search 2026-09-03.
-- [browser-use getting blocked: what you can and cannot change](browser-use-getting-blocked.md), this wiki's own analysis, which reads `BrowserProfile`'s fields from browser-use's source.
-- The [Skyvern](https://github.com/Skyvern-AI/skyvern), [Agent-S](https://github.com/simular-ai/Agent-S) and [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) repositories, retrieved 2026-09-03.
+- [browser-use getting blocked: what you can and cannot change](browser-use-getting-blocked.md), this wiki's own analysis of what browser-use 1.0 lets you change in each browser mode.
+- The [Skyvern](https://github.com/Skyvern-AI/skyvern), [Agent-S](https://github.com/simular-ai/Agent-S) and [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) repositories, retrieved 2026-12-26.
 
 ---
 

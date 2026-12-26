@@ -114,10 +114,11 @@ are pacing.
 **See also:** [Playwright MCP best practices](playwright-mcp-best-practices.md),
 [when the agent gets blocked](guides-when-the-agent-gets-blocked.md), and
 [the MCP server](mcp-server.md).
+Also: [when the server does not get your variables](mcp-server-not-getting-environment-variables.md).
 
 ## Sources
 
-- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-09-10, for `--proxy-server` and `--proxy-bypass`.
+- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-12-26, for `--proxy-server` and `--proxy-bypass`.
 - The engine wiki's own measurements on [WebRTC leaks](https://github.com/oss-invisible/playwright/wiki/webrtc-leak-proxy) and [checking for IP leaks](https://github.com/oss-invisible/playwright/wiki/how-to-check-proxy-ip-leak).
 
 ---

@@ -147,6 +147,7 @@ anything that changes the order should be proposed to you and done by you.
 is the same polling shape on public pages, and
 [running an AI browser agent on a schedule](run-ai-agent-on-a-schedule.md) for
 making this unattended without making it frequent.
+Also: [starting an online return with an AI agent](return-an-online-order-with-an-ai-agent.md).
 
 ## Sources
 

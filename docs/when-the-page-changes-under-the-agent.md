@@ -67,9 +67,11 @@ costs something. It costs a hundredth of a second. The right habit is:
 snapshot  ->  decide  ->  snapshot again  ->  act on the second one
 ```
 
-The second read closes the gap to roughly the duration of one tool call instead
-of the duration of one model turn, which is one to two orders of magnitude
-smaller. It does not close the gap to zero, and nothing can.
+The second read does not remove the model turn: its result still has to reach the
+model before the next call. What it changes is the age of the description, which
+is now one turn old instead of several steps old. A click by selector helps with
+the rest, since the selector is resolved in the live page at the moment of the
+click. Neither closes the gap to zero, and nothing can.
 
 ## Waiting is not the same as re-reading
 
@@ -115,7 +117,8 @@ wrong run into an early stop.
 
 **Why does my agent act on stale information?** Because it looked, then thought
 for a few seconds, then acted. The page had those seconds. Re-read immediately
-before acting and the window shrinks to a single tool call.
+before acting, so the action rests on a description one turn old, and click by
+selector where you can.
 
 **Should I add a wait after navigating?** Prefer waiting for a state over waiting
 for a duration. A fixed wait is too long on a fast page and too short on a slow
@@ -143,6 +146,6 @@ is usable.
 
 ---
 
-*The whole page reduces to one line: the gap between looking and acting is a
-model turn long, and you can make it a tool call long instead. Everything else
+*The whole page reduces to one line: the gap between looking and acting is at
+least a model turn long, so act on the freshest read you can get. Everything else
 here is a consequence.*

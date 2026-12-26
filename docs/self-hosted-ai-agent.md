@@ -51,7 +51,7 @@ Measured on 2026-09-17, Windows 11, a clean virtual environment created with
 | Python packages resolved and installed | **50** |
 | Time for that install | **8 seconds** |
 | Disk, the virtual environment | **65.7 MB** |
-| Browser archive downloaded | **240.4 MB** (Windows), 262.0 MB (Linux x86_64), 253.4 MB (Linux arm64) |
+| Browser archive downloaded | **240.4 MB** (Windows), 262.0 MB (Linux x86_64) |
 | Browser unpacked on disk | **547.6 MB**, 180 files |
 | **First-run total** | **613.3 MB** |
 
@@ -87,19 +87,21 @@ plan for should be the heaviest page you intend to drive, not this one.
 
 ## What leaves the machine
 
-Three things, and only three, which is a shorter list than "self-hosted"
-usually implies.
+A short list, though longer than the word "self-hosted" suggests.
 
 **The pages you ask for.** The browser fetches what you point it at, from your
 address. That is the traffic you were expecting.
 
+**Downloads.** The engine, the first time, from a GitHub release. The certificate
+revocation and intermediate lists a Firefox keeps, from Mozilla's Remote
+Settings, renewed when they get old. With a proxy set, a GeoIP database from
+GitHub, plus a few requests through the proxy to public address-echo services to
+learn where it exits.
+
 **A five-byte launch counter.** On startup the engine fetches one tiny release
 asset, and the asset's download count is how many times the engine has been
-started. There is no payload, no identifier and no second request. It is
-declared as a preference rather than compiled in, which means you can turn it
-off: pass `invisible_firefox.usage_ping.enabled` as `False` in the extra
-preferences your session is built with. Verified while writing this page, the
-value arrives in the composed preference set as a boolean.
+started. There is no payload, no identifier and no second request, and it is not
+optional.
 
 **The model call, if there is one.** This is the fork that decides everything
 else. Driven as an MCP server from a client such as an editor or a desktop
@@ -191,7 +193,7 @@ because a local model server and a workflow tool are easier to compose that way,
 which is again the model's half of the bill and not the agent's.
 
 **Is a self-hosted agent private?** Only as far as its model. The browser traffic
-is yours and the one telemetry call is five bytes you can switch off, but a
+is yours and the launch counter is a five-byte download with no payload, but a
 hosted model sees the page content you feed it. That is the question to ask of
 any product using the phrase.
 
@@ -205,7 +207,8 @@ what is open at each of the three layers.
 ## Sources
 
 - All measurements taken 2026-09-17 on one Windows 11 machine: a clean `uv` virtual environment (50 packages, 65.7 MB), the sealed engine tree (547.6 MB, 180 files), five cold headless starts against a page served from `127.0.0.1`, and process memory read per process across the tree rather than from the parent alone.
-- Archive sizes as declared by the pinned engine release: 240.4 MB Windows, 262.0 MB Linux x86_64, 253.4 MB Linux arm64.
+- Archive sizes as declared by the engine release pinned on that day: 240.4 MB Windows, 262.0 MB Linux x86_64.
+- Outbound requests checked against the current source of invisible-core and the [server README](https://github.com/oss-invisible/playwright_mcp#readme) on 2026-12-26.
 - Model-side hardware floors, quoted from the pages themselves rather than from search results: [Argo's minimum requirements](https://github.com/xark-argo/argo) and the [local-agent blueprint](https://dev.to/adithyasrivatsa/local-ai-agents-that-run-your-life-offline-the-self-hosted-micro-empire-blueprint-18c2), both retrieved 2026-09-17. A widely repeated set of per-precision GPU figures for an 8B model was dropped from this page because the system card it is attributed to could not be retrieved to confirm it.
 - Practitioner discourse on isolation: [Verge Browser](https://news.ycombinator.com/item?id=47353827), [cloud-browser-mcp](https://github.com/BK927/cloud-browser-mcp) and [Sandboxing Browser AI Agents](https://news.ycombinator.com/item?id=45216460), retrieved 2026-09-17.
 

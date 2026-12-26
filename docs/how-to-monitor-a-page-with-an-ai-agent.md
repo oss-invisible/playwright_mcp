@@ -33,12 +33,7 @@ For "any change, tell me fast," use a purpose-built monitor. The reference
 open-source option is [changedetection.io](https://github.com/dgtlmoon/changedetection.io):
 self-hostable, diffs pages on a schedule you set, and notifies over the usual
 channels. It does per-check what an agent cannot: run constantly, for free,
-without a model in the loop. One disclosure belongs next to that
-recommendation: this project's maintainer also publishes a
-[changedetection.io fetcher plugin](https://github.com/oss-invisible/playwright-changedetectionio)
-that puts this same browser engine behind it, so the advice to use
-changedetection.io is not disinterested - it is still the right advice for
-mechanical checks, which is why it leads this section.
+without a model in the loop.
 
 Choose it whenever your condition is mechanical. A number appearing, a string
 disappearing, a section changing at all: these are diff conditions, and paying
@@ -67,11 +62,11 @@ roughly a minute of wall clock. Daily is comfortable; every five minutes is a
 bill and, as covered below, a signature. The scheduled capture itself, as the
 next section shows, costs no model at all.
 
-## Scheduling it: a script, as of invisible_playwright_mcp 0.3.0
+## Scheduling it: a script
 
-Since 0.3.0 invisible_playwright_mcp itself is interactive-only (`uvx invisible-playwright-mcp ui`): there is no
-headless subcommand to put in cron anymore. That is less of a loss than it
-sounds, because the scheduled half of monitoring is deliberately mechanical -
+invisible_playwright_mcp has no one-shot command to put in cron: it is an MCP
+server for your assistant, or the `uvx invisible-playwright-mcp ui` chat. That
+is less of a loss than it sounds, because the scheduled half of monitoring is deliberately mechanical -
 fetch the page, extract one signal, save it - and mechanical work belongs in
 code, not in model turns. The same stealth engine invisible_playwright_mcp drives is on PyPI as
 a Python library with Playwright's API, so the check is a short script. This
@@ -173,7 +168,8 @@ etiquette, they are survival:
 
 If checks that used to work start failing, resist tuning the prompt first;
 work through [why agents get blocked](why-does-my-ai-agent-get-blocked.md), and
-remember that with `--seed` unset, every run was a different browser.
+remember that with no seed set (`--seed` in `ui`, `STEALTHFOX_SEED` for the
+server), every run was a different browser.
 
 ## Short answers to the questions that lead here
 
@@ -212,7 +208,7 @@ away.
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-09-03; the command line re-read 2026-12-26.
 
 - [dgtlmoon/changedetection.io](https://github.com/dgtlmoon/changedetection.io),
   the self-hosted diff-based monitor referenced as the plain-tool baseline,
@@ -220,7 +216,9 @@ All retrieved 2026-09-03.
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), plus its README and
   source in this repository: the interface entrypoint and the
   open-run-close session behavior in
-  [`src/invisible_playwright_mcp/runner.py`](https://github.com/oss-invisible/playwright_mcp/blob/main/src/invisible_playwright_mcp/runner.py).
+  [`src/invisible_playwright_mcp/runner.py`](https://github.com/oss-invisible/playwright_mcp/blob/main/src/invisible_playwright_mcp/runner.py),
+  and the commands it has in
+  [`src/invisible_playwright_mcp/cli.py`](https://github.com/oss-invisible/playwright_mcp/blob/main/src/invisible_playwright_mcp/cli.py).
 - [invisible_playwright](https://github.com/oss-invisible/playwright),
   the engine as a Python library, whose Playwright API the scheduled script
   uses; the script above was executed against books.toscrape.com on
@@ -234,6 +232,6 @@ per-check cost down.
 
 ---
 
-*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. The maintainer runs
-the two-stage version: a free diff watching always, the agent woken only to
-answer "does this matter", which is the only question worth paying it for.*
+*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. In the two-stage
+version a free diff watches all the time and the agent is woken only to answer
+"does this matter", which is the one question worth paying it for.*

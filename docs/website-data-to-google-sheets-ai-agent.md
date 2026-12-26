@@ -52,11 +52,14 @@ than extraction - "category", "sentiment", "does this mention a deadline."
 
 If the task is recurring and mechanical - the same fields from the same pages,
 on a schedule, appended as rows - a workflow tool is the honest recommendation,
-and [n8n](https://n8n.io) is the usual open-source pick. Its Google Sheets node
+and [n8n](https://n8n.io) is the usual pick: source-available under its own
+[Sustainable Use License](https://docs.n8n.io/sustainable-use-license/) rather
+than an open-source license, and runnable on your own machine. Its Google Sheets node
 writes rows directly, its trigger nodes handle the schedule, and its template
 gallery already contains this exact shape, for example a
 [recursive multi-page scraper with Google Sheets storage](https://n8n.io/workflows/10173-scrape-multi-page-websites-recursively-with-google-sheets-storage/).
-You pay a setup afternoon once, then every run is free and identical.
+You pay a setup afternoon once, and each run after that follows the same steps
+with no model in the loop (n8n's hosted plans bill by workflow execution).
 
 The concession cuts the other way too: an n8n workflow is a pipeline you
 maintain. When the page changes shape, the workflow breaks and waits for you.
@@ -68,11 +71,12 @@ sometimes and not others.
 
 Here is the fact this page exists to state plainly: invisible_playwright_mcp has no Google
 Sheets integration. Nothing in its source talks to a Google API, there is no
-credential to configure, and the agent has no file-writing tool at all. What
-the agent produces is its answer as text in the interface's chat, and what
-the scheduled script produces is CSV on stdout. That is not a gap waiting
-for a feature; it is
-the architecture: the extraction produces text, and the spreadsheet imports.
+credential to configure, and none of the server's tools writes a file for you.
+The built-in `ui` agent has only those tools, so what it produces is an answer
+as text in its chat; an MCP client of your own may be able to save that text
+with its own file tools. The scheduled script below produces CSV on stdout.
+That is not a gap waiting for a feature; it is the architecture: the
+extraction produces text, and the spreadsheet imports.
 
 So the working pipeline has two short stages. First, extraction to CSV. For a
 one-off, the agent is the right tool and
@@ -96,13 +100,13 @@ with InvisiblePlaywright(seed=7) as browser:
     print("title,price_gbp")
     for card in page.locator("article.product_pod").all():
         title = card.locator("h3 a").get_attribute("title").replace('"', '""')
-        price = card.locator(".price_color").inner_text().lstrip("£")
+        price = card.locator(".price_color").inner_text().lstrip("\u00a3")
         print(f'"{title}",{price}')
 ```
 
-Since invisible_playwright_mcp 0.3.0 there is no headless invisible_playwright_mcp command, and a recurring
-extraction with stable selectors does not want one: it is mechanical work, and
-the same stealth engine invisible_playwright_mcp drives is on PyPI as a plain Python library
+invisible_playwright_mcp has no command that runs one task and exits, and a
+recurring extraction with stable selectors does not want one: it is mechanical
+work, and the same stealth engine it drives is on PyPI as a plain Python library
 (`pip install invisible-playwright`) with Playwright's API. Executed on
 2026-09-03, `python extract_books.py > books.csv` produced a header plus
 twenty rows, starting `"A Light in the Attic",51.77`. No model and no API key
@@ -133,7 +137,7 @@ faster, cheaper, and leaves a file you can check before the sheet sees it.
 
 The same architecture covers the other two destinations people ask about,
 because both ends of it are standard. Notion imports a CSV into a database
-table (Import in the left sidebar, CSV as the source), after which each row is
+table (Settings in the sidebar, then Import, then CSV), after which each row is
 a page and each column a property. Excel opens CSV files natively, and a
 recurring drop of the same filename plus a refreshable query over it gets you
 the self-updating version. In all three cases the agent's part ends at the
@@ -159,9 +163,9 @@ imports the CSV, by File then Import or with `IMPORTDATA` on a served URL.
 There is no direct invisible_playwright_mcp-to-Sheets connection, and the page above argues that
 is the right shape, not a missing feature.
 
-**Does invisible_playwright_mcp have a Google Sheets integration?** No. Its source contains no
-Google API client and the agent has no file-writing tool; the answer text is
-the deliverable. Anything promising one-click web-to-Sheets is doing the same
+**Does invisible_playwright_mcp have a Google Sheets integration?** No. It
+contains no Google API client and none of its tools writes a file; the answer
+text is the deliverable. Anything promising one-click web-to-Sheets is doing the same
 CSV hop internally or driving the Sheets UI, which you can do cheaper.
 
 **When is an agent overkill for this?** Whenever `IMPORTHTML(url, query,
@@ -185,7 +189,8 @@ about getting web data into the sheet, which that function does not do.
 
 ## Sources
 
-All retrieved 2026-09-03.
+The Google, n8n and Notion pages were re-read on 2026-12-26; the script's
+output was measured on 2026-09-03.
 
 - [Google Docs editors help: IMPORTHTML](https://support.google.com/docs/answer/3093339),
   [IMPORTXML](https://support.google.com/docs/answer/3093342) and
@@ -195,6 +200,11 @@ All retrieved 2026-09-03.
   for the other meaning of these search words.
 - [n8n workflow gallery: recursive multi-page scraping into Google Sheets](https://n8n.io/workflows/10173-scrape-multi-page-websites-recursively-with-google-sheets-storage/),
   the template class recommended for recurring mechanical work.
+- [n8n: Sustainable Use License](https://docs.n8n.io/sustainable-use-license/),
+  for the license, and [n8n pricing](https://n8n.io/pricing/) for how hosted
+  runs are billed.
+- [Notion help: import data into Notion](https://www.notion.com/help/import-data-into-notion),
+  for the CSV import path.
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), plus its README and
   source in this repository, for the no-file-tool, answer-on-stdout
   architecture of the agent loop.
@@ -206,7 +216,6 @@ and the rest of [Using the Agent](guides-using-the-agent.md).
 
 ---
 
-*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. The maintainer's
-own sheets update through the boring path - a scheduled extraction, a served
-CSV, one IMPORTDATA cell - because the boring path is the one still working
-next month.*
+*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. The boring path,
+a scheduled extraction, a served CSV and one `IMPORTDATA` cell, is the one with
+the fewest parts to break.*

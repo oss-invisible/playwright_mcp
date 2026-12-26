@@ -13,12 +13,14 @@ define: `.cursor/mcp.json` inside a project, for tools scoped to that project,
 or `~/.cursor/mcp.json` in your home directory, for tools available everywhere.
 The block to paste is the same either way and it lives in the
 [MCP server page](mcp-server.md), which
-this page links rather than copies. What belongs here is the Cursor-side story:
+this page links rather than copies. Cursor was renamed Grok Build on 30
+November 2026; this page keeps the name people search for, and the folder in
+both paths is still `.cursor`. What belongs here is the Cursor-side story:
 what a browser is actually for inside an editor, how Cursor runs the tools,
 what to try first, and the first-run issues.
 
 The platform boundary first: invisible_playwright_mcp's engine ships for Windows (x86_64) and
-Linux (x86_64, arm64). There is no macOS build, so on a Mac, Cursor will start
+Linux (x86_64). There is no macOS or Linux arm64 build, so on a Mac, Cursor will start
 the server and the server will have nothing to run. This combination works on
 Windows and Linux today.
 
@@ -68,7 +70,7 @@ On the running side, Cursor's own docs state the two behaviors that matter:
 the agent uses MCP tools automatically when it judges them relevant, and it
 asks for your approval before running a tool by default, with settings that
 let allowlisted tools run without asking. Servers can also be toggled on and
-off from Cursor's settings without deleting their config. Practical
+off from the Customize panel without deleting their config. Practical
 consequences: you do not call tools, you describe outcomes and approve steps;
 and if you stop wanting the browser in a project, the toggle beats editing
 JSON.
@@ -111,7 +113,7 @@ identity seed are the two most useful for repeated testing).
 ## Common first-run issues
 
 1. **The first page-touching prompt answers that the engine is downloading.**
-   The engine, about 350 MB on Windows and 380 MB on Linux, is fetched by the server on its
+   The engine, more than 300 MB, is fetched by the server on its
    own from the moment Cursor starts it; a browser asked for before it is done
    is answered with the progress, and the agent asks again a minute later. To
    prefetch it once, in a terminal where you can watch:
@@ -163,7 +165,7 @@ pages rather than fetching them. For lookups a plain search answers, skip the
 browser.
 
 **Why does the first instruction say the engine is downloading?** Engine
-download: about 350 MB on Windows and 380 MB on Linux, started by the server when Cursor starts
+download: more than 300 MB, started by the server when Cursor starts
 it, reported by `browser_open` until it is done.
 `uvx invisible-playwright fetch` in a terminal moves that cost to a moment you
 choose.
@@ -175,11 +177,13 @@ driving your own app.
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-12-26.
 
-- [Cursor docs: Model Context Protocol](https://cursor.com/docs/context/mcp),
-  for the two config locations, automatic tool use with default approval, and
-  server toggling.
+- [Grok Build docs: MCP](https://docs.grok.com/build/agents-window/mcp), where
+  `cursor.com/docs/context/mcp` now redirects, for the two config locations,
+  automatic tool use with default approval, and server toggling.
+- [Cursor is now Grok Build](https://grok.com/news), 30 November 2026, for the
+  rename.
 - [The MCP server page](mcp-server.md), for the config block, tool list, environment variables
   and engine-download behavior.
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), plus its README in
@@ -190,9 +194,10 @@ All retrieved 2026-09-03.
 [running invisible_playwright_mcp's browser from Claude Desktop](how-to-let-claude-desktop-control-a-browser.md),
 [getting an AI agent to fill out forms](ai-agent-fill-out-forms.md), and
 [extracting data to a CSV](how-to-extract-data-to-csv-with-an-ai-agent.md).
+Also: [updating a uvx-launched server](uvx-runs-an-old-version-of-an-mcp-server.md).
 
 ---
 
-*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. The strongest
-Cursor use the maintainer has seen is the least glamorous: the agent filling
-out your own half-built form, badly, and telling you exactly where it broke.*
+*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. The least
+glamorous use in an editor is also the most direct one: point the agent at your
+own half-built form and ask it where the form broke.*

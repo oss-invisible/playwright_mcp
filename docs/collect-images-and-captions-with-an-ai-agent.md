@@ -47,13 +47,31 @@ the same picture and lets the browser choose:
   displayed pixel being a grey rectangle until it loads.
 
 If you take `src` you will sometimes get a thumbnail, sometimes a tracking pixel,
-and sometimes a base64 blur. **Read the markup rather than the text**, take the
-largest candidate from `srcset` when there is one, and prefer `data-src` over a
-placeholder `src`.
+and sometimes a base64 blur. The plain text view has none of these attributes,
+and `browser_read_html` has only some: it keeps `alt` and `title`, and it drops
+`src`, `srcset`, `data-src` and the `<source>` elements to stay small. It also
+unwraps `<figure>` and `<figcaption>`, so the pairing of picture and caption is
+lost. For addresses, ask with `browser_evaluate`, which reads from the page and
+refuses to act on it:
 
-Reading HTML rather than text costs 1.3 times as much and is the only
-representation that carries attributes at all, which is
-[measured on its own page](what-should-the-agent-read.md).
+```js
+[...document.querySelectorAll('img')].map(img => ({
+  url: img.currentSrc || img.src,
+  srcset: img.getAttribute('srcset'),
+  lazy: img.getAttribute('data-src'),
+  sources: [...(img.closest('picture')?.querySelectorAll('source') || [])]
+    .map(s => s.getAttribute('srcset')),
+  alt: img.alt,
+  title: img.title,
+  caption: img.closest('figure')?.querySelector('figcaption')?.innerText.trim(),
+  width: img.getAttribute('width'),
+  height: img.getAttribute('height'),
+}))
+```
+
+`currentSrc` is the version the browser actually chose for this window, which is
+not always the largest one on offer. Take the widest entry from `srcset` or from
+a `<source>` when there is one, and prefer `data-src` over a placeholder.
 
 ## Lazy loading means the list is incomplete
 
@@ -121,8 +139,9 @@ until the count stops growing, and deduplicate on the URL.
 **Some images on the page are not in the list at all.** They are probably CSS
 background images, which are not `<img>` elements and will not be enumerated.
 
-**Should I read the HTML or the text?** HTML, and it is the only choice: the
-attributes that hold both the real URL and the caption do not exist in the text.
+**Should I read the HTML or the text?** Neither is enough on its own. The text
+view has no attributes and `browser_read_html` drops `src` and `srcset`, so use
+`browser_evaluate` for the addresses and the captions.
 
 **See also:**
 [extracting data to a CSV with an AI agent](how-to-extract-data-to-csv-with-an-ai-agent.md)
@@ -132,7 +151,7 @@ markup is the cheap representation and the picture is not.
 
 ## Sources
 
-- The relative cost of reading HTML against plain text, 1.3 to 1, and of a screenshot, 89 to 1, is measured and sourced on [text, HTML, snapshot or screenshot](what-should-the-agent-read.md).
+- What `browser_read_html` keeps and drops comes from the cleaning code of [the MCP server](https://github.com/oss-invisible/playwright_mcp), checked on 2026-12-26.
 - The lazy-rendering pattern, and the fact that scrolling reveals a moving window rather than accumulating the whole document, is measured on [reading a PDF that opens inside the browser](read-a-pdf-in-the-browser-with-an-ai-agent.md).
 - The list of places a caption can live is from the markup patterns in current use and is offered as a checklist, not as a measurement.
 

@@ -51,7 +51,7 @@ work out whether a site treated you differently today or you were simply somebod
 else.
 
 Without it, "it worked last week" is unfalsifiable. With it, the week-old run can
-be repeated exactly. The setting and how a session picks one are on
+be repeated with the same browser. The setting and how a session picks one are on
 [the MCP server page](mcp-server.md).
 
 ## What to leave out
@@ -89,8 +89,8 @@ earns its complexity:
 - **not found**, the page loaded and the thing is not there, which is a finding;
 - **blocked**, the page would not serve, which is not about the data;
 - **error**, the run broke, so retrying is reasonable;
-- **needs a person**, a login, a code, an upload the agent
-  [cannot do](uploading-a-file-with-an-ai-agent.md).
+- **needs a person**, a login, a code, or a file the server has not been
+  [allowed to attach](uploading-a-file-with-an-ai-agent.md).
 
 The difference between the second and the fourth is the important one. "Not
 found" is an answer and "error" is the absence of one, and a file that scores
@@ -129,10 +129,11 @@ is the absence of one, and they need different responses.
 you do with the log once you have it, and
 [extracting data to a CSV with an AI agent](how-to-extract-data-to-csv-with-an-ai-agent.md)
 for the shape of the output file itself.
+Also: [a tool that reports success on a failure](how-to-return-an-error-from-an-mcp-tool.md).
 
 ## Sources
 
-- No external figures are cited: this is a field list and an argument for it. The seed and exit settings named here are this project's own, documented on [the MCP server page](mcp-server.md).
+- No external figures are cited: this is a field list and an argument for it. The seed and exit settings named here are this project's own, documented on [the MCP server page](mcp-server.md), checked against the server's source on 2026-12-26.
 
 ---
 

@@ -18,13 +18,15 @@ If the term itself is doing the confusing,
 
 ## Layer 1: the browser you install
 
-**BrowserOS** is the clearest open-source example of the consumer shape: a
-browser you use, with agent capability built in, and the source published. It is
-the answer to "is there an open Comet", and the honest caveat is that a browser
-is an enormous amount of software to maintain, so judge the project's activity
-before you make it your daily driver.
+**BrowserOS**, now shipping as BrowserOS neo, is the clearest open-source
+example: a browser you install, with the source published, that the coding
+agents you already run (Claude Code, Codex, Cursor) drive with your logged-in
+sessions. The honest caveat is that a browser is an enormous amount of software
+to maintain, so judge the project's activity before you make it your daily
+driver.
 
-Everything else in this row - Comet, Atlas, Opera Neon, Dia, Fellou - is
+The other names in this row - Comet, Opera Neon, Dia, Fellou, and Atlas before
+OpenAI retired it in August 2026 - are
 proprietary. Some are free to use. Free to use is not open source, and the
 distinction matters here more than usual, because the thing you cannot inspect
 is a program with your session cookies.
@@ -36,18 +38,20 @@ for an open agentic browser will actually end up.
 
 **browser-use** is the adopted default: MIT, very large community, Chromium
 family. **Skyvern** is AGPL-3.0 and vision-first, which trades tokens for
-resilience when layouts move. **Stagehand** sits between a framework and a
-library, letting you mix written instructions with ordinary Playwright calls.
-**Agent S3** is a wider scope again: the whole desktop, not just the browser.
+resilience when layouts move. **Stagehand** is an SDK that mixes written
+instructions with ordinary browser calls, in a Playwright-like API of its own.
+**Agent S** is a wider scope again: the whole desktop, not just the browser.
 
 This wiki compares them one by one rather than ranking them:
 [open-source AI browser agents](ai-browser-agent-open-source.md) and
 [open-source computer-use agents](computer-use-agent-open-source.md).
 
-What they share, and what almost no comparison mentions: they all drive a stock
-automation build. The agent is open, the browser underneath is the same
-Chromium-over-CDP stack everyone else is running, with the same well-studied
-observable choices. If your problem is the agent's reasoning, pick by the list
+What the browser agents among them share, and what almost no comparison
+mentions: run on your own machine, they drive a stock browser build. The agent
+is open, the browser underneath is the Chromium stack everyone else is running,
+with the same well-studied observable choices. The hosted browser that
+browser-use opens by default since 1.0 is a paid product, not part of the open
+code. If your problem is the agent's reasoning, pick by the list
 above. If your problem is that the browser gets recognised, none of these rows
 differ from each other, because the browser is not the part they changed.
 
@@ -57,7 +61,7 @@ The newest layer, and the cheapest to try, because it adds a browser to an
 assistant you are already paying for instead of standing up a new program.
 
 **Microsoft's playwright-mcp** is the reference implementation: Apache-2.0,
-36.9k stars when read on 2026-09-13, driving Chrome, Firefox, WebKit or Edge,
+41.5k stars when read on 2026-12-26, driving Chrome, Firefox, WebKit or Edge,
 and exposing the page to the model as an accessibility tree rather than pixels.
 It is the one to start with, and
 [what it is and how it differs from the CLI](playwright-mcp-vs-cli.md) is on its
@@ -95,7 +99,7 @@ free thing and the paid thing have the same name.
 
 - **You want to browse with an agent and inspect the code:** BrowserOS.
 - **You want to write a program that does a task:** browser-use, unless layouts
-  keep breaking you (Skyvern) or the task leaves the browser (Agent S3).
+  keep breaking you (Skyvern) or the task leaves the browser (Agent S).
 - **You want your assistant to be able to open a page today:** playwright-mcp.
 - **The browser itself is what gets recognised:** that is the narrow case where
   the engine matters, and the stealth-oriented servers and invisible_playwright_mcp are the row
@@ -103,15 +107,16 @@ free thing and the paid thing have the same name.
 
 ## Short answers to the questions that lead here
 
-**Is there an open-source Perplexity Comet?** BrowserOS is the closest, and it
-is a different project with a much smaller team, not a clone.
+**Is there an open-source Perplexity Comet?** BrowserOS neo is the closest open
+browser, but it is not a clone: the agent that drives it is one you bring.
 
 **What is the best open-source AI browser agent?** browser-use by adoption, and
 that is a real signal. Best for you depends on whether your failure is the
 reasoning, the layout, the scope or the browser.
 
 **Is browser-use free?** The MIT core is. The cloud product is not, and the
-model tokens are yours either way.
+model tokens are yours either way. Since 1.0 the library opens the cloud
+browser by default, so ask for a local one if you want to pay only for tokens.
 
 **Are open-source agents harder to detect?** No. Openness is a licence property.
 The detection surface comes from the browser build and the network path, and
@@ -127,8 +132,9 @@ here after something stopped working.
 
 ## Sources
 
-- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-09-10: licence, star count, browser support and the accessibility-tree approach.
-- The [browser-use](https://github.com/browser-use/browser-use), [Skyvern](https://github.com/Skyvern-AI/skyvern) and [Agent-S](https://github.com/simular-ai/Agent-S) repositories for licences and scope.
+- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-12-26: licence, star count, browser support and the accessibility-tree approach.
+- The [browser-use](https://github.com/browser-use/browser-use), [Skyvern](https://github.com/Skyvern-AI/skyvern), [Agent-S](https://github.com/simular-ai/Agent-S) and [BrowserOS](https://github.com/browseros-ai/BrowserOS) repositories for licences and scope, retrieved 2026-12-26.
+- [TechCrunch: OpenAI is shutting down Atlas](https://techcrunch.com/2026/07/09/openai-is-shutting-down-atlas-but-its-ai-browser-ambitions-are-still-growing/), retrieved 2026-09-03, for the retirement of Atlas.
 - [Top 5 agentic browsers in 2026](https://seraphicsecurity.com/learn/ai-browser/top-5-agentic-browsers-in-2026-capabilities-and-security-risks/), retrieved 2026-09-10, for the consumer-browser list.
 
 ---

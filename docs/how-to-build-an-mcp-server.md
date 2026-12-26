@@ -26,7 +26,8 @@ design that gets more expensive the more successful the server is.
 
 Here is ours, and the point is the method rather than the figure. Enumerate
 what the protocol actually hands over, which is a name, a description and a JSON
-schema per tool, and count it with a tokenizer:
+schema per tool, and count it with a tokenizer. The script is written for version 1
+of the Python SDK, which this project's server is built on:
 
 ```python
 """Measure your own server's tool surface, the way the model receives it."""
@@ -84,8 +85,8 @@ the three.
 
 The current specification defines exactly two standard bindings: **stdio**,
 newline-delimited JSON-RPC over the standard streams of a subprocess the client
-launches, and **Streamable HTTP**. Protocol semantics are identical on both, in
-the specification's own words: a transport defines how messages are framed and
+launches, and **Streamable HTTP**. In the specification's own words, "Protocol semantics are
+identical on every transport": a transport defines how messages are framed and
 delivered, not what they mean.
 
 Default to stdio. It is what every client expects, it needs no authentication
@@ -93,6 +94,10 @@ story, and it makes the process lifetime somebody else's problem. Add HTTP when
 you have a reason you can name, and read
 [local or remote](local-vs-remote-mcp-server.md) first, because the reason most
 people give does not survive contact with what actually moves.
+
+Either way two tool calls can be in flight at once, so a server that opens
+something on first use needs a guard:
+[two coroutines that open the same resource twice](asyncio-two-coroutines-open-the-same-resource-twice.md).
 
 ## 4. How you will know it works
 
@@ -118,8 +123,9 @@ another one.
 ## Short answers to the questions that lead here
 
 **What do I need to build an MCP server?** An SDK in your language and a
-transport decision. The Python SDK's `FastMCP` turns a decorated function into a
-tool, and the docstring becomes what the model reads.
+transport decision. The Python SDK turns a decorated function into a tool and
+the docstring into what the model reads; the class is `MCPServer` in version 2
+and `FastMCP` in version 1.
 
 **How many tools should it have?** As few as can say everything. The count is
 paid on every turn forever, and the model's choice gets worse before your token
@@ -138,11 +144,15 @@ is Python-specific.
 **See also:** [How the tools are shaped](mcp-tool-design.md),
 [local or remote](local-vs-remote-mcp-server.md), and
 [the MCP server](mcp-server.md) for a shipped example with its settings.
+Also: [why a client fails on shutdown with a cancel scope error](attempted-to-exit-cancel-scope-in-a-different-task.md),
+[the FastMCP import error on a new SDK](modulenotfounderror-no-module-named-mcp-server-fastmcp.md) and
+[reporting a failure with isError](how-to-return-an-error-from-an-mcp-tool.md).
 
 ## Sources
 
-- [The MCP transports overview](https://modelcontextprotocol.io/docs/concepts/transports), retrieved 2026-09-13, for the two standard bindings and the statement that protocol semantics are identical on every transport.
-- [Build an MCP server](https://modelcontextprotocol.io/docs/develop/build-server), retrieved 2026-09-13, for the quickstart this page deliberately does not repeat.
+- [The MCP transports overview](https://modelcontextprotocol.io/docs/concepts/transports), retrieved 2026-12-26, for the two standard bindings and the statement that protocol semantics are identical on every transport.
+- [Build an MCP server](https://modelcontextprotocol.io/docs/develop/build-server), retrieved 2026-12-26, for the quickstart this page deliberately does not repeat.
+- [MCP Python SDK, Tools](https://py.sdk.modelcontextprotocol.io/servers/tools/), retrieved 2026-12-26, for the docstring becoming the tool description and for the `MCPServer` class of version 2.
 - This project's own server, enumerated through its tool registry on 2026-11-24 (20 tools, 4,718 tokens) and its git history for the 24-to-16 change.
 
 ---

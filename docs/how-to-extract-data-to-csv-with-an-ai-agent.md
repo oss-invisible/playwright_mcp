@@ -105,14 +105,14 @@ then let it help you write the script that does the repeated runs.
 
 Extractions rarely fail loudly. These are the quiet versions to expect:
 
-- **Truncation on long lists.** An over-full page arrives clipped, and the model
-  extracts what it received, confidently: output that looks complete and is
-  short. Measured through the MCP server on a long page, a text read up to 0.71
-  returned 6,000 of 35,490 characters and said so in its own last line; since
-  0.72.0 the reads are not capped and the whole text comes back;
-  [text, HTML, snapshot or screenshot](what-should-the-agent-read.md) has that
-  measurement. Defense: keep reads narrow ("read the product list, not the
-  page"), and check counts, below.
+- **Truncation on long lists.** An over-full page can arrive clipped, and the
+  model extracts what it received, confidently: output that looks complete and
+  is short. The MCP server itself returns a text read whole (35,490 characters
+  on the long page measured in
+  [text, HTML, snapshot or screenshot](what-should-the-agent-read.md)), but the
+  built-in interface clips it at the 8,000 above and your own MCP client may
+  have a limit of its own. Defense: keep reads narrow ("read the product list,
+  not the page"), and check counts, below.
 - **Images whose captions come from six different places.** When the rows are
   pictures rather than text, the caption is rarely in the alt attribute and the
   `src` is rarely the full-size file:
@@ -204,7 +204,7 @@ with a header row.
 
 ## Sources
 
-All retrieved 2026-09-03, except the loop's own bounds, re-read 2026-09-08.
+All retrieved 2026-09-03, except the loop's own bounds, re-read 2026-12-26.
 
 - [books.toscrape.com](https://books.toscrape.com/), the scraping sandbox used
   as the running example: 1,000 fictional items, 20 per page, with the site's
@@ -229,5 +229,5 @@ repository:
 ---
 
 *From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. The verification
-section is not boilerplate: the maintainer counts the rows every time, because
-the unchecked extraction is the one that ships wrong.*
+section is not boilerplate: an extraction nobody checked is the one that ships
+wrong.*

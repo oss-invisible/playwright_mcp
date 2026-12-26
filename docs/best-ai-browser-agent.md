@@ -18,7 +18,7 @@ The conflict of interest, up front: this is the wiki of
 [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp), an open-source agent that
 appears below as one of the candidates. Every claim about another tool on this
 page and its siblings traces to that tool's own site, repository or
-documentation, retrieved 2026-09-03, and the pages say so where a competitor
+documentation, retrieved 2026-12-26, and the pages say so where a competitor
 covers more than we do. If you first want the category itself explained,
 start at [what an AI web agent is](ai-web-agent-explained.md).
 
@@ -26,13 +26,13 @@ start at [what an AI web agent is](ai-web-agent-explained.md).
 
 Three answers exist, and they sort the field cleanly.
 
-**The vendor brings it.** ChatGPT's agentic browsing and Claude in Chrome run
-on their vendor's models under your subscription. Least setup, least control,
+**The vendor brings it.** ChatGPT's cloud browser and agentic browsing, and
+Claude in Chrome, run on their vendor's models under your subscription. Least setup, least control,
 and the capability lives at the vendor's pleasure - the Operator-to-agent-to-
 removal churn of 2025-2026 is the cautionary tale, told with dates on
 [Is OpenAI Operator still available?](is-openai-operator-still-available.md).
 
-**You bring a key.** browser-use, Skyvern, Agent S3 and invisible_playwright_mcp take an API
+**You bring a key.** browser-use, Skyvern, Agent S and invisible_playwright_mcp take an API
 key and let you choose the model. You pay per token, you can switch providers,
 and the agent keeps working when a vendor reorganizes a product line.
 
@@ -51,10 +51,11 @@ decides what a website sees when it looks back.
   in Chrome): the browser is genuinely yours, history and all; the agent is
   bounded by the vendor's safety envelope.
 - **A stock automation build, driven over an automation protocol**
-  (browser-use, Skyvern): the standard stack, with
+  (Skyvern, and browser-use with a local browser; since 1.0 its default is
+  its own cloud browser): the standard stack, with
   [its own observable characteristics](https://github.com/oss-invisible/playwright/wiki/bidi-vs-cdp-detection)
   and [a build that is not the retail browser](https://github.com/oss-invisible/playwright/wiki/chromium-is-not-chrome).
-- **A screenshot loop over a whole desktop** (Agent S3, Claude computer use):
+- **A screenshot loop over a whole desktop** (Agent S, Claude computer use):
   most general, heaviest per action -
   [DOM reading versus pixel reading is a real fork](https://github.com/oss-invisible/playwright/wiki/dom-reading-vs-screenshot-agents).
 - **A browser modified at the source level** (invisible_playwright_mcp's engine): a Firefox
@@ -98,7 +99,7 @@ not the tool's.
 1. **Occasional tasks, already paying a vendor?** Use that vendor's browsing
    agent (ChatGPT's, or Claude in Chrome). Stop here.
 2. **Need the agent as software you control?** Open source, your key. Go on.
-3. **Does the task leave the browser for the desktop?** Agent S3. See
+3. **Does the task leave the browser for the desktop?** Agent S. See
    [open-source computer-use agents](computer-use-agent-open-source.md).
 4. **Is it browser-only and the default stack works on your target?**
    browser-use - biggest ecosystem, reasonable default. Its trade-offs:
@@ -161,10 +162,11 @@ material, and the disclosure is at the top instead of the bottom.
 
 ## Sources
 
-- The [browser-use](https://github.com/browser-use/browser-use), [Skyvern](https://github.com/Skyvern-AI/skyvern), [Agent-S](https://github.com/simular-ai/Agent-S) and [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) repositories, retrieved 2026-09-03.
-- [Anthropic: computer use tool documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool), retrieved 2026-09-03, and coverage of Claude in Chrome's general availability surfaced via search the same day.
+- The [browser-use](https://github.com/browser-use/browser-use), [Skyvern](https://github.com/Skyvern-AI/skyvern), [Agent-S](https://github.com/simular-ai/Agent-S) and [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) repositories, retrieved 2026-12-26.
+- [Anthropic: computer use tool documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool), retrieved 2026-12-26, and coverage of Claude in Chrome's general availability surfaced via search 2026-09-03.
+- [OpenAI help: Using cloud browser in ChatGPT](https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt), retrieved 2026-12-26.
 - [Wikipedia: OpenAI Operator](https://en.wikipedia.org/wiki/OpenAI_Operator), retrieved 2026-09-03, and [OpenAI help: Evolving Atlas into ChatGPT](https://help.openai.com/en/articles/20001371-evolving-atlas-into-chatgpt-for-browser-based-agentic-work), surfaced via search 2026-09-03, for the vendor-churn timeline the first axis leans on.
-- [OpenAI computer use guide](https://platform.openai.com/docs/guides/tools-computer-use), surfaced via search 2026-09-03.
+- [OpenAI computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use), retrieved 2026-12-26.
 
 ---
 

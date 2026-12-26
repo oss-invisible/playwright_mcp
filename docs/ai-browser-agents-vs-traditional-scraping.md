@@ -53,12 +53,12 @@ Now the agent. Each loop turn sends the page state to a model: on a complex page
 observation is thousands to tens of thousands of tokens. A realistic multi-step
 task, navigate, search, open results, extract, takes ten to twenty turns with
 history accumulating in the context. Using the pricing of GLM-5.3-Flash, invisible_playwright_mcp's
-default model and one of the cheaper options in the catalog, at $0.071 to $0.388
-per million input tokens and $0.237 to $1.358 per million output on OpenRouter
-depending which of its two dozen providers serves the request: a task moving
-500,000 input tokens and 10,000 output tokens costs roughly $0.04 at the cheap end
+default model and one of the cheaper options in the catalog, at $0.038 to $0.40
+per million input tokens and $0.125 to $1.30 per million output on OpenRouter
+depending which provider serves the request: a task moving
+500,000 input tokens and 10,000 output tokens costs roughly $0.02 at the cheap end
 of that range and $0.21 at the expensive end. As an estimate, call it cents per task
-on a budget model, and eight to forty times that on frontier-priced models. Retries
+on a budget model, and several to tens of times that on frontier-priced models. Retries
 and wandering multiply it; agents that misread a page can spend forty turns on a
 six-step task.
 
@@ -165,8 +165,8 @@ change (nothing structural is hardcoded) and a scraper is better per page (near-
 marginal cost). Volume and volatility decide which axis matters for your case.
 
 **How much does an AI agent cost per page or per task?** Order of magnitude: cents
-per multi-step task on a budget model like GLM-5.3-Flash ($0.071 to $0.388 per
-million input tokens on OpenRouter as of 2026-09-08, depending on the provider the
+per multi-step task on a budget model like GLM-5.3-Flash ($0.038 to $0.40 per
+million input tokens on OpenRouter as of 2026-12-26, depending on the provider the
 request routes to), tens of times that on frontier-priced models, plus multipliers
 for retries. A scripted request costs effectively nothing.
 
@@ -192,7 +192,7 @@ volume. The two failure modes cover for each other.
 
 ## Sources
 
-All retrieved 2026-09-03, except the OpenRouter pricing, retrieved 2026-09-08.
+All retrieved 2026-09-03, except the OpenRouter pricing, retrieved 2026-12-26.
 
 - [Scrapy](https://www.scrapy.org/), for the framework's positioning and its
   fifteen-plus years of maintained history.

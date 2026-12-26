@@ -9,7 +9,7 @@ nav_order: 18
 
 This series has compared a dead product to a living tool before. This page
 is the other kind: both sides exist, both are documented, and both were
-verified against the vendors' own pages for this comparison on 2026-09-03.
+verified against the vendors' own pages for this comparison on 2026-12-26.
 The occasion for it is Google's side of the fence settling down. Project
 Mariner, the consumer experiment, shut down on 4 May 2026, and what
 remains at Google for builders is exactly what Anthropic has offered all
@@ -44,24 +44,24 @@ with pixel coordinates against the screenshot you sent.
 **Google.** The capability began as a dedicated model:
 `gemini-2.5-computer-use-preview-10-2025`, introduced 7 October 2025 and
 built on Gemini 2.5 Pro. It has since become a tool that mainline models
-call. The docs today recommend `gemini-3.8-flash` and list several other
-Gemini 3-family models, with the 2.5 preview model kept as the legacy
-entry. Two things worth reading closely: the tool rides current flagship
-models rather than a frozen specialist, and the docs still carry the
-caveat that "as a Preview capability, Computer Use may contain errors
-and security vulnerabilities" - their words, worth pricing in.
+call. The docs today list the Gemini 4 and Gemini 3.x models, their code
+samples call `gemini-helium`, and the 2.5 dedicated model is no longer in
+the list. Two things worth reading closely: the tool rides current
+flagship models rather than a frozen specialist, and the docs warn that
+"Computer Use may contain errors and security vulnerabilities" and ask
+you to supervise important tasks - their words, worth pricing in.
 
 **Anthropic.** The current toolset version is
-`computer_toolset_20260801`, which needs no beta header on the Claude API
-and Google Cloud and is supported by the current model families,
-including Claude Fable 5.1, Mythos 5.1, Opus 5 and Sonnet 5; some cloud
-platforms carry it as beta. Older models (the Opus and Sonnet 4.x lines)
-use the earlier `computer_20251124` tool version, which does require a
-beta header. The toolset is generally available rather than preview.
+`computer_toolset_20260801`, which needs no beta header, is supported by
+the current Claude models, and is listed as stable on the Claude API and
+the cloud platforms that carry it. Some older models (Claude Opus 4.7 and
+Sonnet 4.6 among them) support only the earlier `computer_20251124` tool
+version, which does require a beta header. For tasks that stay inside web
+pages, Anthropic now also documents a separate browser use tool that
+reads the page's structure as well as screenshots.
 
-If you want a one-line status difference: Anthropic's tool has crossed
-into GA on its home platform; Google's is newer to the tool form and
-still labels the capability Preview.
+Neither vendor's current page puts a preview label on the capability
+itself; Google does mark one older model in its list as a preview.
 
 ## Environments each is built for
 
@@ -114,7 +114,7 @@ Google's launch material also describes a per-step safety service
 assessing each proposed action, and lists categories of action the model
 is trained to refuse outright. Claude's toolset ships prompt injection
 classifiers that flag suspect content in screenshots and steer the model
-to ask for confirmation, and the docs recommend dedicated VMs or
+to check that an instruction really came from you, and the docs recommend dedicated VMs or
 containers with minimal privileges, domain allowlists, keeping
 credentials away from the model, and human confirmation for consequential
 actions.
@@ -128,13 +128,13 @@ walking away, neither vendor's design agrees with your plan.
 
 | Axis | Gemini computer use | Claude computer use |
 |---|---|---|
-| Status on 2026-09-03 | Tool available; capability labeled Preview in docs | Current toolset GA, no beta header on Claude API |
-| Current naming | Computer use tool; `gemini-3.8-flash` recommended, `gemini-2.5-computer-use-preview-10-2025` legacy | `computer_toolset_20260801`; `computer_20251124` for older models |
+| Status on 2026-12-26 | Tool available; no preview label on the capability | Current toolset stable, no beta header |
+| Current naming | `computer_use` tool on the Gemini 4 and 3.x models | `computer_toolset_20260801`; `computer_20251124` for some older models |
 | Action encoding | Function call, 0-999 normalized coordinates | 17 member tools, pixel coordinates, includes zoom |
 | Environment focus | Browser first; Android-optimized mobile; desktop cursor commands | Whatever you render; reference container published |
 | Published benchmark claims | Online-Mind2Web, WebVoyager, AndroidWorld leadership | None on the tool page |
 | Screenshot cost guidance | Not published per screenshot | ~1,000-1,800 tokens each, documented limits |
-| Prompt injection handling | Opt-in detection flag | Classifiers on by design, confirmation steering |
+| Prompt injection handling | Opt-in detection flag | Classifiers on by default, opt-out through support |
 | Consumer sibling | Gemini Agent; auto browse in Chrome | Claude in Chrome extension |
 
 **An aside from the maintainers, labeled as such:** our project,
@@ -151,9 +151,9 @@ make it, so audit that claim like everything else here.
 
 Pick Gemini's tool if your agents already live on Google's stack, your
 tasks are browser-and-Android shaped, and you want the newest mainline
-models carrying the capability. Pick Claude's if you want the GA
-contract, the finer-grained action vocabulary, and documentation that
-prices its own screenshots. Both choices leave every hard operational
+models carrying the capability. Pick Claude's if you want the
+finer-grained action vocabulary and documentation that prices its own
+screenshots. Both choices leave every hard operational
 question - the environment, the egress, the pacing, what the site sees -
 on your desk. Those questions have their own pages here:
 [what a page can tell about its visitor](why-does-my-ai-agent-get-blocked.md)
@@ -163,17 +163,16 @@ which applies nearly unchanged to Gemini-driven environments.
 ## Short answers to the questions that lead here
 
 **Which is better, Gemini or Claude computer use?** Neither on paper.
-Google publishes stronger browser benchmark claims; Anthropic ships the
-GA contract and more operational detail. Run both on your task.
+Google publishes browser benchmark claims; Anthropic publishes more
+operational detail. Run both on your task.
 
 **Is Gemini computer use generally available?** The tool is available
-via the Gemini API, AI Studio and Vertex AI, and the docs still label
-Computer Use a Preview capability. Anthropic's current toolset is GA on
-the Claude API.
+through the Gemini API and AI Studio, and its documentation puts no
+preview label on the capability today, only a warning to supervise it.
+Anthropic lists its current toolset as stable.
 
-**What model do I use for Gemini computer use?** The docs recommend
-`gemini-3.8-flash` today; `gemini-2.5-computer-use-preview-10-2025` is
-the legacy dedicated model.
+**What model do I use for Gemini computer use?** The docs list the Gemini
+4 and Gemini 3.x models, and their examples call `gemini-helium`.
 
 **Do these replace Project Mariner or Operator?** They are the developer
 halves that outlived both consumer products; the consumer replacements
@@ -198,9 +197,10 @@ the pre-assembled open versions of this loop.
 
 ## Sources
 
-- [Gemini API: Computer use documentation](https://ai.google.dev/gemini-api/docs/computer-use), fetched 2026-09-03: model naming and recommendations, the action loop, normalized coordinates, environment support, safety categories, the opt-in prompt injection flag, and the Preview caveat quoted above.
+- [Gemini API: Computer use documentation](https://ai.google.dev/gemini-api/docs/computer-use), fetched 2026-12-26: the model list, the action loop, normalized coordinates, environment support, safety categories, the opt-in prompt injection flag, and the warning quoted above.
 - [Google: Introducing the Gemini 2.5 Computer Use model](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-computer-use-model/), fetched 2026-09-03: the 7 October 2025 introduction, benchmark claims, the Browserbase harness figure, the browser-first optimization quotes, and the per-step safety service.
-- [Anthropic: Computer use tool documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool), fetched 2026-09-03: toolset versions, model support and beta-header rules, the 17 member tools, screenshot token figures and image limits, prompt injection classifiers, and the security recommendations.
+- [Anthropic: Computer use tool documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool), fetched 2026-12-26: toolset versions, model support and beta-header rules, the 17 member tools, screenshot token figures and image limits, prompt injection classifiers, and the security recommendations.
+- [Anthropic: Browser use tool documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool), fetched 2026-12-26, for the webpage-only tool.
 - [TechSpot on the Project Mariner shutdown](https://www.techspot.com/news/112334-project-mariner-dead-but-google-browser-controlling-ai.html), fetched 2026-09-03, for the 4 May 2026 date.
 - [Anthropic: Claude in Chrome general availability](https://claude.com/blog/claude-in-chrome-generally-available), surfaced via search 2026-09-03, for the consumer-sibling row.
 

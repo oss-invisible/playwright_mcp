@@ -167,17 +167,18 @@ Retrieved 2026-09-03 unless noted.
   quotes.
 - [FAQ, booking system, Consulate General of Italy in London](https://conslondra.esteri.it/en/info-utili/f-a-q/faq-sistema-di-prenotazione/),
   for the automatic-block quote on too-rapid booking attempts.
-- [U.S. Embassy India statement, March 2025](https://x.com/USAndIndia/status/1904843783201583522),
-  cited by name and URL: the platform does not permit retrieval, so nothing is
-  quoted from it here; the cancellation of about 2,000 bot-made appointments
-  and the account suspensions it announced were corroborated across
-  contemporaneous press coverage found in this session's searches.
+- [U.S. Embassy India post, 26 March 2025](https://x.com/USAndIndia/status/1904843783201583522),
+  for the cancellation of about 2,000 appointments made by bots and the zero
+  tolerance line, read through the platform's public embed on 2026-12-26.
+- [Business Today, 26 March 2025](https://www.businesstoday.in/nri/visa/story/zero-tolerance-for-agents-fixers-us-embassy-cancels-2000-visa-appointments-made-by-bots-469535-2025-03-26),
+  for the suspension of the accounts' scheduling privileges, read on 2026-12-26.
 
 **See also:**
 [monitoring a page for changes with an AI agent](how-to-monitor-a-page-with-an-ai-agent.md),
 [agent retry loops and rate limits](agent-retry-loops-rate-limits.md),
 [why does my AI agent get blocked?](why-does-my-ai-agent-get-blocked.md), and
 the rest of [Using the Agent](guides-using-the-agent.md).
+Also: [booking a restaurant table with an AI agent](book-a-restaurant-table-with-an-ai-agent.md).
 
 ---
 

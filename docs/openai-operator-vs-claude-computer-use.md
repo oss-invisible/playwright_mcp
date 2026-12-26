@@ -19,7 +19,7 @@ Disclosure: this page is on the wiki of
 [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp), an open-source agent that
 appears in the closing section. Claims about OpenAI trace to their pages and
 mainstream reporting; claims about Anthropic trace to their live
-documentation, all retrieved 2026-09-03.
+documentation. The vendor documentation was read again on 2026-12-26.
 
 ## Two architectures, not two versions of one thing
 
@@ -46,23 +46,25 @@ An API building block is work up front and yours afterwards: the environment,
 the browser choice, the guardrails, and the operating costs are all decisions
 you get to make and have to make.
 
-## Availability, verified this session
+## Availability, checked on 26 December 2026
 
 **Operator: unavailable.** No tier of ChatGPT restores it or its agent-mode
-successor; OpenAI's help pages point long multi-step tasks at ChatGPT Work,
-and browser-based agentic work at the ChatGPT desktop app and Chrome
-extension. The full churn timeline is on
+successor. OpenAI's help page says agent mode is no longer available and to
+describe the task in the message box instead, where ChatGPT can use a cloud
+browser on supported sites; ChatGPT Work takes the long multi-step jobs. The
+full churn timeline is on
 [Is OpenAI Operator still available?](is-openai-operator-still-available.md).
 For developers, OpenAI's own entry in this architecture is the computer use
-tool in the Responses API - out of its research-preview phase and generally
-available, driven by current models such as `gpt-5.6`, and notably the same
-shape as Anthropic's approach: a screenshot loop over an environment you
-provide.
+tool in the Responses API - used with current models through a tool of type
+`computer`, with a documented migration path from the older
+`computer-use-preview`, and notably the same shape as Anthropic's approach: a
+screenshot loop over an environment you provide.
 
 **Claude computer use: generally available on the API.** The current toolset
 version (`computer_toolset_20260801`) needs no beta header and is supported by
-the current model families on the Claude API and the major cloud platforms,
-some marked beta. Anthropic publishes a reference environment (a container
+the current models on the Claude API and the major cloud platforms; some older
+models still use an earlier version behind a beta header. Anthropic publishes a
+reference environment (a container
 with a virtual display and browser) as a starting point.
 
 **The consumer-side counterpart.** If what you actually wanted was
@@ -80,8 +82,8 @@ screenshot-heavy context a computer-use loop consumes.
 
 Claude computer use is standard API token pricing with no special rate, and
 the practical cost driver is screenshots: Anthropic's docs put each one at
-roughly 1,000 to 1,800 tokens and recommend keeping no more than about twenty
-in context. A long browsing session is mostly paying to re-look at the screen.
+roughly 1,000 to 1,800 input tokens and tell you to compact or prune the history
+in a long loop. A long browsing session is mostly paying to re-look at the screen.
 That is not a criticism of Anthropic; it is the tax the
 screenshot-and-coordinates architecture itself levies, and OpenAI's version
 pays it too.
@@ -114,7 +116,7 @@ hosted product you could not.
 
 | Axis | Operator (historical) | Claude computer use (current) |
 |---|---|---|
-| Status on 2026-09-03 | Shut down 2025-08-31; successor mode removed 2026-08 | Available on the Claude API, current toolset GA |
+| Status on 2026-12-26 | Shut down 2025-08-31; successor mode removed 2026-08 | Available on the Claude API, no beta header for the current toolset |
 | Shape | Consumer product | API tool inside your agent loop |
 | Environment | OpenAI-hosted browser | Yours: VM/container, display, browser |
 | Model | OpenAI's, fixed | Claude models, your API key |
@@ -140,7 +142,7 @@ at [Open-source Operator-style agents](openai-operator-open-source.md).
 
 **Which is better, Operator or Claude computer use?** The question expired:
 Operator no longer exists. Its architectural heirs at OpenAI are ChatGPT's
-built-in agentic browsing and the now generally available computer use API.
+built-in agentic browsing and the computer use tool in its API.
 
 **Is Claude computer use a product I can just use?** Not by itself: it is an
 API tool, and you supply the environment and the agent loop. The
@@ -169,11 +171,11 @@ for the screenshot-loop architecture in open source.
 
 ## Sources
 
-- [Anthropic: computer use tool documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool), retrieved 2026-09-03; quotes, toolset version, model support, screenshot token figures and safety guidance are from this page.
+- [Anthropic: computer use tool documentation](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool), retrieved 2026-12-26; quotes, toolset version, model support, screenshot token figures and safety guidance are from this page.
 - [Wikipedia: OpenAI Operator](https://en.wikipedia.org/wiki/OpenAI_Operator), retrieved 2026-09-03, for launch and shutdown dates and the OSWorld figure.
-- [OpenAI help: ChatGPT agent](https://help.openai.com/en/articles/11752874-chatgpt-agent), surfaced via search 2026-09-03, and the [OpenAI computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use), fetched 2026-09-03: generally available, driven by current models, migration section from `computer-use-preview`.
+- [OpenAI help: ChatGPT agent](https://help.openai.com/en/articles/11752874-chatgpt-agent) and the [OpenAI computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use), retrieved 2026-12-26: the end of agent mode, the `computer` tool, the migration section from `computer-use-preview`.
 - [OpenAI community: "Agent Mode was removed with no real replacement"](https://community.openai.com/t/agent-mode-was-removed-with-no-real-replacement/1389601), retrieved 2026-09-03.
-- Coverage of Claude in Chrome's general availability, surfaced via search 2026-09-03, including [Engadget on Cowork in the Chrome sidebar](https://www.engadget.com/2235919/claude-cowork-can-now-run-in-a-chrome-sidebar/).
+- [Claude in Chrome is generally available](https://claude.com/blog/claude-in-chrome-generally-available), retrieved 2026-12-26.
 
 ---
 

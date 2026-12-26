@@ -10,10 +10,10 @@ nav_order: 3
 No. Operator was shut down on 31 August 2025, about seven months after it
 launched. The capability moved into ChatGPT agent, which was itself removed in
 early August 2026. Atlas, OpenAI's standalone AI browser, shut down on
-9 August 2026. As of this page's writing (September 2026), nothing OpenAI
-offers carries the Operator name, and the closest living equivalents are
-agentic browsing inside the ChatGPT desktop app and Chrome extension, the
-ChatGPT Work agent, and a developer-only computer-use API.
+9 August 2026. As of December 2026, nothing OpenAI offers carries the Operator
+name, and the closest living equivalents are the cloud browser inside ChatGPT
+on paid plans, agentic browsing in the ChatGPT desktop app and Chrome
+extension, the ChatGPT Work agent, and a developer-only computer-use API.
 
 That is the short answer. The rest of this page is the verified timeline,
 because the churn confused a lot of people, and then the practical part: what
@@ -45,33 +45,40 @@ built a workflow on any of them, you have already migrated twice.
 
 ## What OpenAI offers today instead
 
+**The cloud browser in ChatGPT.** OpenAI's help center documents a browser that
+runs on a separate computer: ChatGPT reads pages, clicks, fills forms and,
+through a secure form you fill in yourself, signs in. It is on supported paid
+plans in eligible regions, not on Free or Go. It asks before consequential
+actions such as bookings and payments, keeps its own sessions rather than using
+your browser's cookies, and a site can refuse it. This is now the nearest thing
+to Operator's original shape that OpenAI ships.
+
 **Agentic browsing in ChatGPT.** The Atlas shutdown notice says its
 browser-based agentic work moved into the ChatGPT desktop app and the ChatGPT
-Chrome extension. This is the nearest thing to Operator's original shape that
-OpenAI still ships: the assistant can browse and act inside a browser context,
-under your subscription.
+Chrome extension. Here the assistant browses and acts in a browser context on
+your side rather than on a remote computer, under your subscription.
 
 **ChatGPT Work.** Launched 9 July 2026, described by OpenAI and press coverage
 as an agent that gathers context across your apps and files and returns
 finished documents, spreadsheets and reports, staying with a project for
 hours. It is aimed at deliverables, not at interactively clicking through an
 arbitrary website. The most-viewed forum thread about the agent mode removal
-makes exactly that complaint: Work does not replicate "spawned a virtual
-computer, opened a real browser, visually interpret rendered websites, clicked
-through interfaces".
+made exactly that complaint at the time: Work does not replicate "spawned a
+virtual computer, opened a real browser, visually interpret rendered websites,
+clicked through interfaces".
 
 **The computer-use API.** For developers, OpenAI's computer use tool in the
 Responses API drives a click-type-scroll loop over screenshots. It left its
 research-preview phase: the current guide documents the tool (named
-`computer`) driven by the current model ids it lists (`gpt-5.6-sol` and
-`gpt-6-astra`, checked 2026-09-04),
-with a migration path from the old `computer-use-preview` model. It is a
-building block, not a product: you supply the browser or VM it acts on.
+`computer`), with examples on `gpt-6.2-sol`, and for GPT-6 Astra it recommends
+driving the computer through code execution instead (checked 2026-12-26), with
+a migration path from the old `computer-use-preview` model. It is a building
+block, not a product: you supply the browser or VM it acts on.
 
-Whether any of these is "Operator, still available" depends on which half of
-Operator you wanted: the hosted convenience survives in ChatGPT's browsing
-mode; the watch-it-click-through-any-site agent, per OpenAI's own users, does
-not have a direct heir inside ChatGPT today.
+Whether any of these is "Operator, still available" depends on what you wanted
+from it. The hosted agent that works through websites for you has an heir in
+the cloud browser, on paid plans and on the sites that let it in. The name, and
+the separate product, are gone.
 
 ## If you want what Operator did, today
 
@@ -85,10 +92,11 @@ already have. The architectural comparison with Operator's approach is on
 
 **The open-source route.** Several maintained open projects do the
 describe-a-task, watch-the-browser-work loop on your own machine with your own
-model key: browser-use (~112k stars), Skyvern (~23k), Agent S3 (~12k) for
-whole-desktop tasks, and invisible_playwright_mcp (~30k), our own, whose particular bet is
-driving a Firefox patched at the source level so the browser reads as a normal
-desktop machine rather than an automation build. The repo-by-repo survey with
+model key: browser-use (~124k stars), Skyvern (~24k), Agent S (~13k) for
+whole-desktop tasks, and invisible_playwright_mcp (under 1k), our own, whose
+particular bet is driving a Firefox patched at the source level so the browser
+reads as a normal desktop machine rather than an automation build. The
+repo-by-repo survey with
 licenses and trade-offs is
 [Open-source Operator-style agents](openai-operator-open-source.md), and the
 full hosted-plus-open landscape is
@@ -105,7 +113,8 @@ is about which parts of that are the browser's fault and which are yours.
 Reading the announcements together, a pattern is visible and worth naming
 without editorializing: OpenAI has treated the browser agent as a feature in
 search of its right container - standalone product, ChatGPT mode, standalone
-browser, then back into ChatGPT and an extension. Coverage of the Atlas
+browser, then back into ChatGPT, a cloud browser and an extension. Coverage of
+the Atlas
 shutdown quotes the conclusion that the browser is "a feature, not the
 destination". For users, the practical lesson is less about OpenAI than about
 hosted agents generally: a capability you rent can be reorganized out from
@@ -119,15 +128,14 @@ this wiki has, and it was written by events, not by us.
 
 **Did ChatGPT agent replace it, and is that still there?** It did, in July
 2025, and no: agent mode was removed in early August 2026. OpenAI's help
-pages now point to ChatGPT Work.
+pages now point to the cloud browser and ChatGPT Work.
 
 **What happened to ChatGPT Atlas?** Shut down 9 August 2026, with agentic
 browsing folded into the ChatGPT desktop app, the Chrome extension, and
 Codex. It never left macOS while it lived, per coverage of the shutdown.
 
 **Can I still access Operator if I pay for Pro?** No tier restores it. The
-subscription route today is ChatGPT's built-in browsing agent and ChatGPT
-Work.
+subscription route today is ChatGPT's cloud browser and ChatGPT Work.
 
 **Is there an API version?** Yes: the computer use tool in the Responses
 API, now generally available and driven by current models, where you provide
@@ -147,11 +155,13 @@ replacement that will not need replacing.
 ## Sources
 
 - [Wikipedia: OpenAI Operator](https://en.wikipedia.org/wiki/OpenAI_Operator), retrieved 2026-09-03, for the January/February 2025 and 31 August 2025 dates and the August 2026 agent removal note.
-- [OpenAI help: ChatGPT agent](https://help.openai.com/en/articles/11752874-chatgpt-agent) and [OpenAI help: Evolving Atlas into ChatGPT for browser-based agentic work](https://help.openai.com/en/articles/20001371-evolving-atlas-into-chatgpt-for-browser-based-agentic-work), surfaced via search 2026-09-03.
+- [OpenAI help: ChatGPT agent](https://help.openai.com/en/articles/11752874-chatgpt-agent) and [OpenAI help: Using cloud browser in ChatGPT](https://help.openai.com/en/articles/20001280-using-cloud-browser-in-chatgpt), retrieved 2026-12-26, for the removal notice and the cloud browser.
+- [OpenAI help: Evolving Atlas into ChatGPT for browser-based agentic work](https://help.openai.com/en/articles/20001371-evolving-atlas-into-chatgpt-for-browser-based-agentic-work), surfaced via search 2026-09-03.
 - [OpenAI community: "Agent Mode was removed with no real replacement"](https://community.openai.com/t/agent-mode-was-removed-with-no-real-replacement/1389601), retrieved 2026-09-03, for the removal, the "use Work" guidance, and the quoted capability description.
 - [TechCrunch: OpenAI is shutting down Atlas](https://techcrunch.com/2026/07/09/openai-is-shutting-down-atlas-but-its-ai-browser-ambitions-are-still-growing/) and [Search Engine Land: OpenAI sets Aug. 9 end date for ChatGPT Atlas](https://searchengineland.com/openai-chatgpt-atlas-deprecation-482003), surfaced via search 2026-09-03.
 - [Bloomberg: OpenAI launches ChatGPT Work](https://www.bloomberg.com/news/articles/2026-07-09/openai-unveils-chatgpt-work-agent-to-field-tasks-for-hours) and [The Next Web on the same launch](https://thenextweb.com/news/openai-chatgpt-work-agent-launch), surfaced via search 2026-09-03.
-- [OpenAI computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use), fetched 2026-09-03: the tool is generally available, driven by current models, with a migration section from the old `computer-use-preview`.
+- [OpenAI computer use guide](https://developers.openai.com/api/docs/guides/tools-computer-use), fetched 2026-12-26: the `computer` tool, the model ids in its examples, the code execution recommendation for GPT-6 Astra, and a migration section from the old `computer-use-preview`.
+- Star counts: GitHub API for browser-use, Skyvern and Agent-S, read 2026-12-26.
 
 ---
 

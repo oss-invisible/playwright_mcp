@@ -133,5 +133,5 @@ where a missing stopping condition multiplies by the length of the list.
 
 ---
 
-*Written after enough runs that ended by being killed rather than by finishing.
-Every rule here is a sentence that would have prevented one of them.*
+*Every rule here is one sentence in a task that helps a run end by finishing
+instead of being killed.*

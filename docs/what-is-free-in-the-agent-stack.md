@@ -81,7 +81,7 @@ If you want to try this with no bill at all beyond a model:
   and your home address is usually treated better than a cloud one anyway. The
   cost that replaces the meter is disk and memory, measured in
   [what a self-hosted AI agent costs to run](self-hosted-ai-agent.md): 613 MB
-  installed, about 900 MB resident, and no GPU unless you also bring the model
+  installed and about 900 MB resident when measured in September 2026, and no GPU unless you also bring the model
   home.
 - A local model for the easy half of the work.
   [AI browser agent with a local LLM](ai-browser-agent-local-llm.md) has what
@@ -94,8 +94,9 @@ yours, through your assistant or through your own key, and we do not resell it.
 
 ## Short answers to the questions that lead here
 
-**Is browser-use free?** The MIT core is. The cloud product is not, and tokens
-are yours either way.
+**Is browser-use free?** The MIT core is. The cloud product is not, and in
+version 1.0 a bare `Browser()` starts their hosted browser, while
+`Browser('chromium')` runs one on your machine. Tokens are yours either way.
 
 **Is Playwright MCP free?** Yes, Apache-2.0. Same token caveat.
 
@@ -118,8 +119,9 @@ context, and the context carries forward.
 
 ## Sources
 
-- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-09-10, for its licence.
-- The [browser-use](https://github.com/browser-use/browser-use) and [Skyvern](https://github.com/Skyvern-AI/skyvern) repositories for licences and the split between open core and hosted product.
+- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-12-26, for its licence.
+- The [browser-use](https://github.com/browser-use/browser-use) and [Skyvern](https://github.com/Skyvern-AI/skyvern) repositories, read 2026-12-26, for licences, the `Browser()` default and the split between open core and hosted product.
+- [Browserbase pricing](https://www.browserbase.com/pricing), read 2026-12-26, for the free tier.
 
 ---
 

@@ -50,7 +50,7 @@ wrong box.
 ## Text is easy; everything else is the actual work
 
 Typing into a text input is the reliable case. The hierarchy of difficulty above
-it, from experience:
+it:
 
 - **Native selects and checkboxes** are structured controls with enumerable
   options; agents handle them well, with one recurring trip: the option text the
@@ -65,7 +65,7 @@ it, from experience:
   date field accepts typing, expect success; if it is click-only, expect more
   steps and more chances to end up in the wrong month. invisible_playwright_mcp's own README uses
   exactly this case in its example prompt, with the instruction to click the days
-  rather than type, because saying so raises the success rate.
+  rather than type, which tells the agent which way of entering the date works.
 - **File uploads** need the file to exist on the machine the browser runs on, and
   a hosted agent may not have your file at all. Know where your agent's browser
   actually runs before promising it an attachment.
@@ -157,7 +157,7 @@ Three control types have their own measured pages now:
 [native selects and the ones that only look like selects](native-selects-and-fake-ones.md),
 where one takes a single call and the other takes two clicks;
 [uploading a file with an AI agent](uploading-a-file-with-an-ai-agent.md), which
-this tool surface cannot do at all although the snapshot lists the input; and
+`browser_upload_files` does from folders you name and nowhere else; and
 [using the keyboard instead of the mouse](keyboard-instead-of-the-mouse.md), which
 is both faster per action and the only route on some controls.
 
@@ -179,8 +179,8 @@ does not look, which is when you supply the format yourself.
 
 **Can it handle dropdowns and date pickers?** Native selects, well. Custom
 dropdowns and calendar widgets, with more steps and more failure chances; if
-typing a date is allowed, that path wins. Saying "click the days rather than
-typing" in the instruction genuinely helps.
+typing a date is allowed, that path wins. Otherwise say so in the instruction:
+"click the days rather than typing".
 
 **Should I let the agent submit?** Not unattended where stakes are real. Let it
 fill, review the result yourself, and keep the submit click human. That is also
@@ -193,7 +193,7 @@ reads as what it is; the wider picture is on
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-12-26.
 
 - [MDN: Client-side form validation](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation),
   for the built-in constraint attributes and how browsers block submission and
@@ -208,6 +208,6 @@ rest of [Using the Agent](guides-using-the-agent.md).
 
 ---
 
-*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki, written from
-transcripts of its agent doing exactly this. The advice to keep the submit click
-human is not a disclaimer, it is how the maintainer runs it.*
+*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. The advice to keep
+the submit click human is not a disclaimer: it is the step that cannot be taken
+back.*

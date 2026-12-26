@@ -19,10 +19,11 @@ while Claude works, and the first-run issues that generate most of the
 questions.
 
 One boundary before anything else, because it decides whether to read on:
-Claude Desktop runs on macOS and Windows, and invisible_playwright_mcp's engine ships for Windows
-and Linux, with macOS unsupported. The overlap is Windows. On a Mac, Desktop
-will start the server and the server will have no engine build to run; this
-combination is a Windows setup today.
+Claude Desktop runs on macOS, Windows and, in beta, Ubuntu and Debian, and
+invisible_playwright_mcp's engine ships for Windows and Linux on x86_64, with
+macOS unsupported. The overlap is Windows and x86_64 Linux, where the config
+file is `~/.config/Claude/claude_desktop_config.json`. On a Mac, Desktop will
+start the server and the server will have no engine build to run.
 
 ## What changes after the server is added
 
@@ -44,9 +45,9 @@ yourself, you ask for outcomes.
 
 Two things notably do not change. There is no new account and no new key: your
 existing Claude subscription is the model, the server brings only the browser,
-and the config block carries no secret. And nothing happens eagerly: no browser
-launches at startup, and nothing downloads until the first instruction that
-actually needs a page.
+and the config block carries no secret. No browser launches at startup either,
+although the first start of the server does begin downloading the engine in the
+background.
 
 ## First prompts to try
 
@@ -81,8 +82,8 @@ Desktop makes the agent loop unusually visible, and it is worth watching once.
 When Claude decides to act, the tool call appears in the conversation by name
 with its arguments - `browser_navigate` with a URL, `browser_click` with a
 selector - and by default Desktop asks for your approval before each action
-runs. You can allow individually, and you can deny; nothing touches the page
-without a click from you. The tool's result then returns into the
+runs. You can allow individually, and you can deny; until you choose to always
+allow a tool, nothing touches the page without a click from you. The tool's result then returns into the
 conversation: page text for the reading tools, an image for
 `browser_take_screenshot`.
 
@@ -93,7 +94,8 @@ it happens. Second, the browser itself is headless by default, so there is no
 window to watch; the screenshot tool is your eyes. If you want an actual
 window, the server reads `STEALTHFOX_HEADLESS=0` from its environment - set in
 the same config block, and documented, like the rest of the server's
-environment variables, in its README.
+environment variables, in its README. If a value does not arrive, see
+[why your MCP server does not see an environment variable](mcp-server-not-getting-environment-variables.md).
 
 The server list itself lives behind the connectors control at the bottom of
 Desktop's input box; the MCP quickstart walks the exact clicks. If the server
@@ -105,7 +107,7 @@ is a syntax or path problem, not an invisible_playwright_mcp one.
 In the order people hit them:
 
 1. **The first real prompt answers that the engine is downloading.** The
-   engine is about 350 MB on Windows and 380 MB on Linux, and the server fetches it on its
+   engine is more than 300 MB and the server fetches it on its
    own from the moment Desktop starts it; a browser asked for before that is
    done is answered with the download's progress, not opened, and asking again
    a minute later is all it takes. To get it over with first, in a terminal
@@ -151,7 +153,7 @@ OpenRouter key belongs to a different way in, invisible_playwright_mcp's own int
 (`uvx invisible-playwright-mcp ui`), which requires one.
 
 **Why does the first instruction say the engine is downloading?** The server
-fetches the engine, about 350 MB on Windows and 380 MB on Linux, when it starts, and reports
+fetches the engine, more than 300 MB, when it starts, and reports
 the progress instead of waiting. Prefetch it with
 `uvx invisible-playwright fetch` and the first instruction behaves like every
 later one.
@@ -167,18 +169,20 @@ workflow, especially for actions with consequences; the position on submissions
 in [the forms page](ai-agent-fill-out-forms.md) applies here unchanged.
 
 **Does this work on a Mac?** Not today. Desktop runs there, but the engine has
-no macOS build, so the working combination is Windows (or Linux through other
-clients).
+no macOS build, so the working combination is Windows or x86_64 Linux.
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-12-26.
 
 - [The MCP server page](mcp-server.md), for the config block, the tool list, the environment
   variables and the engine-download behavior.
-- [Connect to local MCP servers (modelcontextprotocol.io)](https://modelcontextprotocol.io/quickstart/user),
-  for Desktop's Edit Config flow, the restart requirement, per-action
-  approvals, the connectors UI and the MCP log locations.
+- [Connect to local MCP servers (modelcontextprotocol.io)](https://modelcontextprotocol.io/docs/develop/connect-local-servers),
+  for Desktop's Edit Config flow, the config file paths, the restart
+  requirement, per-action approvals, the connectors UI and the MCP log
+  locations.
+- [Claude Desktop on Linux (beta)](https://code.claude.com/docs/en/desktop-linux),
+  for the supported distributions.
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), plus its README in
   this repository, for the platform support boundary and the shared engine
   cache.
@@ -187,6 +191,8 @@ All retrieved 2026-09-03.
 [running invisible_playwright_mcp's browser from Cursor](how-to-add-a-browser-to-cursor-as-an-mcp-server.md),
 [browser problem or model problem?](browser-problem-or-model-problem.md), and
 the rest of [Using the Agent](guides-using-the-agent.md).
+Also: [the "side-by-side configuration is incorrect" error](claude-desktop-mcp-side-by-side-configuration-is-incorrect.md) and
+[uvx still running an old version](uvx-runs-an-old-version-of-an-mcp-server.md).
 
 ---
 

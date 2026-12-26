@@ -110,9 +110,9 @@ interactive sessions - "open the third FIT and tell me what
 the photos show about the kitchen" - `uvx invisible-playwright-mcp ui` gives you the same
 agent beside a live browser view, and if you already use Claude Code or
 Claude Desktop, the same browser attaches to your assistant instead
-([the setup page](how-to-use-a-playwright-mcp-server-with-claude-code.md) has the one-liner).
+([the setup page](how-to-use-a-playwright-mcp-server-with-claude-code.md) has the two commands).
 
-Two practical notes from the field. First, listing portals are heavy,
+Two practical notes. First, listing portals are heavy,
 banner-laden pages; a stronger model earns its cost here more than on
 simple pages, and
 [which model to use with invisible_playwright_mcp](best-model-for-an-mcp-browser-agent.md) covers
@@ -152,12 +152,12 @@ express, reconciles across portals, and explains each verdict. Use both:
 alerts for speed, the agent for judgment.
 
 **What does it cost per run?** A browser session plus a handful of model
-calls - cents per check on the default model, roughly a minute of wall
-clock. Fine daily; wasteful as a rapid poller, and a plain diff monitor is
+calls, billed by your model provider and far slower than a plain fetch.
+Fine daily; wasteful as a rapid poller, and a plain diff monitor is
 the better rapid poller anyway.
 
-**Will the agent get blocked by listing sites?** At human pace with the
-project's browser, usually not - and if it does, work the layers in order
+**Will the agent get blocked by listing sites?** It depends on the site,
+and pace is one of the things it reads. If it does, work the layers in order
 on [the blocking page](why-does-my-ai-agent-get-blocked.md) before blaming
 any one of them. A sweep at scraper volume deserves the block, and this
 page is not the recipe for one.
@@ -169,12 +169,11 @@ binding, human reviews and submits. See
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-12-26.
 
 - The [invisible_playwright_mcp README](https://github.com/oss-invisible/playwright_mcp#readme), for the
   `uvx invisible-playwright-mcp ui` command, the MCP path for assistants, and the profile and
-  proxy behavior (updated for invisible_playwright_mcp 0.3.0, which removed the `do`
-  subcommand).
+  proxy behavior.
 - [Rightmove's terms-of-use page](https://www.rightmove.co.uk/this-site/terms-of-use.html),
   for its stated prohibition on scraping its content, cited as the
   concrete example that listing portals restrict automated access.

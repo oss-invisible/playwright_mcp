@@ -20,12 +20,13 @@ research questions, the pipeline is the better buy.
 
 The reference open-source project is
 [gpt-researcher](https://github.com/assafelovic/gpt-researcher), at about
-29,300 stars as of this writing. Its architecture is a planner agent that
+31,000 stars as of December 2026. Its architecture is a planner agent that
 turns your question into a set of research questions, execution agents that
 gather sources for each - through search APIs, Tavily by default, plus page
 scraping - and a publisher that aggregates the findings into a cited report.
-Its README advertises aggregating "over 20 sources" per report, and for its
-deep-research mode states about five minutes and roughly forty cents per run.
+Its README advertises aggregating "over 20 sources" per report, at about
+$0.08 and a minute per report with its default models, and about $1.30 and 7 to
+12 minutes for its deep-research mode.
 
 Take those numbers at face value and notice what they buy: twenty-plus
 sources read in parallel for less than a coffee. A browser agent cannot touch
@@ -55,8 +56,9 @@ option.
   Missing means fetchers cannot help you.
 - **Sources behind a login.** Member forums, subscribed publications,
   dashboards, your own organization's internal tools. Search APIs have no
-  session; a browser agent with a persistent profile (`--profile-dir`, login
-  performed once by hand) reads them as you. The mechanics are the same
+  session; a browser agent with a persistent profile (`--profile-dir` in
+  `ui`, `STEALTHFOX_PROFILE_DIR` for the server, login performed once by
+  hand) reads them as you. The mechanics are the same
   profile pattern [the invoices page](ai-agent-download-invoices.md) uses for
   portals, and the same honesty applies: your credentials, your terms-of-use
   reading, your call.
@@ -80,7 +82,7 @@ client - [Claude Code](how-to-use-a-playwright-mcp-server-with-claude-code.md),
 [Cline](how-to-add-a-browser-to-cline-as-an-mcp-server.md) - your assistant does the reading and
 synthesis while the browser does the driving, which suits research well: the
 conversation holds the accumulating picture, and you can steer mid-walk. Or
-scripted, one question per run:
+one question per run:
 
 > Go to https://books.toscrape.com/. Walk the first three pages
 > of the catalog and report: how many books are priced above forty pounds, and
@@ -88,8 +90,8 @@ scripted, one question per run:
 > the pages show; do not estimate.
 
 (Typed into `uvx invisible-playwright-mcp ui`, or handed to your assistant with invisible_playwright_mcp's
-browser attached - research is judgment work, and since invisible_playwright_mcp 0.3.0 the
-judgment paths are those two.)
+browser attached - research is judgment work, and those are the two judgment
+paths.)
 
 Prompt habits that separate usable research from confident noise:
 
@@ -145,8 +147,8 @@ Sources needing interaction, logins, or page-walking: a real-browser agent.
 Most serious research uses both.
 
 **Is gpt-researcher better than a browser agent?** For aggregating many
-public sources into a cited report, yes - its own numbers, about five
-minutes and forty cents for twenty-plus sources, are an economics a
+public sources into a cited report, yes - its own numbers, about a minute
+and eight cents for a report over twenty-plus sources, are an economics a
 sequential browser cannot match. It cannot log in as you, render
 interaction-gated content, or walk an archive in order. Different machine.
 
@@ -172,7 +174,7 @@ the permission.
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-12-26.
 
 - [assafelovic/gpt-researcher](https://github.com/assafelovic/gpt-researcher),
   for the star count, the planner-executor-publisher architecture, the

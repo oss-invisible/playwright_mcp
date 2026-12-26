@@ -25,8 +25,11 @@ MCP server and are only choosing which one, the page you want is
 
 Enumerated from our own browser server's tool registry on 2026-11-24 and counted
 with a tokenizer: **20 tools, 4,718 tokens** from 11,565 characters of
-description, sent again on every single turn of every session. A forty-turn session spends around 185,000 tokens restating what
-the tools are, before a page has been read.
+description, sent again on every single turn by a client that loads tools up
+front. A forty-turn session then spends close to 190,000 tokens restating what
+the tools are, before a page has been read. Some clients have started to load
+definitions only when the model asks for them, as
+[Claude Code does by default](https://code.claude.com/docs/en/mcp).
 
 That is not a criticism of MCP; it is the mechanism working. Discoverability
 means the description has to be present for the model to discover it. But it is
@@ -85,7 +88,7 @@ ends are yours, you are paying for a registry with one entry in it.
 
 Worth saying, since this page is published by people who ship an MCP server.
 
-Until version 0.9.0 this project's interface lived inside the server process and
+Early on, this project's interface lived inside the server process and
 reached the browser directly, because it was right there. It was moved out, and
 it now talks to the server over MCP like any other client. That is the opposite
 of the trade this page recommends, and the reason is the one case where it holds:
@@ -127,7 +130,8 @@ count.
 ## Sources
 
 - This project's own MCP server, enumerated through its tool registry on 2026-11-24: 20 tools, 4,718 tokens for the complete definitions, counted with `tiktoken` rather than estimated.
-- [The MCP transports overview](https://modelcontextprotocol.io/docs/concepts/transports), retrieved 2026-09-13, for what the protocol does and does not define.
+- [The MCP transports overview](https://modelcontextprotocol.io/docs/concepts/transports), retrieved 2026-12-26, for what the protocol does and does not define.
+- [Claude Code's MCP documentation](https://code.claude.com/docs/en/mcp), retrieved 2026-12-26, for loading tool definitions on demand.
 
 ---
 

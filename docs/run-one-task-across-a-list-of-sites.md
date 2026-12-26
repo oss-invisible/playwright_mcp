@@ -7,8 +7,8 @@ nav_order: 52
 
 # Running one AI agent task across a list of sites
 
-"Check the pricing page of these forty companies" is the most requested shape of
-browser-agent work and the one that most often produces nothing usable. The task
+"Check the pricing page of these forty companies" is a familiar shape of
+browser-agent work and one that easily produces nothing usable. The task
 is fine on one site. The list is what breaks it, and it breaks in ways that have
 nothing to do with the task.
 
@@ -39,9 +39,10 @@ fresh one when state must not leak between items: different logins, a cart, a
 consent choice you do not want carried, or anything where site A's cookie would
 change site B's behaviour.
 
-There is a third option people miss, which is one session with a clean context per
-item. It keeps the process warm and throws away the state, which is the
-combination most list tasks actually want.
+No tool here opens a clean context inside a running browser. A fresh start is one
+more `browser_open`: on a browser already up it relaunches it, and unless a
+profile directory is configured nothing it held survives. With no arguments
+`main` comes back as the same identity.
 
 ## Partial results are the whole game
 
@@ -92,7 +93,7 @@ A shape that works:
 > and move to the next company. Do not go back to a company you have already
 > written a row for.
 
-The last sentence is not decoration. Revisiting is the most common way these runs
+The last sentence is not decoration. Revisiting is an easy way for these runs to
 loop, because a model that finishes the list and is dissatisfied will start over
 on the ones it marked "not found".
 
@@ -162,10 +163,9 @@ because at list scale an intermittent race stops being intermittent.
 
 ## Sources
 
-- The per-step timings this page reasons from are measured and sourced on [how long an AI browser agent takes per step](how-long-an-ai-agent-takes-per-step.md). The failure patterns are from running list tasks with this browser and are offered as experience, not as a measurement.
+- The per-step timings this page reasons from are measured and sourced on [how long an AI browser agent takes per step](how-long-an-ai-agent-takes-per-step.md). The failure patterns are advice, not a measurement. What the tools can and cannot do is read from the server's own tool definitions.
 
 ---
 
-*Written after enough forty-item runs that produced thirty-one rows and no
-explanation for the other nine. Every rule here exists to make the ninth row say
-something.*
+*From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. Every rule here
+exists so that a row that failed says why.*

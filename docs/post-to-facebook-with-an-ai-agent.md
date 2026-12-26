@@ -11,7 +11,7 @@ nav_order: 17
 Whether an AI agent should post to Facebook for you depends on one question
 with a verifiable answer: are you posting as a Page or as a personal profile?
 The two surfaces have opposite answers, both checked against Meta's own
-documentation on 2026-09-03, and this page takes them in that order: the API
+documentation on 2026-12-26, and this page takes them in that order: the API
 case first because it is the right tool where it applies, then the profile
 case where the agent has its one honest slot, then the walkthrough and the
 terms-of-service reality you accept by doing any of it.
@@ -105,10 +105,11 @@ the session survives restarts - the README describes `--profile-dir` as a
 directory that keeps logins and cookies across runs:
 
 ```bash
-uvx invisible-playwright-mcp ui --profile-dir ~/.invisible_playwright_mcp-facebook
+uvx invisible-playwright-mcp ui --headed --profile-dir ~/.invisible_playwright_mcp-facebook
 ```
 
-Log in by hand in that first session. A login page is where a site's
+Log in by hand, in the browser window that `--headed` opens, during that first
+session. A login page is where a site's
 defenses concentrate, and your password does not belong in a prompt anyway.
 Every later session finds the cookies in place and starts logged in.
 
@@ -122,18 +123,19 @@ explicit about both the content and the boundary:
 
 The composer is a custom widget of the kind
 [the forms page](ai-agent-fill-out-forms.md) documents: expect a click to
-open it, a pause, then typing through real key events - invisible_playwright_mcp refuses to
-inject text by script, because pages can tell the difference. Then you read
+open it, a pause, then typing through real key events - invisible_playwright_mcp's script
+tool refuses the obvious ways of filling a field, because pages can tell the difference. Then you read
 the draft in the browser and the final click is yours. That division is not
 caution theater; it is the README's own rule for the whole tool: do not
 submit anything a human has not read.
 
-**Know the media boundary.** invisible_playwright_mcp's toolset has no file-upload action, so
-the agent cannot attach a photo: text posts and link posts are within its
-reach, and a photo post needs your hands for the attachment step (run with
-`--headed` and the browser is a normal window you can click in). Link
-previews generate on their own once the URL is typed, so link posts work
-fine.
+**Attachments need a folder.** The server attaches files with
+`browser_upload_files`, but only from folders listed in
+`INVISIBLE_MCP_UPLOAD_DIRS`, and uploads are off until you list one
+([uploading a file](uploading-a-file-with-an-ai-agent.md)). Put the photo in a
+listed folder, ask the agent to attach it, and read the preview before you
+click Post. Link previews generate on their own once the URL is typed, so link
+posts work without that step.
 
 **If something fails, read before rerunning.** A composer that never opens,
 or a session that lands on a checkpoint page, is not a prompt problem - see
@@ -163,10 +165,10 @@ end; volume, groups, engagement automation and multiple accounts are the
 prohibited end. The risk to the account is real in all cases and it is
 yours.
 
-**Can it post with an image?** Not unattended: the toolset has no
-file-upload action. Have the agent handle the text and do the attachment
-yourself in a headed session, or use the Page API, which takes media
-properly.
+**Can it post with an image?** Yes, with `browser_upload_files`, from a folder
+you have listed in `INVISIBLE_MCP_UPLOAD_DIRS`. Read the preview and keep the
+final click yours. For a Page, the API takes media too and is the better
+route.
 
 **Can it post to groups?** This page does not cover posting to groups, and
 at volume that is exactly the pattern this wiki's scope rules out. If you
@@ -174,7 +176,7 @@ have one group you genuinely participate in, post there yourself.
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-12-26.
 
 - [Meta Terms of Service](https://www.facebook.com/legal/terms), section 3.2,
   quoted verbatim above.
@@ -183,8 +185,9 @@ All retrieved 2026-09-03.
 - [Graph API reference: User/feed](https://developers.facebook.com/docs/graph-api/reference/user/feed/),
   for the create operation being unavailable on the personal-profile edge.
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), plus its README and
-  source in this repository, for `--profile-dir`, the real-input-events
-  behavior, the absence of a file-upload tool, and the human-review rule.
+  source in this repository, for `--profile-dir`, `--headed`, the
+  real-input-events behavior, `browser_upload_files`, and the human-review
+  rule.
 
 **See also:** [the social posting decision page](posting-to-social-media-with-an-ai-agent.md),
 [posting to Instagram](post-to-instagram-with-an-ai-agent.md),
@@ -195,5 +198,5 @@ rest of [Using the Agent](guides-using-the-agent.md).
 ---
 
 *From the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. The rule about
-keeping the final click human is not legal decoration; it is how the
-maintainer uses the agent on accounts that matter to him.*
+keeping the final click human is not legal decoration: a post goes out under
+your name.*

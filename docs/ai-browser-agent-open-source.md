@@ -14,7 +14,7 @@ it, and the loop repeats until the goal is done or the model gives up. This page
 the open-source projects that actually do that today, with one disclosure before
 anything else: invisible_playwright_mcp is one of the entries and this is invisible_playwright_mcp's wiki, so read the
 comparison knowing who wrote it. Every claim about the other projects below was read
-from that project's own repository on 2026-09-03, star counts included. Stars drift
+from that project's own repository on 2026-12-26, star counts included. Stars drift
 daily; treat them as order-of-magnitude, not scoreboard.
 
 If you are new to the category itself, start with
@@ -41,41 +41,43 @@ it changes what the open part actually contains.
 
 ### browser-use
 
-The largest project in the category by a wide margin: 112.1k stars, Python, MIT
-licensed. It drives a browser through Playwright and gives the model both views of a
-page at once, a structured DOM representation plus screenshots. It supports many
-model providers, including its own trained models, the major APIs, and local models
-through Ollama. The company behind it also runs a paid hosted cloud; the library is
+The largest project in the category by a wide margin: 124.4k stars, Python, MIT
+licensed. Since version 1.0 it no longer uses Playwright: the model writes Python in a
+persistent session and drives the browser over the raw Chrome DevTools Protocol (CDP),
+taking screenshots when it needs them. It supports many model providers, including its
+own trained models and the major APIs, and local models through an OpenAI-compatible
+endpoint such as Ollama's. The company behind it also runs a paid hosted cloud, which
+is what a new install points at unless you ask for a local Chromium; the library is
 the open part, and it is the default answer to "which one do most people use". If you
 are evaluating it against alternatives, there is a dedicated page for that:
 [browser-use alternatives](browser-use-alternatives.md).
 
 ### agent-browser
 
-41.9k stars, Rust, Apache-2.0, from Vercel's labs organization. It is a CLI rather
+56.9k stars, Rust, Apache-2.0, from Vercel's labs organization. It is a CLI rather
 than a framework: a native binary with a background daemon, built to be called by a
 coding agent you already run (Claude Code, Cursor and similar), which is where the
 model in the loop comes from. It downloads Chrome for Testing locally and drives it
-over CDP, and it addresses elements through deterministic "refs" instead of
-screenshots, which keeps token cost down. Cloud browsers are pluggable rather than
-bundled: a provider flag can point the same commands at hosted vendors including
-Browserless, Browserbase, Browser Use and Kernel. The star count deserves one honest
-caveat: the repository dates to January 2026, so those 41.9k stars accrued in about
-eight months on the strength of the Vercel name; treat them as attention, not yet as
-miles.
+over CDP, it can also drive an installed Firefox over WebDriver BiDi, and it
+addresses elements through deterministic "refs" instead of screenshots, which keeps
+token cost down. Cloud browsers are pluggable rather than bundled: a provider setting
+can point the same commands at hosted vendors including Browserless, Browserbase,
+Browser Use, Kernel and AgentCore. The star count deserves one honest caveat: the
+repository dates to January 2026, so those 56.9k stars accrued in under a year on the
+strength of the Vercel name; treat them as attention, not yet as miles.
 
 ### Stagehand
 
-24.1k stars, TypeScript with Python and Go interfaces, MIT licensed, maintained by
+26.4k stars, TypeScript with Python and Go interfaces, MIT licensed, maintained by
 Browserbase. Stagehand is not a finished agent you hand a task to; it is an SDK for
-building browser agents, with Playwright-style methods and self-healing actions. Its
-own framing is the useful one: "Playwright was built for testing, Stagehand is built
-for agents". Pick it when you are writing the agent yourself and want the
+building browser agents, with Playwright-style methods on its own driver and
+self-healing actions (`act`, `observe`, `extract`). It runs a local Chrome or a
+Browserbase session. Pick it when you are writing the agent yourself and want the
 acting-on-a-page layer solved.
 
 ### Skyvern
 
-22.9k stars, Python. It combines Playwright with vision language models to interact
+23.8k stars, Python. It combines Playwright with vision language models to interact
 with pages, aimed at repeatable browser workflows, self-hosted via pip or Docker or
 through its managed cloud. The license detail is worth knowing before you commit:
 AGPL-3.0, and the README states that its anti-bot measures are an exception,
@@ -83,7 +85,7 @@ available in the managed cloud offering rather than in the open code.
 
 ### Nanobrowser
 
-13.7k stars, TypeScript, Apache-2.0. Structurally different from everything above:
+14.7k stars, TypeScript, Apache-2.0. Structurally different from everything above:
 it is a Chrome extension, so it drives the browser you already run (Chrome and Edge
 are supported; Firefox and Safari are not). Inside it runs a multi-agent design, a
 planner and a navigator cooperating on a task. It positions itself as a free,
@@ -92,28 +94,27 @@ of supported providers including Ollama for local models.
 
 ### BrowserOS
 
-13.5k stars, AGPL-3.0. Here the browser itself is the project: a Chromium fork with
-agent capabilities built in, shipping both a daily-driver browser with an embedded
-agent and a secondary browser that external agents control. Agents connect over the
-Model Context Protocol, and local models are supported through Ollama and LM Studio.
-Choose it when you want the agent living inside the browser as a product, not a
-library in your code.
+14.8k stars, AGPL-3.0. Here the browser itself is the project: a Chromium-based
+browser, now called BrowserOS neo, that the agents you already run (Claude Code,
+Codex, Cursor and others) drive over the Model Context Protocol, using the logins you
+import from Chrome. Its README on 2026-12-26 no longer describes a built-in agent with
+its own model. Choose it when you want your agent working in a browser you also see,
+not a library in your code.
 
 ### invisible_playwright_mcp
 
-30.3k stars, Python, MIT. This one is ours, so the disclosure from the top of the
-page applies to this paragraph most of all. invisible_playwright_mcp started as a job-application bot,
-which is where the star count and the TechCrunch, Business Insider and Wired coverage
-came from, and it is now a general web agent. There are two ways in: add its MCP
+Under 1k stars, Python, MIT. This one is ours, so the disclosure from the top of the
+page applies to this paragraph most of all. There are two ways in: add its MCP
 server (`uvx invisible-playwright-mcp`) to an assistant that can run tools, such as
 Claude Code, Claude Desktop or Cursor, where the assistant brings the model, or run
 `uvx invisible-playwright-mcp ui` with an OpenRouter key and get a chat interface with a live browser
 view (the key is required; model-free browser driving is the underlying
 library's job).
 
-The structural difference from every other entry is the browser. Everything above
-drives Chromium, Chrome or a fork of them; invisible_playwright_mcp drives a Firefox patched at the
-C++ level, the invisible_playwright engine, built so that what fingerprinting scripts
+The structural difference is the browser. Everything above is built around Chrome or
+Chromium (agent-browser can also drive an installed Firefox); invisible_playwright_mcp
+drives only a Firefox patched at the C++ level, the invisible_playwright engine, built
+so that what fingerprinting scripts
 read from it is internally consistent. That matters on pages that push back, and the
 honest boundary matters just as much: the engine addresses the browser fingerprint
 layer, and it does not fix a bad exit IP, a rate limit, or robotic pacing. Those
@@ -128,22 +129,22 @@ rather than its second or third.
 
 ## The differences that decide the choice
 
-| Project | Stars (2026-09-03) | Language | License | Browser it drives | How it reads a page |
+| Project | Stars (2026-12-26) | Language | License | Browser it drives | How it reads a page |
 |---|---|---|---|---|---|
-| browser-use | 112.1k | Python | MIT | Playwright-driven browser | DOM plus screenshots |
-| agent-browser | 41.9k | Rust | Apache-2.0 | local Chrome for Testing via CDP, pluggable cloud browsers | CLI commands, deterministic element refs |
-| Stagehand | 24.1k | TypeScript, Python, Go | MIT | Playwright-compatible runtime | structured actions, DOM-first |
-| Skyvern | 22.9k | Python | AGPL-3.0 (anti-bot parts cloud-only) | Playwright | vision LLM plus page structure |
-| Nanobrowser | 13.7k | TypeScript | Apache-2.0 | your own Chrome or Edge | in-page, multi-agent |
-| BrowserOS | 13.5k | TypeScript, C++ | AGPL-3.0 | its own Chromium fork | agent embedded, MCP tools |
-| invisible_playwright_mcp | 30.3k | Python | MIT | patched Firefox (invisible_playwright) | structured snapshots plus screenshots over MCP |
+| browser-use | 124.4k | Python | MIT | Chrome or Chromium over CDP, hosted by default | the model writes code against CDP, screenshots when needed |
+| agent-browser | 56.9k | Rust | Apache-2.0 | local Chrome for Testing via CDP, Firefox, pluggable cloud browsers | CLI commands, deterministic element refs |
+| Stagehand | 26.4k | TypeScript, Python, Go | MIT | local Chrome or Browserbase, own driver | structured actions, DOM-first |
+| Skyvern | 23.8k | Python | AGPL-3.0 (anti-bot parts cloud-only) | Playwright | vision LLM plus page structure |
+| Nanobrowser | 14.7k | TypeScript | Apache-2.0 | your own Chrome or Edge | in-page, multi-agent |
+| BrowserOS | 14.8k | TypeScript, C++ | AGPL-3.0 | its own Chromium-based browser | your own agent, over MCP |
+| invisible_playwright_mcp | under 1k | Python | MIT | patched Firefox (invisible_playwright) | structured snapshots plus screenshots over MCP |
 
 A few honest cuts through the table:
 
 - **Most people, most tasks:** browser-use. Largest community, most examples, and
   model quality usually matters more than framework choice for ordinary tasks.
 - **You are writing your own agent:** Stagehand, and it is one of two entries here
-  that are honest about being a building block rather than a product.
+  that are a building block rather than a finished agent.
 - **Your agent is a coding assistant in a terminal:** agent-browser, the other
   building block, a CLI shaped for exactly that loop on a stock Chrome.
 - **Zero infrastructure, your own browser:** Nanobrowser. An extension is also the
@@ -156,17 +157,18 @@ A few honest cuts through the table:
 
 ## Short answers to the questions that lead here
 
-**Which open-source browser agent is the biggest?** browser-use, at 112.1k stars as
-of 2026-09-03, roughly four times the next entry. Stars measure attention, not fit,
+**Which open-source browser agent is the biggest?** browser-use, at 124.4k stars as
+of 2026-12-26, more than twice the next entry. Stars measure attention, not fit,
 but attention buys examples and answered issues.
 
 **Are these actually free?** The code is. The model tokens are not: every entry needs
 an LLM, and on hosted APIs that is a per-task cost. Several projects also sell hosted
 clouds; the open repositories are what this page compared.
 
-**Which ones run with local models?** browser-use, Nanobrowser and BrowserOS all
-document local-model support through Ollama (BrowserOS also LM Studio). Expect a
-capability drop against frontier hosted models on long multi-step tasks.
+**Which ones run with local models?** browser-use (through an OpenAI-compatible
+endpoint such as Ollama's) and Nanobrowser (Ollama) document it. BrowserOS neo and
+agent-browser leave the model to the agent you connect to them. Expect a capability
+drop against frontier hosted models on long multi-step tasks.
 
 **What is the difference from a computer-use agent?** A browser agent reads page
 structure and acts on elements; a computer-use agent looks at screen pixels and
@@ -181,12 +183,12 @@ fingerprint. The layer-by-layer breakdown is in
 [why agents get blocked](why-does-my-ai-agent-get-blocked.md).
 
 **Which one should I use with Claude Code?** invisible_playwright_mcp's MCP server is built for exactly
-that, one `claude plugin install`, and this is its wiki saying so, which is why the
+that, two `claude plugin` commands, and this is its wiki saying so, which is why the
 sentence carries a disclosure instead of a superlative.
 
 ## Sources
 
-All retrieved 2026-09-03. Star counts and claims were read from each project's own
+All retrieved 2026-12-26. Star counts and claims were read from each project's own
 repository page on that date.
 
 - [browser-use/browser-use](https://github.com/browser-use/browser-use)
@@ -210,6 +212,6 @@ frames the overlapping repos by what Operator specifically did.
 ---
 
 *This page is part of the [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) wiki. invisible_playwright_mcp
-is the entry above with the patched Firefox underneath; the other five projects were
+is the entry above with the patched Firefox underneath; the other six projects were
 described from their own repositories, and where one of them fits your case better,
 the table says so.*

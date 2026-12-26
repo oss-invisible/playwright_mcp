@@ -1,6 +1,6 @@
 ---
 title: "The task works headed and fails headless"
-description: "Six causes, and the first thing to know is that it is rarely the site detecting headless. Usually it is the viewport, the timing, or a native dialog nobody is there to dismiss."
+description: "Six causes, and the first thing to know is that it is rarely the site detecting headless. Usually it is the viewport, the timing, or a step you did by hand without noticing."
 parent: "Using the Agent"
 nav_order: 85
 ---
@@ -36,28 +36,34 @@ When you watch, you are slow. You read the page, you move the mouse, seconds
 pass, and the page finishes loading during them. Unattended, the calls arrive as
 fast as they can be issued and the race that you always won is now a coin flip.
 
-This is the single biggest reason "it worked when I watched it" is not evidence
-that the task is correct. The mechanism, and the fix of waiting for a state
+This is a large part of why "it worked when I watched it" is not evidence that
+the task is correct. The mechanism, and the fix of waiting for a state
 rather than a duration, is in
 [when the page changes under the AI agent](when-the-page-changes-under-the-agent.md).
 
 ## 3. Something needed a person
 
-A login that re-challenged, a code, a confirmation, a file to attach that
-[the agent cannot attach](uploading-a-file-with-an-ai-agent.md). Watching, you
-supplied it without thinking of it as a step. Unattended, there is nobody.
+A login that re-challenged, a code, a confirmation, a file you picked by hand
+because [the server listed no folder to upload from](uploading-a-file-with-an-ai-agent.md).
+Watching, you supplied it without thinking of it as a step. Unattended, there is
+nobody.
 
 This one is easy to miss precisely because it did not feel like part of the task.
 The check is to run headed and pay attention to everything you do with your own
 hands.
 
-## 4. A native dialog is waiting
+## 4. Something the browser asked, not the page
 
-A print dialog, a file picker, a permission prompt, a basic-auth box. These are
-operating-system windows rather than parts of the page, so nothing that drives a
-page can dismiss them, and the run stalls until a timeout.
+Dialogs that a page raises are handled the same way in both modes, so they are
+seldom the difference. An alert is closed and reported, a confirm or a prompt
+gets Cancel the first time and OK if the agent does the same thing again, and a
+file chooser is intercepted, so no system window ever opens.
 
-Headed, you close it in a second and forget it happened.
+Two things remain. A run that did not read what it was told: the message is in
+the tool's answer and in `browser_status`, and a step that quietly did nothing is
+often explained there. And a prompt drawn by the browser itself, such as a
+permission request from the site, which is not part of the page, so no page tool
+can click it. Headed, you may have clicked Allow and forgotten it happened.
 
 ## 5. The session was not the same session
 
@@ -116,8 +122,10 @@ site at a different width is a different document, with different elements.
 **Why does it work when I watch it?** Because you are slow. Your reading time was
 the wait the task never declared.
 
-**Can the agent dismiss a print or file dialog?** No. Those are operating-system
-windows, not parts of the page.
+**What happens to dialogs in an unattended run?** Alerts are closed, confirms and
+prompts are cancelled until the action is repeated, and the message is reported.
+A file chooser never opens as a window. A prompt the browser draws itself is not
+part of the page.
 
 **How do I tell which of the six it is?** Run both modes and compare the very
 first read. Differing there points at the layout, the session or the site;
@@ -132,6 +140,7 @@ for the timing half.
 ## Sources
 
 - The behaviour that a saved session does not record headless, so a browser reopened by a headless server stays hidden, is this project's own documented behaviour on [the MCP server page](mcp-server.md).
+- Checked 2026-12-26 in the server source: what a page says in a dialog, and the answer it got (`mcp/dialogs.py`); file choosers intercepted for the life of each page (`mcp/session.py`); uploads only through `browser_upload_files` (`mcp/server.py`).
 - The ordering of the six causes is from experience with this browser rather than from a study, and the page is explicit that the popular explanation is the least likely one rather than claiming a measured frequency.
 
 ---

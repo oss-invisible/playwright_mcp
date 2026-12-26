@@ -1,6 +1,6 @@
 ---
 title: "Playwright MCP best practices: four decisions that matter"
-description: "Capability scope, profile strategy, how the instruction is written, and when to stop using the model. Measured: our own tool surface costs 3.2k tokens."
+description: "Capability scope, profile strategy, how the instruction is written, and when to stop using the model. Measured: our own tool surface costs 4,718 tokens."
 parent: "Using the Agent"
 nav_order: 33
 ---
@@ -105,13 +105,14 @@ more often than a browser question:
 ## What this project does differently, and what it costs
 
 [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) makes two of these decisions
-structural rather than optional. A server is one identity for its whole life, so
-practice 2 has no shared profile to get wrong. Identity is derived from a seed,
-so a session that failed can be replayed as the same browser, which turns "it
-worked yesterday" into something you can test.
+structural rather than optional. A server holds two browsers, `main` and
+`support`, each with its own identity, and neither uses a profile directory unless
+you give it one, so practice 2 has no shared default to get wrong. Identity is
+derived from a seed, so a session that failed can be replayed as the same browser,
+which turns "it worked yesterday" into something you can test.
 
-The cost is that a second identity is a second registered server rather than an
-argument, and the engine covers Windows and Linux only.
+The cost is that two is the limit: a third identity at the same time means a
+second registered server, and the engine covers Windows and Linux only.
 [The MCP server](mcp-server.md) has the configuration.
 
 ## Short answers to the questions that lead here

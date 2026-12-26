@@ -54,7 +54,7 @@ invisible_playwright_mcp runs on a Firefox patched at the C++ level (the
 [invisible_playwright](https://github.com/oss-invisible/playwright) engine), and
 that engine's job is the photograph: the rendering, the driver surface and the network
 handshake read as a genuine Firefox rather than an automated build. That is real, and
-it is most of what agents are blocked for. It is also not everything, and the honest
+it covers the fingerprint side. It is also not everything, and the honest
 boundary matters: the engine controls what the browser *is*, not the cadence at which
 the loop above it decides to act. The cadence is produced by the model and the
 harness calling it, above the browser, out of the engine's reach. The engine wiki's
@@ -73,8 +73,10 @@ so you should know which part it is before trying to fix it yourself.
   is drawn in detail on
   [the engine wiki](https://github.com/oss-invisible/playwright/wiki/ghost-cursor-human-mouse).
 - **Real input, not script shortcuts.** invisible_playwright_mcp drives the page the way a person would:
-  the pointer moves and keys are pressed, and it refuses to set a form field from
-  JavaScript even when that would be quicker, because a page can tell the difference.
+  the pointer moves and keys are pressed. Typed text goes in one key at a time after a
+  short pause, at a rhythm the browser's seed draws. And `browser_evaluate` refuses the
+  common ways of setting a field or clicking from JavaScript, because a page can tell
+  the difference. That refusal is a check on the obvious spellings, not a sandbox.
 - **Read before act.** invisible_playwright_mcp's system prompt instructs the model to inspect the page
   before acting on it and to prefer one clear action at a time over long chains. That
   produces read-shaped traffic in front of actions instead of blind action bursts.
@@ -151,7 +153,7 @@ at first load points at the fingerprint or the address. A block after interactio
 points at behaviour, and the agent rhythm is the usual behaviour verdict.
 
 **Can invisible_playwright_mcp add the pacing for me?** The engine humanizes each click's pointer path
-and presses real keys, and the agent reads before acting. The step-to-step cadence
+and types key by key, and the agent reads before acting. The step-to-step cadence
 is decided by the model's loop, so what you control is how many tasks you run,
 against what, on what schedule.
 
@@ -166,10 +168,12 @@ layers.
 
 ## Sources
 
-- invisible_playwright_mcp's own source: the system prompt in `src/invisible_playwright_mcp/agent.py` instructs the model
-  to inspect pages before acting and to prefer one clear action at a time, and the
-  [README](https://github.com/oss-invisible/playwright_mcp#readme) documents the input behaviour
-  (pointer moves, keys pressed, JavaScript form-fill refused). Both read 2026-09-03.
+- invisible_playwright_mcp's own source, read 2026-12-26: the system prompt in
+  `src/invisible_playwright_mcp/agent.py` (inspect before acting, one clear action at a time),
+  `src/invisible_playwright_mcp/mcp/actions.py` (typing key by key, the refusal of script
+  shortcuts in `browser_evaluate`), `mcp/session.py` (the seed behind the typing rhythm) and the
+  [README](https://github.com/oss-invisible/playwright_mcp#readme) (the pointer moves, keys are
+  pressed).
 - The engine wiki's
   [testing method](https://github.com/oss-invisible/playwright/wiki/how-to-test-bot-detection),
   which lists behaviour and the model-latency-shaped pause among the things no
@@ -187,5 +191,4 @@ the rhythm of a screenshot-driven agent specifically.
 
 *Written while maintaining [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp), an AI agent
 on a Firefox patched at the C++ level. The engine makes the browser real; the rhythm
-comes from the loop, and this page is what I check first when a session of my own
-gets challenged after the third click.*
+comes from the loop.*

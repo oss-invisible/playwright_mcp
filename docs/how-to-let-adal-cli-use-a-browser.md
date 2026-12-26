@@ -19,7 +19,7 @@ this page links rather than copies, for the reason the
 duplicated across two pages is a config that rots in one of the two places.
 
 The platform boundary, stated before you spend time: invisible_playwright_mcp's engine ships
-for Windows (x86_64) and Linux (x86_64, arm64), with no macOS build. AdaL
+for Windows (x86_64) and Linux (x86_64), with no macOS or Linux arm64 build. AdaL
 runs happily on a Mac; the server it starts there would have no engine to
 run. This combination works on Windows and Linux today.
 
@@ -123,7 +123,7 @@ seed among them, are on the [MCP server page](mcp-server.md).
 ## Common first-run issues
 
 1. **The first page-touching prompt answers that the engine is downloading.**
-   The engine, about 350 MB on Windows and 380 MB on Linux, is fetched by the server on its
+   The engine, more than 300 MB, is fetched by the server on its
    own from the moment AdaL starts it; a browser asked for before it is done
    is answered with the progress, and AdaL asks again a minute later. To
    prefetch it once, in a terminal where you can watch:
@@ -173,7 +173,7 @@ untouched. The OpenRouter key belongs to invisible_playwright_mcp's own interfac
 (`uvx invisible-playwright-mcp ui`), a different way in, and that one requires it.
 
 **Why does the first instruction say the engine is downloading?** Engine
-download: about 350 MB on Windows and 380 MB on Linux, started by the server when AdaL
+download: more than 300 MB, started by the server when AdaL
 starts it, reported by `browser_open` until it is done.
 `uvx invisible-playwright fetch` in a terminal moves that wait to a moment
 you choose.
@@ -189,12 +189,14 @@ not. Windows and Linux are the working platforms.
 
 ## Sources
 
-All retrieved 2026-09-21.
+All retrieved 2026-12-26.
 
-- [AdaL docs: MCP servers](https://docs.sylph.ai/features/mcp-support-proposed/),
-  for the slash-command add syntax, the `--command`, `--args`, `--env` and
-  `--url` flags, the `/mcp` panel and its status labels, and the
-  no-config-files framing.
+- AdaL CLI 1.11.22, from the official installer
+  (`curl -fsSL https://adal.sylph.ai/install.sh | bash`): the usage text of
+  `/mcp add` for the `--command`, `--args`, `--env` and `--url` flags, the
+  `/mcp` dialog's enable, disable, connection test and remove actions, and the
+  `adal -q` help line. The public docs page that used to describe MCP now
+  redirects to the AdaL desktop app documentation.
 - [The MCP server page](mcp-server.md), for the
   config block, the tool list, the environment variables, the engine-download
   behavior and the "added is not connected" warning.

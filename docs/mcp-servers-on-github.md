@@ -32,6 +32,14 @@ categories by a wide margin.
 and a poor way to judge: listing is not curation, and a directory entry tells
 you nothing about whether the thing still works.
 
+There is also an official one now, the
+[MCP Registry](https://registry.modelcontextprotocol.io), still in preview. It
+stores metadata that points to packages on npm, PyPI or Docker Hub, and it
+checks that whoever publishes a name controls the GitHub account or domain
+behind it. It leaves code scanning to the package registries and to the
+marketplaces built on top of it, so it tells you who published a server, not
+whether the server is any good.
+
 ## The four checks, in order
 
 **1. Last commit, not stars.** Stars accumulate and never decay; a server with
@@ -49,8 +57,8 @@ any client will enumerate it. Look for tools that write, delete or send, and
 decide deliberately rather than discovering later.
 
 **4. The size of the surface.** Tool descriptions ride in the model's context
-on every turn, argument schemas included. Measured on our own server: 20
-tools, 11,565 characters of description, 4,718 tokens per turn. A server
+on every turn, argument schemas included. Measured on our own server on
+2026-11-24: 20 tools, 11,565 characters of description, 4,718 tokens per turn. A server
 advertising a hundred tools is asking for several times that, forever.
 [How many MCP tools is too many](how-many-mcp-tools-is-too-many.md) has the
 arithmetic.
@@ -86,9 +94,9 @@ read-only where the choice exists.
 **Which MCP server should I start with?** Depends on the capability you want.
 [How to choose among MCP servers](best-mcp-servers.md) maps the categories.
 
-**Is there an official list of MCP servers?** The protocol organisation
-publishes reference servers; third-party directories cover the rest with no
-curation guarantee.
+**Is there an official list of MCP servers?** Yes, the MCP Registry, in
+preview. It verifies who owns a server's name, not what its code does, so the
+four checks still apply.
 
 **See also:** [the MCP server](mcp-server.md), and
 [MCP tools, resources and prompts](mcp-tools-resources-and-prompts.md) for what
@@ -97,8 +105,9 @@ a server can expose in the first place.
 ## Sources
 
 - [The Model Context Protocol documentation](https://modelcontextprotocol.io/docs/learn/server-concepts), retrieved 2026-09-11, for the protocol operations including `tools/list` and for the SDK and reference-server layout.
-- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) and [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp), retrieved 2026-09-10, as the two vendor-published examples named above.
-- This project's own server source, read 2026-09-13, for the tool-surface measurement.
+- [About the MCP Registry](https://modelcontextprotocol.io/registry/about), retrieved 2026-12-26, for the preview status, the metadata model and the namespace checks.
+- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) and [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp), retrieved 2026-12-26, as the two vendor-published examples named above.
+- This project's own server, measured 2026-11-24, for the tool-surface figures.
 
 ---
 

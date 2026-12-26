@@ -15,8 +15,8 @@ and picking by star count gets you the wrong one.
 | | Chrome DevTools MCP | Playwright MCP |
 |---|---|---|
 | Maintainer | ChromeDevTools | Microsoft |
-| Stars, read 2026-09-10 | 51,500 | 36,900 |
-| Licence | Apache-2.0 | Apache-2.0 |
+| Stars, read 2026-12-26 | 64,800 | 41,500 |
+| Licence | BSD-3-Clause | Apache-2.0 |
 | Browsers | Chrome and Chrome for Testing only | chrome, firefox, webkit, msedge |
 | The model sees | DevTools: traces, network, console | the accessibility tree |
 | Built for | inspecting and profiling | driving and asserting |
@@ -63,11 +63,11 @@ causes by how often they are the real one.
 Worth reading before you register it, and stated by the project rather than
 inferred by us:
 
-- **It exposes all browser content to the MCP client without sandboxing.** If
-  the Chrome it attaches to is the one you are logged into, the assistant can
-  see what you can see.
-- **Performance tooling may send trace data to Google's CrUX API**, with an
-  opt-out available.
+- **It exposes the browser's content to the MCP client, which can inspect and
+  modify it.** If the Chrome it attaches to is the one you are logged into, the
+  assistant can see what you can see.
+- **Performance tooling may send trace URLs to Google's CrUX API**, turned off
+  with `--no-performance-crux`.
 - **It collects usage statistics by default**, disabled with a flag.
 
 None of these is unusual for a debugging tool, and all three are the kind of
@@ -90,7 +90,8 @@ the question.
 ## Short answers to the questions that lead here
 
 **Is Chrome DevTools MCP better than Playwright MCP?** Different jobs. DevTools
-MCP inspects a running Chrome; Playwright MCP drives a page across four engines.
+MCP inspects a running Chrome; Playwright MCP drives a page in Chrome, Edge,
+Firefox or WebKit.
 
 **Does Chrome DevTools MCP work with Firefox?** No. Chrome and Chrome for
 Testing only; other Chromium browsers may work and are not guaranteed.
@@ -113,9 +114,9 @@ and [the MCP server](mcp-server.md) for this project's own configuration.
 
 ## Sources
 
-- [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp), retrieved 2026-09-10: stars, licence, browser support, capabilities, and the three caveats quoted above.
-- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-09-10: stars, licence, browser options and the accessibility-tree design.
-- This project's own MCP server source, read 2026-09-13, for the tool-count and description-size figures.
+- [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp), retrieved 2026-12-26: stars, licence, browser support, capabilities, and the three caveats above.
+- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-12-26: stars, licence, browser options and the accessibility-tree design.
+- This project's own MCP server registry, enumerated on 2026-11-24, for the tool-count and description-size figures.
 
 ---
 

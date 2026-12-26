@@ -51,11 +51,15 @@ tool list before registering: `tools/list` is a protocol method, so any client
 can show you exactly what a server exposes. A server that can delete should be
 a deliberate choice.
 
-**What it costs in context.** Every tool description travels in the model's
-context on every turn, and so does the JSON schema of its arguments. Measured on our own browser server on 2026-11-24: **20 tools, 4,718 tokens resent on every single turn**
-(11,565 characters of description, counted with a tokenizer). Two servers of that
-size on a forty-turn session spend about 255,000 tokens restating what the tools
-are, before a single page has been read.
+**What it costs in context.** In a client that loads tools up front, every tool
+description travels in the model's context on every turn, and so does the JSON
+schema of its arguments. Measured on our own browser server on 2026-11-24:
+**20 tools, 4,718 tokens resent on every single turn** (11,565 characters of
+description, counted with a tokenizer). Two servers of that size on a
+forty-turn session spend about 377,000 tokens restating what the tools are,
+before a single page has been read. Some clients now load definitions only when
+the model asks for them: Claude Code's
+[tool search](https://code.claude.com/docs/en/mcp) is on by default.
 
 **Whether you will actually use it.** The most common mistake is registering
 five servers because they were interesting. Every one costs context and adds
@@ -78,7 +82,7 @@ category you need, then judge maintenance, tool surface and context cost inside
 it.
 
 **How many MCP servers should I register?** As few as do the job. Each one
-costs context on every turn and makes the model's choice harder.
+costs context and makes the model's choice harder.
 
 **Are official MCP servers better than community ones?** Usually better
 maintained, which is the property that matters over a year. Check the last
@@ -103,6 +107,7 @@ is that you did not need a server at all.
 ## Sources
 
 - [The Model Context Protocol documentation](https://modelcontextprotocol.io/docs/learn/server-concepts), retrieved 2026-09-11, for the protocol operations named above including `tools/list`.
+- [Claude Code's MCP documentation](https://code.claude.com/docs/en/mcp), retrieved 2026-12-26, for tool search.
 - This project's own MCP server source, read 2026-09-13, for the tool-count and description-size measurement.
 
 ---

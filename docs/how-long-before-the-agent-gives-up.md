@@ -15,10 +15,16 @@ precisely as the error does.
 |---|---|
 | `browser_navigate` | **45 s** |
 | `browser_click` | **15 s** |
-| `browser_type` | **15 s** |
+| `browser_type` | **15 s** to reach the field |
 | `browser_select_option` | **15 s** |
 
 Those are per call. There is no ceiling on a run.
+
+Typing is the case to read carefully. The fifteen seconds cover finding the field
+and getting it ready, not the keystrokes. A long text is typed key by key for as
+long as it takes, and after forty-five seconds the call answers that it is still
+typing: until it finishes, actions on that browser are refused with its progress
+while reads keep working.
 
 ## The fifteen seconds are not a wait, they are a retry loop
 
@@ -121,6 +127,7 @@ hundreds of times. Re-read, check for a frame or an overlay, or switch rung.
 the case that produces the cleanest full-ceiling failure, and
 [browser problem or model problem](browser-problem-or-model-problem.md) for
 sorting a timeout that is really the site's.
+Also: [when the client gives up first: error -32001](mcp-error-32001-request-timed-out.md).
 
 ## Sources
 

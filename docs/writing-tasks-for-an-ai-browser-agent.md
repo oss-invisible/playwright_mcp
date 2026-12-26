@@ -36,10 +36,9 @@ decision.
 > Find me some interesting tech news from today.
 
 **After:**
-> Go to news.ycombinator.com and give me the top five titles.
+> Go to `<paste the URL of the news page>` and give me the top five headlines.
 
-The "after" version is close to verbatim from invisible_playwright_mcp's own README: one URL,
-one bounded ask. The "before" version leaves the agent to pick a search
+The "after" version is one URL and one bounded ask. The "before" version leaves the agent to pick a search
 engine, a query, and which result counts as news, three extra decisions
 before it reaches the content you wanted.
 
@@ -148,8 +147,8 @@ everywhere waste turns on the widgets that demand clicks instead.
 
 **How long or how many pages should I let an agent run?** Whatever you can
 state as a number: a page count, a time limit, an item count. An unbounded
-task risks stopping mid-thought at a turn limit instead of at a point you
-chose.
+task runs until it finishes, you stop it, or your client's own limit cuts it
+mid-thought, and none of those is a point you chose.
 
 **See also:** [getting an AI agent to fill out forms](ai-agent-fill-out-forms.md),
 [browser problem or model problem?](browser-problem-or-model-problem.md), and
@@ -157,11 +156,8 @@ chose.
 
 ## Sources
 
-All retrieved 2026-09-05.
-
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), this repository's
-  README, for the Hacker News and flight-fare example prompts, both read in
-  the working tree 2026-09-05.
+  README, for the flight-fare example prompt, read 2026-12-26.
 
 ---
 

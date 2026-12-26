@@ -95,12 +95,14 @@ before blaming the price logic.
 ## When the price sits behind a login or a region redirect
 
 Two obstacles, two fixes. Some prices only appear after signing in, and
-`--profile-dir` keeps that session on disk so the agent does not sign in
-again next run.
+a profile directory (`--profile-dir` in `ui`, `STEALTHFOX_PROFILE_DIR` for
+the server) keeps that session on disk so the agent does not sign in again
+next run.
 
-A region redirect is different: the price is locale-specific, and invisible_playwright_mcp's
-`--proxy` option sets an egress point the timezone and locale follow, so a
-check from the wrong country returns the wrong currency or inventory. Run
+A region redirect is different: the price is locale-specific, so a check from
+the wrong country returns the wrong currency or inventory. A proxy
+(`--proxy` in `ui`, `STEALTHFOX_PROXY` for the server) sets the exit point,
+and the timezone and locale follow it. Run
 through a proxy in the country you need, or accept that a home connection
 gives you the price your own market sees; some region prices only surface at
 checkout once a local billing address is entered, and no instruction gets

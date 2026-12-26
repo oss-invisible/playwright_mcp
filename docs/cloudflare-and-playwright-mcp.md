@@ -14,7 +14,7 @@ diagnostic, and it points away from the place people look first.
 ## What is being judged
 
 A challenge is the visible end of a decision that started earlier. Three layers
-feed it, and they are not equally weighted.
+feed it, and Cloudflare does not publish how much each one counts.
 
 **The network path.** Where the connection came from and what kind of address it
 is. A cloud host is a different category from a domestic connection before any
@@ -31,9 +31,9 @@ whether the browser reports automation, whether the properties are internally
 consistent, and how the pointer and keyboard behaved. A stock automation build
 is a recognisable set of choices here.
 
-Notice that the third layer, the one an MCP server can influence, is the last
-one. That ordering is the reason most "Cloudflare blocks my MCP server" reports
-are not about the MCP server.
+An MCP server decides which browser you drive, which bears on the second and
+third layers. It does not choose your address, so check the first layer before
+blaming the server.
 
 ## Why it works by hand and not for the agent
 
@@ -44,24 +44,29 @@ Four differences, all of which usually apply at once:
   old.
 - **You are already known on that site.** A returning visitor with a session is
   a different proposition from a first request.
-- **Your pointer moves like a hand.** The agent's does not, unless the layer
-  under it is producing input at the OS level.
+- **Your pointer moves like a hand.** An agent's often jumps straight to the
+  target, unless the layer under it draws a path between the two points.
 - **The build differs.** Your browser is a retail install; the agent's is
   whatever the server launched.
 
 ## What changes the outcome
 
-**Warm the session in a real browser and reuse it.** Solve the interstitial
-once, by hand, in a headed browser, then start the agent from that saved state.
-`--storage-state` on Microsoft's server takes exactly this. It is the highest
-value change in this list and the one most people skip because it feels manual.
+**Pass it once by hand and keep the session.** Solve the interstitial yourself
+in a headed window of the browser the agent will use, on the same machine and
+address, then let the agent continue with that session. With this server, run it
+with `STEALTHFOX_HEADLESS=0` and pass a `profile` to `browser_open`; with
+Microsoft's, keep its persistent profile, or
+give an isolated session a saved file through `--storage-state`. The clearance
+cookie is tied to the visitor and device it was issued to and it expires, so one
+copied from your everyday browser is not a substitute. It is usually the change
+with the most effect, even though it feels manual.
 
 **Move the address.** If you are on a cloud host, this is the first layer and it
 is decisive. [Playwright MCP with a proxy](playwright-mcp-with-a-proxy.md), with
 the three leaks that a proxy alone does not close.
 
-**Slow down and vary.** Rate is judged. Identical intervals are judged harder
-than fast ones.
+**Slow down and vary.** Rate is judged, and requests at identical intervals look
+like a program.
 
 **Change the browser, last.** This is where an engine-modified server differs
 from a stock one, and it only matters once the first two layers are not the
@@ -91,18 +96,19 @@ week.
 freshness of the session, not the server.
 
 **Does a stealth MCP server get past Cloudflare?** Not as a property. It changes
-the third of three layers.
+the browser, not your address, and it does not solve a challenge.
 
 **Will a residential proxy fix it?** If the address was the cause, often. Test
 before buying: run the same page from a phone hotspot.
 
-**Can I reuse my own logged-in session?** Yes, and it is the most effective
-single change. Save the storage state from a browser where you passed the
-challenge.
+**Can I reuse my own logged-in session?** Yes, if you pass the challenge in the
+same browser, machine and address the agent will use. Cloudflare ties its
+clearance to the visitor and device, so a session saved elsewhere may be
+challenged again.
 
 **Is Turnstile the same as the interstitial?** Related but not identical. The
-interstitial is the managed challenge in front of a page; Turnstile is the
-widget a site embeds. Both score the session rather than only testing a puzzle.
+interstitial is a challenge page in front of the site; Turnstile is the widget a
+site embeds. Both judge the visitor's browser rather than only testing a puzzle.
 
 **See also:** [Playwright MCP session getting blocked](playwright-mcp-blocked.md),
 [why an agent gets blocked](why-does-my-ai-agent-get-blocked.md), and
@@ -110,8 +116,8 @@ widget a site embeds. Both score the session rather than only testing a puzzle.
 
 ## Sources
 
-- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-09-10, for `--storage-state`, `--isolated` and the browser options.
-- Cloudflare's own public documentation on managed challenges and Turnstile for what each product is.
+- [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp), retrieved 2026-12-26, for `--storage-state`, `--isolated` and the profile.
+- Cloudflare's documentation, read 2026-12-26: [challenge pages](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/), [clearance](https://developers.cloudflare.com/cloudflare-challenges/concepts/clearance/) and [Turnstile widget modes](https://developers.cloudflare.com/turnstile/concepts/widget/).
 - The engine wiki's transport-level notes for the second layer above.
 
 ---

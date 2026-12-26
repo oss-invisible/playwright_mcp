@@ -22,7 +22,7 @@ OpenRouter base URL, and the `ui` command refuses to start at all without a key.
 you came here hoping for `--ollama`, it does not exist in the current source.
 
 The library underneath has the opposite property: `invisible_playwright`, the plain
-Python package this interface talks to over MCP, carries no model at all. Local, in
+Python library the MCP server drives the browser with, carries no model at all. Local, in
 the sense that the weights never leave your machine, is not a setting on invisible_playwright_mcp's own
 interface. It is a different door: an assistant or client that already runs a model
 locally, most commonly through something like Ollama's own API, attaching this same
@@ -48,8 +48,8 @@ claude plugin install invisible-playwright-mcp@oss-invisible
 Two commands, once, and the browser's tools show up in that client from then on. A
 client built around a local model takes the equivalent command or config screen for
 adding an MCP server; the package on the other end, `invisible_playwright_mcp`, the
-tool names it exposes, and the engine it downloads on first use
-(about 350 MB on Windows and 380 MB on Linux) are identical regardless of what is asking. The server has no idea whether the
+tool names it exposes, and the engine of a few hundred megabytes it downloads on first
+use are identical regardless of what is asking. The server has no idea whether the
 model calling it runs on your GPU or on someone else's, and that is by design: it
 only ever sees tool calls.
 
@@ -74,9 +74,8 @@ would against a fast one.
 
 Size the machine for the model, not for the browser. The browser side of this is
 small and measured:
-[what a self-hosted AI agent costs to run](self-hosted-ai-agent.md) puts it at
-613 MB of disk and about 900 MB of memory, which is a rounding error next to the
-weights you are about to load.
+[what a self-hosted AI agent costs to run](self-hosted-ai-agent.md) measures its
+disk and memory, and both are small next to the weights you are about to load.
 
 ## Where small local models lose the thread
 
@@ -142,13 +141,17 @@ fault regardless of any model; if not, the model was the variable.
 
 ## Sources
 
-Retrieved 2026-09-05.
+Retrieved 2026-12-26.
 
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), this repository's README,
   `src/invisible_playwright_mcp/llm.py` (the hardcoded OpenRouter base URL and default model) and
   `src/invisible_playwright_mcp/cli.py` (the `ui` command's key requirement and its own note that
   driving the browser without a model at all is the `invisible_playwright` library's
   job).
+- Ollama's [tool calling](https://docs.ollama.com/capabilities/tool-calling) and
+  [OpenAI compatibility](https://docs.ollama.com/api/openai-compatibility) pages, for
+  tool calls on its chat API and its OpenAI-compatible endpoint, and its
+  [tool support announcement](https://ollama.com/blog/tool-support) of July 2024.
 
 ---
 
