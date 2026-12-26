@@ -1016,19 +1016,28 @@ async def click(session, selector: str, frame=None) -> str:
 async def click_at(session, x: float, y: float, hold_seconds: float = 0.0) -> bytes:
     """Click (or press-and-hold) a raw viewport coordinate instead of a
     selector - for targets a selector cannot reliably reach: a slider track, a
-    canvas-drawn captcha, or a precise point inside a wider element. Moves the
-    pointer there first (no teleport), then down, then - if hold_seconds is 0 -
-    immediately up (a plain click); otherwise waits before releasing.
+    canvas-drawn captcha, or a precise point inside a wider element. The travel
+    to the point, and the length of a plain click's press, are the engine's own,
+    as they are for `click`. With hold_seconds the button stays down that long.
 
     Returns a screenshot taken right after release, so the result of the click
     is visible without a second round-trip.
     """
     page = session.page()
-    await page.mouse.move(x, y, steps=12)
-    await page.mouse.down()
+    # ⛔ NO `steps` HERE. A move given a number of steps is the caller's path:
+    # the engine divides a straight line by it and adds nothing. This passed
+    # steps=12, so the tool for what no selector reaches crossed the page in
+    # twelve even hops and pressed for no time at all.
     if hold_seconds > 0:
-        await page.wait_for_timeout(int(hold_seconds * 1000))
-    await page.mouse.up()
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        try:
+            await page.wait_for_timeout(int(hold_seconds * 1000))
+        finally:
+            # A cancelled hold must not leave the button down for the next tool.
+            await page.mouse.up()
+    else:
+        await page.mouse.click(x, y)
     # Give a post-click transition (checkmark, redirect, reflow) a moment to
     # start before the screenshot, so it reflects the outcome, not the click.
     await page.wait_for_timeout(400)
@@ -1048,7 +1057,7 @@ async def drag_path(session, strokes: list) -> bytes:
     for stroke in strokes:
         if len(stroke) < 2:
             continue
-        # Every move is stepped, as `click_at`'s is: a pointer that jumps from
+        # Every move is stepped: a pointer that jumps from
         # one waypoint to the next is a teleport, and no hand makes one.
         await page.mouse.move(stroke[0][0], stroke[0][1], steps=12)
         await page.mouse.down()
