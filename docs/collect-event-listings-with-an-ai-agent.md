@@ -17,17 +17,21 @@ Navigation is the easy part. Dates are the job.
 
 Listing pages are one of the few categories where the site frequently hands you
 the answer in machine form. Event pages often embed a JSON block describing the
-event: name, start and end in ISO format with an offset, location, organiser,
+event: name, start and end in ISO format, usually with an offset, location, organiser,
 sometimes price and availability.
 
 When it is there, take it, and use the rendered page only to confirm. It is
 unambiguous, it has the time zone in it, and it solves by itself most of what the
 rest of this page is about.
 
-Read the markup rather than the text to find it, since it lives in a script
-element and the text view will not show it. That is 1.3 times the cost of plain
-text, which is
-[measured](what-should-the-agent-read.md).
+It lives in a script element, so neither the text view nor `browser_read_html`
+returns it: the second removes scripts before answering. Read it with
+`browser_evaluate`, which only reads:
+
+```js
+[...document.querySelectorAll('script[type="application/ld+json"]')]
+  .map(s => s.textContent)
+```
 
 When it is absent, you are reading dates off a page written for humans, and the
 following applies.
@@ -108,7 +112,7 @@ confirmation step in
 ## Short answers to the questions that lead here
 
 **How do I scrape event dates reliably?** Look for the structured event data
-first; most listing sites publish it and it carries an unambiguous start with an
+first; many listing sites publish it, usually with a start date that carries an
 offset. Failing that, store the raw string and derive the interpretation from
 evidence on the page.
 
@@ -134,7 +138,7 @@ for the output format.
 
 ## Sources
 
-- The relative cost of reading markup against plain text is measured and sourced on [text, HTML, snapshot or screenshot](what-should-the-agent-read.md). The structured-data block this page recommends looking for lives in a script element, which is why the text view cannot see it.
+- The structured-data block lives in a script element. That `browser_read_html` removes scripts comes from the cleaning code of [the MCP server](https://github.com/oss-invisible/playwright_mcp), checked on 2026-12-26.
 - The failure modes are from collecting listings with this browser and are offered as experience. No listing site is named.
 
 ---

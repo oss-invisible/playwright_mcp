@@ -19,6 +19,9 @@ second.
 If the numbers are laid out as a table or a list, they are in the HTML and you
 are done. Ask for the markup rather than the text, because the structure is the
 part you want: cells stay cells, and a row does not collapse into a sentence.
+Ask for it with `browser_read_html` and `mode="full"`: the default mode keeps
+the controls and short text around them, so a long table of plain numbers can
+disappear from its answer.
 
 [Reading a table with an AI agent](reading-a-table-with-an-ai-agent.md) is that
 route in detail, including spanning headers and the rows that are not rows.
@@ -31,8 +34,9 @@ almost always the right ask.
 The thing to check before you trust it: **the displayed value is sometimes not
 the full value.** A cell showing `1.2M` often carries the exact figure in a title
 attribute or a data attribute, and a cell showing `12.3%` may be a rounded render
-of something longer. Reading the markup rather than the text is what gets you the
-real one.
+of something longer. `browser_read_html` keeps `title`, so the first kind comes
+with the markup. It drops most `data-` attributes, so for the second kind read
+the cells with `browser_evaluate`, which only reads.
 
 ## Route 2: the page is paginated or virtualised
 
@@ -61,12 +65,17 @@ is not a transcription, it is an estimate.
 
 Look for the data first, because it is usually somewhere:
 
-- **A table behind a toggle.** Many chart libraries ship an accessible table
-  view, sometimes visually hidden, always in the HTML.
-- **The tooltip.** Hovering a point reveals the exact value, and the agent can
-  hover a point at a time. Slow but exact.
+- **A table behind a toggle.** Some chart libraries ship an accessible table
+  view, often visually hidden. `browser_read_html` leaves out what is hidden, so
+  read it with `browser_evaluate`, or open the toggle first.
+- **The tooltip.** Hovering a point reveals the exact value. The server has no
+  hover tool, but `browser_click_at` carries the pointer to the point and leaves
+  it there, so the tooltip is usually on screen in the screenshot it returns. A
+  click can also filter or drill down, so check the first one before doing forty.
 - **The element's own attributes.** Charts drawn as SVG carry their geometry, and
-  charts fed from a data attribute carry their numbers.
+  charts fed from a data attribute carry their numbers. `browser_read_html`
+  removes SVG drawing elements and most `data-` attributes, so read these with
+  `browser_evaluate` too.
 
 Use the picture when the question is about the shape rather than the values:
 which line is higher, where the step is, whether there is a gap. That is a
@@ -108,8 +117,8 @@ extraction and a partial extraction you did not notice.
 
 ## Short answers to the questions that lead here
 
-**How do I export data from a dashboard with no export?** Read the HTML if the
-data is a table, page or scroll through if it is paginated or virtualised, and go
+**How do I export data from a dashboard with no export?** Read the HTML in full
+mode if the data is a table, page or scroll through if it is paginated or virtualised, and go
 looking for the chart's underlying table before screenshotting the chart.
 
 **Should I screenshot the chart and have the model read it?** Only if the question
@@ -136,6 +145,7 @@ markup is the cheap ask and the picture is not.
 ## Sources
 
 - The relative cost of the four reads (text 1x, HTML 1.3x, snapshot 2.1x, screenshot 89x) is measured and sourced on [text, HTML, snapshot or screenshot](what-should-the-agent-read.md).
+- What `browser_read_html` keeps in each mode, and the absence of a hover tool, come from the code of [the MCP server](https://github.com/oss-invisible/playwright_mcp), checked on 2026-12-26.
 - The routes and their failure modes are from driving real dashboards with this browser, and are offered as experience rather than as a study. No specific product is named.
 
 ---

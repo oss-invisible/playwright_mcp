@@ -37,7 +37,12 @@ For each capture, write all of this, in a file next to the image:
   image, which is
   [measured](what-should-the-agent-read.md).
 - **The HTML as served**, so the structure and any values hidden in attributes
-  survive.
+  survive. `browser_read_html` is cleaned for reading (no scripts, few
+  attributes, hidden parts removed), so it is not that. Take the document's
+  response body with `browser_network`, filtered to `resource_types=["document"]`
+  with `include_bodies=true`. One body is capped at 64 KiB; for a larger page
+  save `document.documentElement.outerHTML` from `browser_evaluate` and label it
+  as the rendered page rather than what was sent.
 - **The exit the request went out from**, at least the country, because a page
   that varies by market is a page whose capture means nothing without it. That is
   the subject of
@@ -55,7 +60,10 @@ was not.
 
 A full-page capture shows everything, which is usually what you want for a record
 and is occasionally misleading, because it composites a page that no viewer ever
-saw at one moment. If the question is "what did it say", capture everything. If
+saw at one moment. The server's `browser_take_screenshot` captures the viewport
+only. For the whole page, scroll and take one capture per screen, or drive the
+browser from code with the library, whose `page.screenshot(full_page=True)` does
+it. If the question is "what did it say", capture everything. If
 the question is "what would a person have noticed", capture the viewport and say
 which you did.
 
@@ -137,6 +145,7 @@ picture is the expensive artifact and the text is the cheap one.
 ## Sources
 
 - The relative cost of an image against the rendered text of the same page, about 89 to 1, is measured and sourced on [text, HTML, snapshot or screenshot](what-should-the-agent-read.md).
+- The screenshot tool, the network capture and the HTML cleaning are those of [the MCP server](https://github.com/oss-invisible/playwright_mcp), checked on 2026-12-26.
 - The claim about legal weight is deliberately non-specific: it varies by jurisdiction, and this page says only that a self-produced record is not an independent attestation, which is true everywhere.
 
 ---

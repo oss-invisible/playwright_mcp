@@ -2,7 +2,7 @@
 title: "How to let Gemini CLI use a browser"
 description: "One command installs the stealth browser in Gemini CLI as an extension, with its MCP server and a setup skill. What happens on first run, which tools Gemini gains, prompts to try first, and what goes wrong."
 parent: "Using the Agent"
-nav_order: 69
+nav_order: 99
 ---
 
 
@@ -16,6 +16,14 @@ so anything invisible_playwright_mcp's own interface can do, your assistant can 
 is by construction: the interface holds no privileged access, it calls the same
 tools over the same protocol as any other client.
 
+Who Gemini CLI still serves matters first. Since June 18, 2026 it no longer
+answers for Google AI Pro, Google AI Ultra and free individual accounts, which
+Google moved to Antigravity CLI; it goes on working with a paid API key or a
+Gemini Code Assist Standard or Enterprise license. On Antigravity CLI,
+`agy plugin import gemini` converts an installed extension, or you add the
+server under `mcpServers` in `~/.gemini/config/mcp_config.json` (command
+`uvx`, argument `invisible-playwright-mcp`) and check it with `agy mcp list`.
+
 This page is Gemini CLI specifically. [Claude Code](how-to-use-a-playwright-mcp-server-with-claude-code.md)
 and [Codex](how-to-add-a-browser-to-codex-as-an-mcp-server.md) have their own pages, and the clients
 that take a config file instead of a command have theirs:
@@ -27,8 +35,8 @@ is the one place they are kept current.
 ## The one line
 
 Two prerequisites, same as everywhere in this project: Python 3.11 or newer on
-Windows (x86_64) or Linux (x86_64, arm64) - macOS is not supported, the last
-engine build for it was `firefox-20` - and [uv](https://docs.astral.sh/uv/),
+Windows or Linux on x86_64 - macOS and Linux arm64 have no engine build, and
+the last one for macOS was `firefox-20` - and [uv](https://docs.astral.sh/uv/),
 because the extension runs the server with `uvx`. Then, once:
 
 ```bash
@@ -40,18 +48,18 @@ then reports it installed and enabled. The extension brings two things: the
 MCP server, started as `uvx invisible-playwright-mcp`, so there is nothing to clone or
 pip-install first; and a `setup` skill that knows about the engine download
 below, so Gemini can walk you through it if `browser_open` reports that the
-download failed. Check with `gemini extensions list`: `invisible_playwright_mcp` is there, with
+download failed. Check with `gemini extensions list`: `invisible-playwright-mcp` is there, with
 the server `invisible_playwright_mcp` under MCP servers and `setup` under agent skills.
 
 The same extension is listed in the
 [Gemini CLI extensions gallery](https://geminicli.com/extensions/), where the
 gallery's own install command is this one. Updates come with
-`gemini extensions update invisible_playwright_mcp`.
+`gemini extensions update invisible-playwright-mcp`.
 
 ## First run: the download the server does on its own
 
 Installing the extension does not install the browser. The engine is a patched
-Firefox of roughly a quarter of a gigabyte, and the server downloads it the
+Firefox, a download of more than 300 MB, and the server downloads it the
 first time it starts, from the moment Gemini connects it - so by the time you
 type a first browsing prompt, it is usually there. If it is not yet,
 `browser_open` does not sit there: it answers with how far the download is and
@@ -114,7 +122,7 @@ results, and short steps keep its context small and its mistakes cheap.
 
 ## Troubleshooting
 
-- **`invisible_playwright_mcp` is not in `gemini extensions list`.** The install needs `git`
+- **`invisible-playwright-mcp` is not in `gemini extensions list`.** The install needs `git`
   on your machine, because Gemini CLI fetches the extension from GitHub; the
   command says so when it is missing. If `uvx` is not on your PATH, the
   extension can be installed and its server still fail to start - install uv
@@ -128,9 +136,12 @@ results, and short steps keep its context small and its mistakes cheap.
   systematic version of that diagnosis, and blocks and challenge pages have
   [their own checklist](why-does-my-ai-agent-get-blocked.md).
 - **You want a proxy, a fixed identity, or a persistent profile.** Those are
-  server-side options, read from the environment Gemini was started in; the
-  [MCP server page](mcp-server.md) documents them. This page deliberately
-  does not duplicate that reference.
+  server-side options, read from environment variables, and an extension's
+  server does not inherit your shell's. Set them in the `env` object of an
+  `invisible_playwright_mcp` entry under `mcpServers` in
+  `~/.gemini/settings.json` (`command` `uvx`, `args`
+  `["invisible-playwright-mcp"]`), which Gemini CLI merges with the
+  extension's. The [MCP server page](mcp-server.md) lists the variables.
 
 ## Short answers to the questions that lead here
 
@@ -143,7 +154,7 @@ interface and CLI, where invisible_playwright_mcp must bring a model. In Gemini 
 the model.
 
 **Why does the first browsing request say the engine is downloading?** The
-engine, about a quarter of a gigabyte, is downloaded by the server itself when
+engine, more than 300 MB, is downloaded by the server itself when
 it starts, and `browser_open` reports the progress rather than waiting. Run
 `uvx invisible-playwright fetch` once in a terminal to do it up front instead.
 
@@ -156,16 +167,24 @@ the last macOS build was `firefox-20`.
 
 ## Sources
 
-All retrieved 2026-09-22.
+All retrieved 2026-12-26.
 
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), this repository's
   README (the verbatim install command, the prerequisites and platforms, the
   engine download), its `gemini-extension.json` (the manifest Gemini reads)
-  and source: `src/invisible_playwright_mcp/link.py` and `src/invisible_playwright_mcp/web.py` (the interface
+  and source: `src/invisible_playwright_mcp/link.py` and `src/invisible_playwright_mcp/routes.py` (the interface
   reaching the browser over MCP as an ordinary client),
   `src/invisible_playwright_mcp/actions_help.py` (the tool names above).
-- [Gemini CLI extensions](https://geminicli.com/docs/extensions/), the
-  install, list and update commands, and the gallery.
+- [Gemini CLI extension reference](https://geminicli.com/docs/extensions/reference/),
+  the install and update commands, the need for `git`, and which environment
+  variables an extension's server receives.
+- [MCP servers with Gemini CLI](https://geminicli.com/docs/tools/mcp-server/),
+  how a `settings.json` entry merges with an extension's.
+- [Transitioning Gemini CLI to Antigravity CLI](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/),
+  the June 18, 2026 change and who keeps access.
+- [Antigravity CLI: migration](https://antigravity.google/docs/cli/gcli-migration)
+  and [MCP](https://antigravity.google/docs/cli/mcp), the import command and
+  the config file.
 - [The MCP server page](mcp-server.md),
   the server itself: config blocks for other clients, server-side options, and
   the current tool list.

@@ -76,7 +76,7 @@ The sequence that works:
 snapshot  ->  pick the element  ->  snapshot again  ->  click_at the fresh position
 ```
 
-The second read costs about a hundredth of a second, per
+The second read costs a hundredth or two of a second, per
 [how long an AI browser agent takes per step](how-long-an-ai-agent-takes-per-step.md),
 and it closes the gap from a model turn to a tool call.
 

@@ -2,7 +2,7 @@
 title: "How to add a browser to Codex as an MCP server"
 description: "Two commands install the stealth browser in Codex as a plugin, with its MCP server and a setup skill. What happens on first run, which tools Codex gains, prompts to try first, and what goes wrong."
 parent: "Using the Agent"
-nav_order: 68
+nav_order: 98
 ---
 
 
@@ -27,8 +27,8 @@ is the one place they are kept current.
 ## The two lines
 
 Two prerequisites, same as everywhere in this project: Python 3.11 or newer on
-Windows (x86_64) or Linux (x86_64, arm64) - macOS is not supported, the last
-engine build for it was `firefox-20` - and [uv](https://docs.astral.sh/uv/),
+Windows (x86_64) or Linux (x86_64) - Linux arm64 is not supported, and neither
+is macOS, whose last engine build was `firefox-20` - and [uv](https://docs.astral.sh/uv/),
 because the plugin runs the server with `uvx`. Then, once:
 
 ```bash
@@ -45,14 +45,15 @@ you through it if `browser_open` reports that the download failed. Check with
 `codex mcp list`: the server `invisible_playwright_mcp` is there, enabled, running `uvx invisible-playwright-mcp`.
 Start a fresh Codex session afterwards if one was already open.
 
-Codex's own Plugins Directory does not list invisible_playwright_mcp, and will not: a listing
-there requires an MCP server reachable over HTTPS, and this one runs on your
-machine by design. The marketplace above is the whole install.
+Codex's own Plugins Directory does not list invisible_playwright_mcp. This server
+runs on your machine by design, and OpenAI takes a plugin with a local MCP
+server into the directory only as a desktop-only submission from an approved
+partner. The marketplace above is the whole install.
 
 ## First run: the download the server does on its own
 
 Installing the plugin does not install the browser. The engine is a patched
-Firefox of roughly a quarter of a gigabyte, and the server downloads it the
+Firefox of more than 300 MB, and the server downloads it the
 first time it starts, from the moment Codex connects it - so by the time you
 type a first browsing prompt, it is usually there. If it is not yet,
 `browser_open` does not sit there: it answers with how far the download is and
@@ -130,9 +131,22 @@ results, and short steps keep its context small and its mistakes cheap.
   systematic version of that diagnosis, and blocks and challenge pages have
   [their own checklist](why-does-my-ai-agent-get-blocked.md).
 - **You want a proxy, a fixed identity, or a persistent profile.** Those are
-  server-side options, read from the environment Codex was started in; the
-  [MCP server page](mcp-server.md) documents them. This page deliberately
-  does not duplicate that reference.
+  environment variables of the server, listed on the
+  [MCP server page](mcp-server.md). Exporting them in your shell is not enough:
+  Codex hands an MCP server a short default list of variables plus what its
+  entry names. Register the server yourself, with the values on the entry, and
+  use that instead of the plugin so you do not end up with two sets of tools:
+
+  ```toml
+  # ~/.codex/config.toml
+  [mcp_servers.stealth]
+  command = "uvx"
+  args = ["invisible-playwright-mcp"]
+  env_vars = ["STEALTHFOX_PROXY"]  # forwarded from your shell, not stored here
+
+  [mcp_servers.stealth.env]
+  STEALTHFOX_SEED = "4242"
+  ```
 
 ## Short answers to the questions that lead here
 
@@ -146,7 +160,7 @@ interface and CLI, where invisible_playwright_mcp must bring a model. In Codex, 
 model.
 
 **Why does the first browsing request say the engine is downloading?** The
-engine, about a quarter of a gigabyte, is downloaded by the server itself when
+engine, more than 300 MB, is downloaded by the server itself when
 it starts, and `browser_open` reports the progress rather than waiting. Run
 `uvx invisible-playwright fetch` once in a terminal to do it up front instead.
 
@@ -154,27 +168,30 @@ it starts, and `browser_open` reports the progress rather than waiting. Run
 engine, same tools. The interface is just another MCP client of it, with no
 privileged access.
 
-**Does it work on macOS?** No. The engine ships for Windows and Linux only;
-the last macOS build was `firefox-20`.
+**Does it work on macOS?** No. The engine ships for Windows and Linux (x86_64)
+only; the last macOS build was `firefox-20`.
 
-**Why not OpenAI's Plugins Directory?** Because a listing there requires the
-MCP server to be reachable at a public HTTPS address, and this server runs on
-your machine, where the browser is.
+**Why not OpenAI's Plugins Directory?** Because this server runs on your
+machine, where the browser is, and the directory takes local MCP servers only
+from approved partners.
 
 ## Sources
 
-All retrieved 2026-09-22.
+All retrieved 2026-12-26.
 
 - [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp), this repository's
   README (the verbatim install commands, the prerequisites and platforms, the
   engine download), its `.codex-plugin/` and `.agents/plugins/` (the plugin
   manifest and the marketplace file the first command registers) and source:
-  `src/invisible_playwright_mcp/link.py` and `src/invisible_playwright_mcp/web.py` (the interface reaching the
+  `src/invisible_playwright_mcp/link.py` and `src/invisible_playwright_mcp/routes.py` (the interface reaching the
   browser over MCP as an ordinary client), `src/invisible_playwright_mcp/actions_help.py` (the
   tool names above).
-- [OpenAI, plugins for ChatGPT and Codex](https://developers.openai.com/plugins),
-  the plugin package layout, and its submission page, which is where the
-  public-HTTPS requirement for directory listings is stated.
+- [OpenAI, desktop-only plugins](https://developers.openai.com/plugins/deploy/desktop-only),
+  for the rule that local MCP submissions are limited to approved partners.
+- [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp?surface=cli),
+  for the `config.toml` entry with `env` and `env_vars`, and
+  [the Codex source](https://github.com/openai/codex/blob/main/codex-rs/rmcp-client/src/utils.rs),
+  for the default list of variables a local MCP server receives.
 - [The MCP server page](mcp-server.md),
   the server itself: config blocks for other clients, server-side options, and
   the current tool list.
@@ -183,6 +200,7 @@ All retrieved 2026-09-22.
 [running invisible_playwright_mcp with Gemini CLI](how-to-let-gemini-cli-use-a-browser.md),
 [how to extract data to CSV with an AI agent](how-to-extract-data-to-csv-with-an-ai-agent.md),
 and [browser problem or model problem?](browser-problem-or-model-problem.md).
+Also: [keeping a uvx server current](uvx-runs-an-old-version-of-an-mcp-server.md).
 
 ---
 

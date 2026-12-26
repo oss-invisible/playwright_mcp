@@ -1,6 +1,6 @@
 ---
 title: "How long an AI browser agent takes per step, measured"
-description: "Eight actions timed against a real MCP browser. Two of them dominate the clock, one of them is slow on purpose, and typing costs about a second plus 270 ms a character."
+description: "Ten steps timed against a real MCP browser. Two of them dominate the clock, one of them is slow on purpose, and typing costs about a second plus 270 ms a character."
 parent: "Using the Agent"
 nav_order: 46
 ---
@@ -25,8 +25,8 @@ numbers contains somebody else's server:
 | **`browser_type`** | **3.98 s** | 3.70 to 8.79 |
 | `browser_evaluate` | 0.01 s | 0.01 to 0.01 |
 
-Two rows carry the whole clock, and they are the two at the top and the bottom:
-opening the browser, once, and typing, every time.
+Two rows carry the whole clock: opening the browser, once, and typing, every
+time.
 
 ## Why typing is the expensive one
 

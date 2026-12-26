@@ -118,7 +118,7 @@ than fill a gap.
 
 **Is this better than an enrichment vendor?** Different. You get current wording
 in the company's own voice with a citation; they get you structured firmographics
-you cannot verify. Several teams use both and reconcile.
+you cannot verify. Nothing stops you using both and reconciling.
 
 **Should the agent collect email addresses from the site?** Company channels, if
 you need them. Individuals, only with a reason you are prepared to write down:

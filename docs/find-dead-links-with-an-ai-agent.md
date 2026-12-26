@@ -39,8 +39,13 @@ If none of those three describes your site, close this page and run a checker.
 The shape that works is two-phase, and the phases use different tools.
 
 **Phase one, collect.** Walk the pages you care about and read the links out of
-the rendered markup rather than the source. This is the step that catches case 1,
-and it is the only step where the browser is essential.
+the live page rather than the source, with `browser_evaluate` and an expression
+such as `Array.from(document.links, a => a.href)`. That returns absolute
+addresses as the page has them after its scripts ran. Do not collect them from
+`browser_read_html`: it shortens a link longer than 220 characters, usually by
+replacing the query string with `?...`, and checking the shortened address can
+report a live page as dead. This is the step that catches case 1, and it is the
+only step where the browser is essential.
 
 **Phase two, check.** Visit each target and decide whether the page is real. Cheap
 per link: a navigation and a text read are hundredths of a second, as
@@ -129,7 +134,8 @@ for the partial-results discipline that a long check needs.
 ## Sources
 
 - The per-action timings used to argue that phase two is cheap are measured and sourced on [how long an AI browser agent takes per step](how-long-an-ai-agent-takes-per-step.md).
-- The three crawler blind spots are stated from experience with this browser rather than from a study, and the page opens by recommending against itself for the common case, which is the honest shape of the answer.
+- The three crawler blind spots follow from how crawlers and browsers work rather than from a study.
+- [oss-invisible/playwright_mcp](https://github.com/oss-invisible/playwright_mcp): `src/invisible_playwright_mcp/mcp/clean.py` for how `browser_read_html` shortens long links, retrieved 2026-12-26.
 
 ---
 

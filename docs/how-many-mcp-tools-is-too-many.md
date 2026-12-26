@@ -52,10 +52,11 @@ verbs - three ways to read a page, two ways to click - it picks a plausible
 wrong one, and you pay for the retry as well. This bites before the token bill
 does, and it bites small models hardest.
 
-**Silent truncation in the client.** Editors and chat clients cap how many
-tools they will offer at once. Cross the cap and some tools simply stop being
-available, usually without a message that says so. If a tool you know exists
-is being ignored, count your registered servers before debugging the server.
+**A cap in the client.** Editors and chat clients cap how many tools they will
+offer at once, and they do not all say so the same way. VS Code, for one, fails a
+request from its local agent with more than 128 tools and tells you why; other
+clients may offer only some of them. If a tool you know exists is being ignored,
+count your registered servers before debugging the server.
 
 ## Practical ceilings
 
@@ -96,7 +97,7 @@ tools. Yours scales with description length and argument schemas, not just
 count.
 
 **Why is my MCP tool being ignored?** Most often too many tools registered
-across all servers, so the client silently offered a subset. Second most often,
+across all servers, more than the client will offer. Second most often,
 two tools whose descriptions overlap.
 
 **Should I split one server into several?** It does not help: the model sees
@@ -110,11 +111,13 @@ makes the choice worse if you cut the part that says when to use the tool.
 [how to choose among MCP servers](best-mcp-servers.md) and
 [Playwright MCP best practices](playwright-mcp-best-practices.md), whose first
 of four decisions is exactly this budget.
+Also: [the model asking for a tool that is not there](llm-keeps-calling-a-tool-that-does-not-exist.md).
 
 ## Sources
 
 - This project's own MCP server, enumerated through its tool registry on 2026-11-24: 20 tools, 11,565 characters of description, 4,718 tokens for the complete definitions, median 211 tokens per tool. Tokens counted with `tiktoken` (`o200k_base`), not estimated from character count.
 - [The Model Context Protocol documentation](https://modelcontextprotocol.io/docs/learn/server-concepts), retrieved 2026-09-11, for `tools/list` and the schema-defined shape of a tool.
+- [Use tools with agents, VS Code documentation](https://code.visualstudio.com/docs/copilot/agents/agent-tools), retrieved 2026-12-26, for the 128-tool limit per request.
 
 ---
 

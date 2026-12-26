@@ -20,7 +20,7 @@ which this page links rather than copies, for the reason the
 [Claude Desktop page](how-to-let-claude-desktop-control-a-browser.md) gives: a config duplicated across two pages is a config that rots in one of the two places.
 
 The platform boundary, stated before you spend time: invisible_playwright_mcp's engine ships
-for Windows (x86_64) and Linux (x86_64, arm64), with no macOS build. VS Code
+for Windows (x86_64) and Linux (x86_64), with no macOS or Linux arm64 build. VS Code
 and Cline run happily on a Mac; the server they start there would have no
 engine to run. This combination works on Windows and Linux today.
 
@@ -29,7 +29,7 @@ engine to run. This combination works on Windows and Linux today.
 Paste the block from the [MCP server page](mcp-server.md) under `mcpServers` in the file the Configure tab
 opens, and Cline gains the browser as a set of tools. A server entry in that
 file carries a `command` and `args` (here: `uvx` running
-`invisible_playwright_mcp`), an optional `env` map, and two Cline-side
+`invisible-playwright-mcp`), an optional `env` map, and two Cline-side
 fields worth knowing from day one: `disabled`, which switches a server off
 without deleting its entry, and `autoApprove`, a list of tool names allowed
 to run without asking you each time.
@@ -101,7 +101,7 @@ two most useful for repeated testing sessions.
 ## Common first-run issues
 
 1. **The first page-touching prompt answers that the engine is downloading.**
-   The engine is a separate download of about a quarter of a gigabyte, which
+   The engine is a separate download of more than 300 MB, which
    the server fetches on its own from the moment the editor starts it; a
    browser asked for before it is done is answered with the progress, and the
    agent asks again a minute later. To prefetch it once, in a terminal where
@@ -152,7 +152,7 @@ is untouched. The OpenRouter key belongs to invisible_playwright_mcp's own inter
 (`uvx invisible-playwright-mcp ui`), a different way in, and that one requires it.
 
 **Why does the first instruction say the engine is downloading?** Engine
-download: about a quarter of a gigabyte, started by the server when the editor
+download: more than 300 MB, started by the server when the editor
 starts it, reported by `browser_open` until it is done.
 `uvx invisible-playwright fetch` in a terminal moves that wait to a moment you
 choose.
@@ -166,7 +166,7 @@ not. Windows and Linux are the working platforms.
 
 ## Sources
 
-All retrieved 2026-09-03.
+All retrieved 2026-12-26.
 
 - [Cline docs: configuring MCP servers](https://docs.cline.bot/mcp/configuring-mcp-servers),
   for the Configure-tab route, the `mcpServers` JSON shape, the `disabled`
