@@ -264,7 +264,7 @@ def ui(openrouter_key, model, host, port, proxy, seed, headed, binary, profile_d
     # asking one thing in a session would answer with another session's work.
     client = make_client(key)
     click.echo("model    %s via %s" % (mdl, BASE_URL))
-    # After the key, so a refusal costs nobody a quarter-gigabyte download;
+    # After the key, so a refusal costs nobody a download of hundreds of MB;
     # before the link, so the spawned servers find the engine on disk.
     engine_on_disk(binary)
 

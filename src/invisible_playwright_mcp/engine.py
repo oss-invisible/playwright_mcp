@@ -1,7 +1,7 @@
 """The engine on disk, once per process, and what to say while it is not.
 
-The browser is a patched Firefox of roughly a quarter of a gigabyte that the
-core downloads from a GitHub release (`invisible_core.ensure_binary`) and
+The browser is a patched Firefox, a download of about 350 MB on Windows and 380 MB on Linux,
+that the core downloads from a GitHub release (`invisible_core.ensure_binary`) and
 caches on this machine. Until 0.69.0 that download happened in one of two
 places: inside `uvx invisible-playwright fetch`, run by a person who had read
 the README, or inside the first browser launch, which from an MCP client

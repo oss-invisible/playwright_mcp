@@ -51,7 +51,7 @@ gallery's own install command is this one. Updates come with
 ## First run: the download the server does on its own
 
 Installing the extension does not install the browser. The engine is a patched
-Firefox of roughly a quarter of a gigabyte, and the server downloads it the
+Firefox, a download of about 350 MB on Windows and 380 MB on Linux, and the server downloads it the
 first time it starts, from the moment Gemini connects it - so by the time you
 type a first browsing prompt, it is usually there. If it is not yet,
 `browser_open` does not sit there: it answers with how far the download is and
@@ -143,7 +143,7 @@ interface and CLI, where invisible_playwright_mcp must bring a model. In Gemini 
 the model.
 
 **Why does the first browsing request say the engine is downloading?** The
-engine, about a quarter of a gigabyte, is downloaded by the server itself when
+engine, about 350 MB on Windows and 380 MB on Linux, is downloaded by the server itself when
 it starts, and `browser_open` reports the progress rather than waiting. Run
 `uvx invisible-playwright fetch` once in a terminal to do it up front instead.
 

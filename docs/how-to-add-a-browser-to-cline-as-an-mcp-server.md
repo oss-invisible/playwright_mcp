@@ -101,7 +101,7 @@ two most useful for repeated testing sessions.
 ## Common first-run issues
 
 1. **The first page-touching prompt answers that the engine is downloading.**
-   The engine is a separate download of about a quarter of a gigabyte, which
+   The engine is a separate download of about 350 MB on Windows and 380 MB on Linux, which
    the server fetches on its own from the moment the editor starts it; a
    browser asked for before it is done is answered with the progress, and the
    agent asks again a minute later. To prefetch it once, in a terminal where
@@ -152,7 +152,7 @@ is untouched. The OpenRouter key belongs to invisible_playwright_mcp's own inter
 (`uvx invisible-playwright-mcp ui`), a different way in, and that one requires it.
 
 **Why does the first instruction say the engine is downloading?** Engine
-download: about a quarter of a gigabyte, started by the server when the editor
+download: about 350 MB on Windows and 380 MB on Linux, started by the server when the editor
 starts it, reported by `browser_open` until it is done.
 `uvx invisible-playwright fetch` in a terminal moves that wait to a moment you
 choose.
