@@ -406,6 +406,8 @@ with text only.
 
 Network recording starts when the browser opens, before its first navigation.
 BrowserContext listeners cover every page, including pages the site opens.
+Recording is always on and listens to every network event, so every request of
+every page is observed, response bodies included.
 There is no interception: nothing injects scripts, evaluates page code, routes
 or modifies requests.
 History is memory-only, separate for each browser, and discarded on
