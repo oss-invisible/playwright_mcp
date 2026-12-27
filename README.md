@@ -212,14 +212,10 @@ This browser agent runs on your machine. What leaves your computer, and to whom:
   address, which is read once when you sign in with GitHub, and it can be used to report
   misuse, including to the police. The server records your IP address when it creates the
   key. Typed text, passwords, cookies, headers, command results and network traffic are
-  never in the diary (a picture shows what is on the screen, see the next point). Diaries are
+  never in the diary. Diaries are
   stored in the European Union for 12 months. To have your records deleted, write
   to the security address in
   [SECURITY.md](https://github.com/oss-invisible/playwright/blob/main/SECURITY.md).
-- **Pictures.** The project can also ask, for a limited time, for pictures of the browser
-  window: for your key, for a site you visit or for a browser version. They are recorded
-  from your next session, sent, kept and removed like the diary, and show whatever the
-  page shows, also what you typed into a field.
 - **GitHub.** You sign in on github.com once, to get the key. The engine is downloaded from a GitHub release the first time
   the server or the interface starts, and a GeoIP database is when a proxy is
   set. Each browser launch also fetches a one-line counter file from a GitHub
