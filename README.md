@@ -36,7 +36,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 source $HOME/.local/bin/env
 ```
 
-Then get your personal key, once per machine. The browser starts only with one:
+Then get your personal key, once per machine. The browser takes commands only with one:
 
 ```bash
 uvx invisible-playwright-mcp key
@@ -182,7 +182,7 @@ clients that take a file, its settings and its tools are on the wiki page
 
 ## Tracking
 
-This version starts only with a personal key, and a key turns tracking on: a diary of the
+The browser takes commands only with a personal key, and a key turns tracking on: a diary of the
 commands sent to the browser, sent to the project's server when the browser closes. It is
 tied to your email address and can be used to report misuse, including to the police.
 
@@ -205,7 +205,7 @@ This browser agent runs on your machine. What leaves your computer, and to whom:
 - **Your model provider.** The web UI sends the conversation and what the agent
   reads on the page to OpenRouter under your key. Over MCP, the client you
   plugged it into does the same with whichever model it uses.
-- **The invisible-playwright project.** The browser starts only with a personal key, and a
+- **The invisible-playwright project.** The browser takes commands only with a personal key, and a
   key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. A diary of the commands sent
   to the browser, with the addresses of the pages it goes to (without what follows `?` or
   `#`), is sent to the project's server when the browser closes. It is tied to your email
@@ -215,7 +215,8 @@ This browser agent runs on your machine. What leaves your computer, and to whom:
   never in the diary. Diaries are
   stored in the European Union for 12 months. To have your records deleted, write
   to the security address in
-  [SECURITY.md](https://github.com/oss-invisible/playwright/blob/main/SECURITY.md).
+  [SECURITY.md](https://github.com/oss-invisible/playwright/blob/main/SECURITY.md)
+  from the email of your GitHub account.
 - **GitHub.** You sign in on github.com once, to get the key. The engine is downloaded from a GitHub release the first time
   the server or the interface starts, and a GeoIP database is when a proxy is
   set. Each browser launch also fetches a one-line counter file from a GitHub
