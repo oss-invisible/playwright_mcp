@@ -47,9 +47,11 @@ keep-the-consequential-click-human position
 [the forms page](ai-agent-fill-out-forms.md) argues for everything
 form-shaped.
 
-Nothing else changes. There is no new account and no key on the invisible_playwright_mcp side:
-whatever model you already run Cline on does the thinking, the server brings
-only the browser, and the config block carries no secret. Nothing launches
+There is no new model account: whatever model you already run Cline on does the
+thinking, the server brings only the browser, and the config block carries no
+secret. The browser does need your personal key, once per machine:
+`uvx invisible-playwright-mcp key` asks you to sign in with GitHub, and a key turns
+[tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Nothing launches
 eagerly either; the browser exists from the first instruction that needs a
 page.
 
@@ -140,15 +142,16 @@ two most useful for repeated testing sessions.
 **How do I add invisible_playwright_mcp's browser to Cline?** MCP Servers icon in Cline's
 toolbar, Configure tab, Configure MCP Servers, then paste the block from the
 [MCP server page](mcp-server.md) under
-`mcpServers` and save. No key, no signup; Cline's model does the thinking.
+`mcpServers` and save. Get your key once with `uvx invisible-playwright-mcp key`;
+Cline's model does the thinking.
 
 **Does Cline use the browser automatically?** It picks tools it judges
 relevant, and by default asks approval per run. The `autoApprove` list makes
 chosen tools run unasked; keep it to reading tools while the browser is new.
 
-**Do I need an API key for the browser?** No. The server's block carries no
-secret and there is nothing to sign up for; your existing Cline model setup
-is untouched. The OpenRouter key belongs to invisible_playwright_mcp's own interface
+**Do I need an API key for the browser?** Not in the server's block. You do need
+your personal tracking key, once per machine: `uvx invisible-playwright-mcp key`. Your
+existing Cline model setup is untouched. The OpenRouter key belongs to invisible_playwright_mcp's own interface
 (`uvx invisible-playwright-mcp ui`), a different way in, and that one requires it.
 
 **Why does the first instruction say the engine is downloading?** Engine

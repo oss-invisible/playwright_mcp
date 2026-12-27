@@ -43,6 +43,10 @@ server; installing `uv` comes first, as invisible_playwright_mcp's README shows.
 server downloads on its own the first time it starts, and `browser_open`
 reports the progress until it is there.
 
+The browser takes commands only with your personal key, and a key turns
+[tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Get it once per machine, in a terminal:
+`uvx invisible-playwright-mcp key`.
+
 ### If your client takes a config file
 
 **Most use a top-level `mcpServers`** - Claude Desktop, Cursor, Devin Desktop
@@ -170,6 +174,8 @@ between what the browser says it is and where it appears to be.
 | `STEALTHFOX_MCP_HOST` | Bind address for the HTTP transport. Default `127.0.0.1`. |
 | `STEALTHFOX_MCP_PORT` | Port for the HTTP transport. Default `8766`. It used to be `8765`, the invisible_playwright_mcp interface's own default, so running both meant a bind error with nothing to explain it. |
 | `INVISIBLE_MCP_HOME` | Where saved sessions are kept. Defaults to `%APPDATA%/invisible-playwright-mcp` on Windows, `~/Library/Application Support/invisible-playwright-mcp` on macOS and `$XDG_DATA_HOME/invisible-playwright-mcp` on Linux. A directory left by the previous name is moved onto this one the first time the command runs, once, and the move is printed. Set it to put them on another disk. |
+| `INVISIBLE_KEY` | Your personal key on a server or in CI, where nobody can sign in: the one line of the `key` file. The browser takes commands only with a key: see [Tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md). |
+| `INVISIBLE_TRACKING_DIR` | The folder with the key and the diaries not sent yet. Default: `tracking` in the user data folder of invisible-playwright. In a container, put it on a volume. |
 
 Anything a tool call says wins over these. `browser_open` can pick another
 seed, another exit or another profile for one browser; the variables are what

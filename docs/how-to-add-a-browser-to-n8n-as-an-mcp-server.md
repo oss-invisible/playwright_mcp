@@ -23,6 +23,10 @@ not for macOS or Linux arm64.
 
 ## Start the server over HTTP
 
+The browser needs your personal key, once per machine: `uvx invisible-playwright-mcp key`. Run it as the
+user that runs the server, because the key is kept in that user's data folder. A key turns
+[tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
+
 With [uv](https://docs.astral.sh/uv/) installed, one environment variable turns
 the standard transport into an HTTP one:
 

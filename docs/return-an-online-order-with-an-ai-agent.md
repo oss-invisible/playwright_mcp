@@ -85,6 +85,9 @@ a prompt and from there to the model provider:
 uvx invisible-playwright-mcp ui --headed --profile-dir ~/.returns-agent
 ```
 
+Once per machine, run `uvx invisible-playwright-mcp key` first: the browser takes commands only with your
+personal key, and a key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
+
 Ask the agent to open the shop's sign-in page, type your password there, and then
 send the task. The profile directory keeps the session for the next time. The
 reasons to be careful about which accounts you do this with are in

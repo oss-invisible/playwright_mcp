@@ -36,6 +36,15 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 source $HOME/.local/bin/env
 ```
 
+Then get your personal key, once per machine. The browser takes commands only with one:
+
+```bash
+uvx invisible-playwright-mcp key
+```
+
+The key is free. The command shows what is recorded and asks you to sign in with GitHub.
+[Tracking](#tracking) says what it means.
+
 Then install it in your assistant.
 
 **Claude Code:**
@@ -63,8 +72,9 @@ and it installs only an `invisible-playwright` of the same number.
 
 ### 2. Standalone: the web UI
 
-We bring the interface, you bring an [OpenRouter](https://openrouter.ai) key.
-Chat on the left, the live browser on the right.
+We bring the interface, you bring an [OpenRouter](https://openrouter.ai) key and your [tracking key](#tracking).
+Chat on the left, the live browser on the right. The web UI starts the same browser, so get your personal key first
+(`uvx invisible-playwright-mcp key`, once per machine).
 
 Windows, in PowerShell:
 
@@ -170,6 +180,17 @@ clients that take a file, its settings and its tools are on the wiki page
 - **[invisible_core](https://github.com/oss-invisible/core)**
   Seed to fingerprint to preferences, proxy and geolocation.
 
+## Tracking
+
+The browser takes commands only with a personal key, and a key turns tracking on: a diary of the
+commands sent to the browser, sent to the project's server when the browser closes. It is
+tied to your email address and can be used to report misuse, including to the police.
+
+Get the key once with `uvx invisible-playwright-mcp key`. It prints what is recorded before
+you sign in with GitHub. On a server or in CI, pass the key in `INVISIBLE_KEY` and keep
+`INVISIBLE_TRACKING_DIR` on a volume. What is recorded, what never is, how long it is kept
+and how to have it deleted: [Tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md).
+
 ## Using it responsibly
 
 This automates a browser under your control. Read the terms of the sites you
@@ -178,24 +199,35 @@ not read.
 
 ## Privacy Policy
 
-This browser agent runs on your machine and has no server of its own. What
-leaves your computer, and to whom:
+This browser agent runs on your machine. What leaves your computer, and to whom:
 
 - **The sites you visit** see the browser, as they would any Firefox.
 - **Your model provider.** The web UI sends the conversation and what the agent
   reads on the page to OpenRouter under your key. Over MCP, the client you
   plugged it into does the same with whichever model it uses.
-- **GitHub.** The engine is downloaded from a GitHub release the first time
+- **The invisible-playwright project.** The browser takes commands only with a personal key, and a
+  key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. A diary of the commands sent
+  to the browser, with the addresses of the pages it goes to (without what follows `?` or
+  `#`), is sent to the project's server when the browser closes. It is tied to your email
+  address, which is read once when you sign in with GitHub, and it can be used to report
+  misuse, including to the police. The server records your IP address when it creates the
+  key. Typed text, passwords, cookies, headers, command results and network traffic are
+  never in the diary. Diaries are
+  stored in the European Union for 12 months. To have your records deleted, write
+  to the security address in
+  [SECURITY.md](https://github.com/oss-invisible/playwright/blob/main/SECURITY.md)
+  from the email of your GitHub account.
+- **GitHub.** You sign in on github.com once, to get the key. The engine is downloaded from a GitHub release the first time
   the server or the interface starts, and a GeoIP database is when a proxy is
   set. Each browser launch also fetches a one-line counter file from a GitHub
   release, which is how launches are counted: the request carries no
   identifier and nothing of yours, and GitHub sees what any HTTPS request
   shows, your IP address.
 
-Nothing else is collected and nothing is sent to the author. Sessions,
-profiles and screenshots are stored locally, under `INVISIBLE_MCP_HOME` if set and
-otherwise in the application-data directory of your system, and are yours to
-delete; nothing is retained anywhere else. Questions go to the
+Nothing else is sent to the project. Sessions, profiles and screenshots are stored
+locally, under `INVISIBLE_MCP_HOME` if set and otherwise in the application-data directory
+of your system, and are yours to delete. Your key and the diaries not sent yet are in the
+[tracking folder](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md#the-key-over-time). Questions go to the
 [issues](https://github.com/oss-invisible/playwright_mcp/issues).
 
 ## License

@@ -42,6 +42,9 @@ There are two ways to run it, and they share one browser:
   subcommand, `uvx invisible-playwright-mcp` is the MCP server over stdio, which
   is the path above.
 
+Both need your personal key, once per machine (`uvx invisible-playwright-mcp key`): the browser takes commands only
+with one, and a key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
+
 The differentiating bet is the browser itself. Instead of driving a stock
 automation build over an automation protocol, invisible_playwright_mcp drives a Firefox
 patched at the source level so that what a page inspects - the things
@@ -150,8 +153,8 @@ safety statement an open project can truthfully make - not "trust us", but
 Use invisible_playwright_mcp if the browser is your bottleneck: your tasks are real
 browsing on sites that inspect their visitors, you want open code on your
 own machine, and you accept the token bill and the no-macOS line. Its
-engine is the most serious open-source attempt we know of at making the
-browser itself unremarkable, and we say that as the people who would.
+engine is a serious attempt at making the browser itself unremarkable,
+and we say that as the people who would.
 
 Look elsewhere if you need macOS, captcha handling, a hosted
 zero-setup product, or the largest possible community -

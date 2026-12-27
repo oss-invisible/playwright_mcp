@@ -45,6 +45,10 @@ you through it if `browser_open` reports that the download failed. Check with
 `codex mcp list`: the server `invisible_playwright_mcp` is there, enabled, running `uvx invisible-playwright-mcp`.
 Start a fresh Codex session afterwards if one was already open.
 
+The browser takes commands only with your personal key, and a key turns
+[tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Get it once per machine, in a terminal:
+`uvx invisible-playwright-mcp key`.
+
 Codex's own Plugins Directory does not list invisible_playwright_mcp. This server
 runs on your machine by design, and OpenAI takes a plugin with a local MCP
 server into the directory only as a desktop-only submission from an approved

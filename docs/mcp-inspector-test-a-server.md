@@ -43,6 +43,10 @@ your browser. Use that exact URL: the small Node server behind the page can
 start processes on your machine, and the token is what guards it. Set
 `MCP_AUTO_OPEN_ENABLED=false` to stop it opening a tab.
 
+The browser takes commands only with your personal key, and a key turns
+[tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Get it once per machine, in a terminal:
+`uvx invisible-playwright-mcp key`.
+
 In the Tools tab, pick a tool to see its description, its input schema drawn as
 a form, and its annotations. Fill the form and call it. Images come back shown
 as images, so `browser_take_screenshot` is visible in the page. The Protocol

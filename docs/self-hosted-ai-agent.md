@@ -112,10 +112,13 @@ environment, `python -m invisible_playwright_mcp` still completes the protocol h
 advertises its tools, because nothing in that path needs a model.
 [The MCP server page](mcp-server.md) has the config block each client takes.
 
-Driven instead through the bundled interface, `invisible-playwright-mcp ui`, there is one outbound
-dependency, OpenRouter. The same key-free environment makes that command exit
+Driven instead through the bundled interface, `invisible-playwright-mcp ui`, the model call goes to
+OpenRouter. The same key-free environment makes that command exit
 with `no OpenRouter key`, which is the behaviour you want: it refuses rather
 than quietly doing less.
+
+Either way the browser needs your personal key, and it sends the
+[tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) diary to the project's server when it closes.
 
 ## The part you cannot self-host, and the one you can
 
@@ -192,9 +195,12 @@ unpacks a browser into a cache directory. Docker is common in these stacks
 because a local model server and a workflow tool are easier to compose that way,
 which is again the model's half of the bill and not the agent's.
 
-**Is a self-hosted agent private?** Only as far as its model. The browser traffic
-is yours and the launch counter is a five-byte download with no payload, but a
-hosted model sees the page content you feed it. That is the question to ask of
+**Is a self-hosted agent private?** Only as far as its model and the tracking diary.
+The browser traffic is yours and the launch counter is a five-byte download with no
+payload, but the browser records the commands it gets, with the addresses of pages,
+and sends that [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) diary to
+the project's server, tied to your email address. And a hosted model sees the page
+content you feed it. That is the question to ask of
 any product using the phrase.
 
 **See also:**

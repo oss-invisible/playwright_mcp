@@ -73,6 +73,9 @@ export INVISIBLE_MCP_UPLOAD_DIRS="$HOME/instagram-uploads"
 uvx invisible-playwright-mcp ui --profile-dir ~/.invisible_playwright_mcp-instagram --headed
 ```
 
+Once per machine, run `uvx invisible-playwright-mcp key` first: the browser takes commands only with your
+personal key, and a key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
+
 Log in yourself once; the profile directory keeps the session for later runs.
 Then give the agent the file, the caption and the stop, with your own absolute
 path:
