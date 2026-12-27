@@ -15,6 +15,7 @@ import asyncio
 import time
 from typing import Any
 
+from .. import TRACKING_CLIENT
 from ..quiet import swallow
 from . import dialogs, network
 
@@ -70,7 +71,7 @@ class StealthSession:
             self._context = result
 
     async def start(self) -> None:
-        self._ipw = InvisiblePlaywright(**self._kwargs)
+        self._ipw = InvisiblePlaywright(**self._kwargs, tracking_client=TRACKING_CLIENT)
         await self._attach(await self._ipw.__aenter__())
         self._arm_choosers()
         self.network.attach(self._context)
