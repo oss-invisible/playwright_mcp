@@ -101,7 +101,9 @@ them. This is the general agent-timing problem, and it has
    Firefox patched at the C++ level as a set of tools, via
    [the MCP server](mcp-server.md) that ships with invisible_playwright_mcp -
    a plugin for Claude Code: `claude plugin install invisible-playwright-mcp@oss-invisible`, once
-   the repository is added as a marketplace. Disclosure: that server and this wiki have the same maintainer, and it is the route invisible_playwright_mcp's own interface uses. For staying with the screenshot loop instead, the engine wiki shows
+   the repository is added as a marketplace. The browser then needs your personal key
+   (`uvx invisible-playwright-mcp key`, once), which turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
+   Disclosure: that server and this wiki have the same maintainer, and it is the route invisible_playwright_mcp's own interface uses. For staying with the screenshot loop instead, the engine wiki shows
    [how to back a computer-use agent with a real browser engine](https://github.com/oss-invisible/playwright/wiki/back-computer-use-agent-real-browser).
 2. **Fix the exit.** A clean, residential-quality address, with the browser's
    timezone and locale agreeing with it. A perfect machine on a distrusted address

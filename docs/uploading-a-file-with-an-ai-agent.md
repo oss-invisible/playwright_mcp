@@ -35,6 +35,10 @@ The paths are on the machine that runs the server, not on the one where you are
 typing. Each entry must be absolute and must be a real folder: an entry that does
 not exist, or that is a link to somewhere else, turns uploads off with the reason.
 
+The browser starts only with your personal key, and a key turns
+[tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Get it once per machine, in a terminal:
+`uvx invisible-playwright-mcp key`.
+
 A folder that holds only the files for the task is the right choice. The model
 picking paths is reading pages while it does it, and a page can ask it for
 anything.

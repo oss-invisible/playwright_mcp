@@ -62,9 +62,11 @@ available in every project, which fits a personal research tool. Project-level
 (`.cursor/mcp.json`) travels with the repository, which fits a team that wants
 "the agent can drive our staging app" to be part of the checkout. The server's
 block contains a command and arguments, no key and no secret - Cursor brings
-the model, and there is nothing to sign up for on the invisible_playwright_mcp side - so
-committing it is as safe as config-committing gets; whether your
+the model - so committing it is as safe as config-committing gets; whether your
 team wants editor tooling in the repo is a team question, not a security one.
+Each person gets their own browser key once, with `uvx invisible-playwright-mcp key`,
+which turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on; the key
+stays outside the repository.
 
 On the running side, Cursor's own docs state the two behaviors that matter:
 the agent uses MCP tools automatically when it judges them relevant, and it
@@ -147,8 +149,8 @@ identity seed are the two most useful for repeated testing).
 **How do I add invisible_playwright_mcp's browser to Cursor?** Paste the block from the
 [MCP server page](mcp-server.md) into
 `.cursor/mcp.json` in a project or `~/.cursor/mcp.json` globally, both
-locations per Cursor's own MCP docs. No key, no signup; Cursor's model does
-the thinking.
+locations per Cursor's own MCP docs. Get your key once with
+`uvx invisible-playwright-mcp key`; Cursor's model does the thinking.
 
 **Should the config be project-level or global?** Global for a personal
 research tool, project-level when a team wants the capability versioned with

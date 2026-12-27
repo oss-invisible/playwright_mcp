@@ -93,8 +93,8 @@ rendered as images are where reading starts to drift. The honest conclusions:
 
 Attach the browser to your assistant
 ([README, option 1](../../README.md#1-from-your-assistant-over-mcp)),
-paste the prompt, then run `python ground_truth.py` (needs
-`pip install invisible-playwright`) and compare. The reading companion for
+get your key once with `uvx invisible-playwright-mcp key`, paste the prompt, then run
+`python ground_truth.py` (needs `pip install invisible-playwright`) and compare. The reading companion for
 this task shape is
 [AI agents for web research](https://github.com/oss-invisible/playwright_mcp/wiki/ai-agent-web-research)
 on the wiki.

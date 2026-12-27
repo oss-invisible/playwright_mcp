@@ -46,9 +46,10 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[test]"
 ```
 
-Python 3.11 or newer, Windows or Linux. No key is needed to work on it: `invisible_playwright_mcp
+Python 3.11 or newer, Windows or Linux. No OpenRouter key is needed to work on it: `invisible_playwright_mcp
 ui` without one runs the literal-command placeholder, which drives the real
-browser through the real server and is how most of this was tested.
+browser through the real server and is how most of this was tested. The browser itself
+starts only with your tracking key: run `invisible-playwright-mcp key` once.
 
 ## Running the tests
 

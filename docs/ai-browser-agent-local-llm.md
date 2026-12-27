@@ -53,6 +53,10 @@ use are identical regardless of what is asking. The server has no idea whether t
 model calling it runs on your GPU or on someone else's, and that is by design: it
 only ever sees tool calls.
 
+The browser starts only with your personal key, and a key turns
+[tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Get it once per machine, in a terminal:
+`uvx invisible-playwright-mcp key`.
+
 ## What browser driving specifically demands from a model
 
 [The best model for an MCP browser agent, and what it really costs](best-model-for-an-mcp-browser-agent.md) lays out what
@@ -104,7 +108,7 @@ weaker model on purpose, not to expect a strong one.
 
 The model-free replay described on
 [browser problem or model problem?](browser-problem-or-model-problem.md) fits a local
-setup well, because it shares the same premise: nothing sent anywhere, nothing spent.
+setup well, because it shares the same premise: no page content sent to a model, nothing spent.
 Run the failing step against the `invisible_playwright` library directly, no model
 attached. If the failure reproduces, no model change, local or hosted, will fix it. If
 the replay goes through cleanly, the local model is the variable, and the next move is
@@ -119,7 +123,8 @@ browser to a different client over MCP instead.
 
 **What does a local model actually buy me for browser agent work?** Mostly privacy:
 page content stays on your machine instead of reaching whichever provider serves a
-hosted model. Capability is usually the trade, not the goal.
+hosted model. The addresses of the pages still go to the project in the
+[tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) diary. Capability is usually the trade, not the goal.
 
 **Why does a local model seem to forget the task partway through?** The transcript
 grows every turn, and a smaller model's grip on an early instruction or tool result

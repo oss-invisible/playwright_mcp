@@ -109,8 +109,10 @@ recurring extraction with stable selectors does not want one: it is mechanical
 work, and the same stealth engine it drives is on PyPI as a plain Python library
 (`pip install invisible-playwright`) with Playwright's API. Executed on
 2026-09-03, `python extract_books.py > books.csv` produced a header plus
-twenty rows, starting `"A Light in the Attic",51.77`. No model and no API key
-are involved anywhere in this path.
+twenty rows, starting `"A Light in the Attic",51.77`. No model is involved
+anywhere in this path, so there is no model key either. The browser needs your
+[tracking key](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md), once, from
+`invisible-playwright key`.
 
 Second, the import, which is Google's half and needs no agent:
 

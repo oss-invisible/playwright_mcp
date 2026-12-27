@@ -89,7 +89,8 @@ If you want to try this with no bill at all beyond a model:
   in hardware and patience.
 
 [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) is MIT and the engine downloads
-from a public release, so the software side is genuinely nothing. The model is
+from a public release, so the software side costs nothing. It starts only with a free
+personal key, and the key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. The model is
 yours, through your assistant or through your own key, and we do not resell it.
 
 ## Short answers to the questions that lead here
@@ -125,6 +126,7 @@ context, and the context carries forward.
 
 ---
 
-*Written by a project that is free and has no paid tier, which is a reason to
-check the table above rather than take it on trust. Specific prices are
+*Written by a project whose browser is free with a key that turns tracking on (a key
+without tracking will be a paid one), which is a reason to check the table above rather
+than take it on trust. Specific prices are
 deliberately absent: they move, and a stale number is worse than a pointer.*

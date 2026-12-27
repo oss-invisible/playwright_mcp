@@ -120,6 +120,10 @@ server with no AI application in the way, use
 drive a server from your own code, see
 [writing an MCP client in Python](writing-an-mcp-client-in-python.md).
 
+The browser starts only with your personal key, and a key turns
+[tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Get it once per machine, in a terminal:
+`uvx invisible-playwright-mcp key`.
+
 ## Conclusion
 
 A client is the plumbing between an application and one server. You rarely

@@ -91,6 +91,9 @@ What runs well today, per portal:
    uvx invisible-playwright-mcp ui --headed --profile-dir ~/.hawk-invoices
    ```
 
+   Once per machine, run `uvx invisible-playwright-mcp key` first: the browser starts only with your
+   personal key, and a key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
+
    Ask the agent to open the portal's login page, then sign in yourself in
    the real window. A headed browser is an ordinary Firefox window; typing
    your own password into it beats putting credentials in a prompt, because

@@ -1,6 +1,6 @@
 ---
 name: setup
-description: What the invisible_playwright_mcp browser server needs on this machine - the patched Firefox it drives, which the server downloads on its own the first time it runs. Use when browser_open answers that the engine is downloading or that its download failed, or right after installing the plugin.
+description: What the invisible_playwright_mcp browser server needs on this machine - the patched Firefox it drives, which the server downloads on its own the first time it runs, and the user's personal key. Use when browser_open answers that the engine is downloading, that its download failed or that it needs a key, or right after installing the plugin.
 ---
 
 The server runs with `uvx invisible-playwright-mcp` and needs its browser engine on this machine once, a download of about 350 MB on Windows and 380 MB on Linux. It downloads it on its own when it starts; while that is in flight, `browser_open` answers with how far the download is instead of opening a browser, and asking again a minute later is all that is needed.
@@ -23,4 +23,12 @@ source $HOME/.local/bin/env
 uvx invisible-playwright fetch
 ```
 
-Nothing else to configure: no account, no key. Over MCP the model is the client's own.
+The browser also needs the user's own key, once per machine: it starts only with one. Ask the user to run this in a terminal themselves, so that they read what it prints before they sign in with GitHub:
+
+```bash
+uvx invisible-playwright-mcp key
+```
+
+A key turns tracking on: a diary of the commands sent to the browser, sent to the project's server and tied to the user's email address. Details: https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md
+
+Over MCP the model is the client's own, so no model key is needed.
