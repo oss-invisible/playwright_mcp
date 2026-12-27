@@ -153,8 +153,8 @@ safety statement an open project can truthfully make - not "trust us", but
 Use invisible_playwright_mcp if the browser is your bottleneck: your tasks are real
 browsing on sites that inspect their visitors, you want open code on your
 own machine, and you accept the token bill and the no-macOS line. Its
-engine is the most serious open-source attempt we know of at making the
-browser itself unremarkable, and we say that as the people who would.
+engine is a serious attempt at making the browser itself unremarkable,
+and we say that as the people who would.
 
 Look elsewhere if you need macOS, captcha handling, a hosted
 zero-setup product, or the largest possible community -
