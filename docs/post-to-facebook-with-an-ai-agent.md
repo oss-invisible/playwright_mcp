@@ -108,7 +108,7 @@ directory that keeps logins and cookies across runs:
 uvx invisible-playwright-mcp ui --headed --profile-dir ~/.invisible_playwright_mcp-facebook
 ```
 
-Once per machine, run `uvx invisible-playwright-mcp key` first: the browser starts only with your
+Once per machine, run `uvx invisible-playwright-mcp key` first: the browser takes commands only with your
 personal key, and a key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
 
 Log in by hand, in the browser window that `--headed` opens, during that first

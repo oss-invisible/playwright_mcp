@@ -51,7 +51,7 @@ below, so Gemini can walk you through it if `browser_open` reports that the
 download failed. Check with `gemini extensions list`: `invisible-playwright-mcp` is there, with
 the server `invisible_playwright_mcp` under MCP servers and `setup` under agent skills.
 
-The browser starts only with your personal key, and a key turns
+The browser takes commands only with your personal key, and a key turns
 [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Get it once per machine, in a terminal:
 `uvx invisible-playwright-mcp key`.
 

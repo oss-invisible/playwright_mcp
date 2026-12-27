@@ -106,7 +106,7 @@ what is on the page, with the elements the model can act on. The first start
 downloads the browser, and `browser_open` says how far along it is until it is
 there. Settings and every tool are on [the MCP server page](mcp-server.md).
 
-The browser starts only with your personal key, and a key turns
+The browser takes commands only with your personal key, and a key turns
 [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Get it once per machine, in a terminal:
 `uvx invisible-playwright-mcp key`.
 

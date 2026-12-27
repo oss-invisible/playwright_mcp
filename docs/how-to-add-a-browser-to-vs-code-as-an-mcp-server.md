@@ -42,7 +42,7 @@ $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
 The second line puts `uv` on the `PATH` of the shell you are in. Restart VS
 Code after installing, so that it sees the new `PATH` too.
 
-The browser starts only with your personal key, and a key turns
+The browser takes commands only with your personal key, and a key turns
 [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Get it once per machine, in a terminal:
 `uvx invisible-playwright-mcp key`.
 

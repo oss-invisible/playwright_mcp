@@ -47,7 +47,7 @@ the engine download below, so Claude can walk you through it when
 afterwards if one was already open, and `/plugin` should list `invisible-playwright-mcp` as
 installed, with its server among the connected ones in `/mcp`.
 
-The browser starts only with your personal key, and a key turns
+The browser takes commands only with your personal key, and a key turns
 [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Get it once per machine, in a terminal:
 `uvx invisible-playwright-mcp key`.
 

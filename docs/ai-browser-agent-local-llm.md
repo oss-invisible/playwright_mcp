@@ -53,7 +53,7 @@ use are identical regardless of what is asking. The server has no idea whether t
 model calling it runs on your GPU or on someone else's, and that is by design: it
 only ever sees tool calls.
 
-The browser starts only with your personal key, and a key turns
+The browser takes commands only with your personal key, and a key turns
 [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Get it once per machine, in a terminal:
 `uvx invisible-playwright-mcp key`.
 

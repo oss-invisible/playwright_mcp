@@ -84,7 +84,7 @@ Run the browser where you can see it:
 uvx invisible-playwright-mcp ui --headed --profile-dir ~/.table-agent
 ```
 
-Once per machine, run `uvx invisible-playwright-mcp key` first: the browser starts only with your
+Once per machine, run `uvx invisible-playwright-mcp key` first: the browser takes commands only with your
 personal key, and a key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
 
 With a visible window you finish the booking yourself. Type the card number there

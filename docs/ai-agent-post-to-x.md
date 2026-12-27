@@ -111,7 +111,7 @@ and is off until you name one
 uvx invisible-playwright-mcp ui --profile-dir ~/.invisible_playwright_mcp-x
 ```
 
-Once per machine, run `uvx invisible-playwright-mcp key` first: the browser starts only with your
+Once per machine, run `uvx invisible-playwright-mcp key` first: the browser takes commands only with your
 personal key, and a key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
 
 > Go to x.com. Open the composer, type exactly this post, and stop without

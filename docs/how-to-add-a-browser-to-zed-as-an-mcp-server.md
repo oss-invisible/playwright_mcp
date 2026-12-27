@@ -43,7 +43,7 @@ The key `context_servers` sits at the top level of the file, next to your theme
 and editor settings. Adding `"enabled": false` to the entry turns the server off
 without deleting it.
 
-The browser starts only with your personal key, and a key turns
+The browser takes commands only with your personal key, and a key turns
 [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Get it once per machine, in a terminal:
 `uvx invisible-playwright-mcp key`.
 

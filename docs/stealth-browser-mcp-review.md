@@ -42,7 +42,7 @@ There are two ways to run it, and they share one browser:
   subcommand, `uvx invisible-playwright-mcp` is the MCP server over stdio, which
   is the path above.
 
-Both need your personal key, once per machine (`uvx invisible-playwright-mcp key`): the browser starts only
+Both need your personal key, once per machine (`uvx invisible-playwright-mcp key`): the browser takes commands only
 with one, and a key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
 
 The differentiating bet is the browser itself. Instead of driving a stock

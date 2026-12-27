@@ -67,7 +67,7 @@ Sign in yourself in a window you can see, so no password goes into a prompt:
 uvx invisible-playwright-mcp ui --headed --profile-dir ~/.mail-agent
 ```
 
-Once per machine, run `uvx invisible-playwright-mcp key` first: the browser starts only with your
+Once per machine, run `uvx invisible-playwright-mcp key` first: the browser takes commands only with your
 personal key, and a key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
 
 Then ask for an inventory and nothing else:

@@ -103,7 +103,7 @@ is missing from that list after a restart, the config did not load, and that
 is a syntax or path problem, not an invisible_playwright_mcp one.
 
 Before the first prompt, get your personal key once: run `uvx invisible-playwright-mcp key` in a
-terminal. The browser starts only with one, and a key turns
+terminal. The browser takes commands only with one, and a key turns
 [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
 
 ## Common first-run issues

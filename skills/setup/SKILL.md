@@ -23,7 +23,7 @@ source $HOME/.local/bin/env
 uvx invisible-playwright fetch
 ```
 
-The browser also needs the user's own key, once per machine: it starts only with one. Ask the user to run this in a terminal themselves, so that they read what it prints before they sign in with GitHub:
+The browser also needs the user's own key, once per machine: it takes commands only with one. Ask the user to run this in a terminal themselves, so that they read what it prints before they sign in with GitHub:
 
 ```bash
 uvx invisible-playwright-mcp key

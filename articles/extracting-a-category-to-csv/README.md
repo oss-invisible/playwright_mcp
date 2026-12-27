@@ -89,7 +89,7 @@ claude plugin install invisible-playwright-mcp@oss-invisible
 ```
 
 Get your personal key once with `uvx invisible-playwright-mcp key`: the browser
-starts only with one, and a key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
+takes commands only with one, and a key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
 
 Then paste the prompt. The reading companion for this task shape, including
 when a plain diff tool beats an agent and what the failure modes look like,

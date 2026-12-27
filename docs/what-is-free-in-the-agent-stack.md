@@ -89,7 +89,7 @@ If you want to try this with no bill at all beyond a model:
   in hardware and patience.
 
 [invisible_playwright_mcp](https://github.com/oss-invisible/playwright_mcp) is MIT and the engine downloads
-from a public release, so the software side costs nothing. It starts only with a free
+from a public release, so the software side costs nothing. The browser takes commands only with a free
 personal key, and the key turns [tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. The model is
 yours, through your assistant or through your own key, and we do not resell it.
 
