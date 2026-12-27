@@ -168,10 +168,16 @@ jobs:
           name: package-dist
           path: dist
       - name: the tools drive a real engine
+        env:
+          TRACKING_LAB_KEY: ${{ secrets.TRACKING_LAB_KEY }}
         run: |
           python -m pip install --upgrade pip
           if ls dist/*.whl > /dev/null 2>&1; then pip install "$(ls dist/*.whl)[test]"
           else pip install -e ".[test]"; fi
+          # A browser starts only with a key: the laboratory one of this run.
+          pip install "cryptography>=42"
+          made="$(python -m invisible_core.testing.tracking "$RUNNER_TEMP/tracking-key")"
+          export "$made"
           # The tests that spawn the server as a subprocess and drive it
           # through a real engine skip unless the engine is named to them.
           export STEALTHFOX_BINARY="${FF:-$(invisible-playwright fetch | tail -n 1)}"
