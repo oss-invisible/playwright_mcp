@@ -7,7 +7,7 @@ import sys
 
 import click
 
-from . import storage
+from . import TRACKING_CLIENT, storage
 from .llm import BASE_URL, resolve_key, resolve_model
 from .runner import forget_key
 
@@ -212,6 +212,21 @@ def _serve() -> None:
                    "For the interface: invisible-playwright-mcp ui --openrouter-key ...", err=True)
     from .mcp.server import main as serve
     serve()
+
+
+@main.command()
+def key() -> None:
+    """Get the key this version needs to start a browser.
+
+    Confirm the code on github.com and the key is kept on this machine. The text
+    printed first says what a key turns on.
+    """
+    from invisible_playwright import get_key
+
+    try:
+        get_key(client=TRACKING_CLIENT)
+    except (RuntimeError, OSError) as exc:    # no key was given, or it could not be kept
+        raise click.ClickException(str(exc)) from None
 
 
 @main.command()
