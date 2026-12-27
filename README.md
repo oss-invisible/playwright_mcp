@@ -213,7 +213,7 @@ This browser agent runs on your machine. What leaves your computer, and to whom:
   misuse, including to the police. The server records your IP address when it creates the
   key. Typed text, passwords, cookies, headers, command results and network traffic are
   never in the diary (a picture shows what is on the screen, see the next point). Diaries are
-  kept for 12 months. To have your records deleted, write
+  stored in the European Union for 12 months. To have your records deleted, write
   to the security address in
   [SECURITY.md](https://github.com/oss-invisible/playwright/blob/main/SECURITY.md).
 - **Pictures.** The project can also ask, for a limited time, for pictures of the browser
