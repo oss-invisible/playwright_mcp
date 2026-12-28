@@ -406,9 +406,7 @@ def _bash():
 
 
 def test_no_checkout_of_the_road_takes_a_ref():
-    # publish.yml runs what it checks out, and by hand it runs in the context of the default branch, with the cache of that branch open to it. A
-    # `ref:` on a checkout there is code chosen at run time (the code scanning of GitHub refuses it): the road checks out the commit that started
-    # the run, and only a replay, inside the file, moves to the last release.
+    # No `ref:` chosen at run time.
     jobs = read_workflow(_PUBLISH.read_text(encoding="utf-8"))["jobs"]
     chosen = [(name, step["with"]["ref"]) for name, job in jobs.items() for step in job.get("steps", [])
               if str(step.get("uses", "")).startswith("actions/checkout@") and (step.get("with") or {}).get("ref")]

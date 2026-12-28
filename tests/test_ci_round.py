@@ -85,8 +85,18 @@ INSTALLS_OF_ACTIONS = {
     CORE_ACTIONS + "actions/attest-verdict@cc9d169d47db3ac141c38ef2cc43647b9abb758d": [],
     CORE_ACTIONS + "workflows/noreply-identity.yml@0f404757c8a9aabfe3f4ce5ddf8b17c8fe5eecc6": [],
 }
-OTHER_INSTALLERS = re.compile(r"(?<![`\w-])(?:apt(?:-get)?(?: -\S+)* install|(?:brew|choco|winget|cargo|gem|dnf|zypper|pipx|conda) install"
-                              r"|(?:yarn|pnpm) add|npx|npm exec|uvx|uv (?:tool|add|sync))(?![\w-])")
+OTHER_INSTALLERS = re.compile(r"(?<![`\w-])(?:apt(?:-get)?(?: -\S+)* install|(?:brew|choco|winget|cargo|gem|dnf|zypper|conda) install"
+                              r"|(?:yarn|pnpm) add|npx|npm exec)(?![\w-])")
+# The programs of Python that install from an index are read the other way round: every command of a step that names one is
+# an install this reader reads in full, or a form of the closed list below, which installs nothing. Anything else is refused.
+PYTHON_INSTALLERS = re.compile(r"(?:(?<![\w-])(?:-[A-Za-z]*m|get-)?|(?<=:-))(?:pip[\d.]*|pipx|uvx|uv)(?![\w-])", re.I)
+PIP_INSTALL = re.compile(r"(?<![`\w-])(?:uv )?pip3? install(?![\w-])")
+# `uvx` has no such form, whatever follows it names a package to run, and `uv` itself has only the two below.
+INSTALLS_NOTHING = re.compile(r"(?<![\w-])(?:(?:-mpip|pip3?|uv pip) (?:--version|freeze|list|check|cache|config)"
+                              r"|uv (?:--version|cache))(?![\w-])")
+# The two ways a job uses uv itself: the installer of astral, and a script run in the unpacked bundle, which resolves it.
+UV_INSTALLER = "https://astral.sh/uv/install.sh"
+UV_RUN = re.compile(r"uv run(?: --directory \S+)? python3? [^-\s]\S*")
 PINNED_NPM = re.compile(r"(?:@[\w.-]+/)?[\w.-]+@\d+\.\d+\.\d+")
 # The one install that names no version on its line: ci/npm-lock holds every package with its integrity, and is in the tree.
 NPM_FROM_THE_LOCK = "npm ci --ignore-scripts --prefix ci/npm-lock"
@@ -116,22 +126,26 @@ def installs_of(script):
     for line in script.replace("\\\n", " ").split("\n"):
         if line.lstrip().startswith("#"):
             continue
-        for part in re.split(r"\s#|;|&&|\|\|| \| |\s\d?>>?", line):
+        for part in re.split(r"\s#|;|&&|\|\|| \| |\s\d?>>?|(?<![>&])&(?![>&])", line):
             command = part.strip()
-            pip = re.search(r"(?<![`\w-])pip3? install(?![\w-])", command)
-            if pip:
+            pip = PIP_INSTALL.search(command)
+            before = command[:pip.start()] if pip else command  # what follows an install is its arguments
+            run = UV_RUN.match(command)
+            if run and not PYTHON_INSTALLERS.search(command[run.end():]):
+                found.append((command, [(".",), ("build-system",)]))
+            elif PYTHON_INSTALLERS.search(INSTALLS_NOTHING.sub(" ", before).replace(UV_INSTALLER, " ")):
+                found.append((command, None))
+            elif pip:
                 found.append((command, pip_sets(command[pip.end():])))
             elif re.search(r"(?<![`\w-])npm (?:i|ci|install)(?![\w-])", command):
                 named = [w for w in shlex.split(command)[2:] if not w.startswith("-")]
                 # Every package at an exact version: the tree says what is installed.
                 pinned = bool(named) and all(PINNED_NPM.fullmatch(w) for w in named)
                 found.append((command, [] if pinned or command == NPM_FROM_THE_LOCK else None))
-            elif "astral.sh/uv/install.sh" in command:
+            elif UV_INSTALLER in command:
                 found.append((command, [("uv",)]))
             elif re.search(r"(?<![\w-])python3? -m build(?![\w-])", command):
                 found.append((command, [("build-system",)]))
-            elif re.search(r"(?<![`\w.-])uv run(?![\w-])", command):
-                found.append((command, [(".",), ("build-system",)]))
             elif OTHER_INSTALLERS.search(command):
                 found.append((command, None))
     return found
@@ -196,11 +210,44 @@ def test_every_install_of_the_round_has_its_own_set_in_the_key():
     ("npm ci --prefix ci/npm-lock", "not an install the key can name"),
     ("npm install --ignore-scripts --prefix ci/npm-lock", "not an install the key can name"),
     ("uvx ruff check", "not an install the key can name"),
+    ("pip --quiet install ruff", "not an install the key can name"),
+    ("python -m pip -q install ruff", "not an install the key can name"),
+    ("pip  install ruff", "not an install the key can name"),
+    ("python -mpip install ruff", "not an install the key can name"),
+    ("pip3.12 install ruff", "not an install the key can name"),
+    ("uv pip sync requirements.txt", "not an install the key can name"),
+    ("uv run --with ruff ruff check .", "not an install the key can name"),
+    ("uv run --with ruff python x.py", "not an install the key can name"),
+    ("uv run python -m pip install ruff", "not an install the key can name"),
+    ("pip --version && uv --quiet pip install ruff", "not an install the key can name"),
+    # These run a package from the index whatever the word after them says.
+    ("uvx list", "not an install the key can name"),
+    ("uvx check", "not an install the key can name"),
+    ("uv check", "not an install the key can name"),
+    # A module run with other flags in the same word, the bootstrap script, a name from a variable, and a name in capitals.
+    ("python -mpipx run build", "not an install the key can name"),
+    ("python -Impip install ruff", "not an install the key can name"),
+    ("python get-pip.py ruff", "not an install the key can name"),
+    ("curl https://bootstrap.pypa.io/get-pip.py | python", "not an install the key can name"),
+    ("${PIP:-pip} install ruff", "not an install the key can name"),
+    ("PIP install ruff", "not an install the key can name"),
+    # A single & starts a second command; the one before it must not cover it.
+    (f"{NPM_FROM_THE_LOCK} & apt-get install -y jq", "not an install the key can name"),
 ])
 def test_an_install_without_its_set_is_caught(script, fault):
     runs, uses = round_runs_and_uses()
     faults, _ = unresolved(runs + [("ci.yml", "set -e\n" + script + "\n")], uses)
     assert len(faults) == 1 and fault in faults[0], faults
+
+
+@pytest.mark.parametrize("script", ["pip --version", "python -m pip freeze", "pip list", "python -mpip check",
+                                    "uv cache prune", "uv pip list", "pip config list"])
+def test_a_form_that_installs_nothing_is_not_an_install(script):
+    assert installs_of(script) == []
+
+
+def test_each_side_of_a_single_ampersand_is_a_command_of_its_own():
+    assert [command for command, _ in installs_of("pip install a & pip3 install b")] == ["pip install a", "pip3 install b"]
 
 
 def test_an_action_at_a_commit_nobody_read_is_caught():

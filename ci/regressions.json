@@ -21,6 +21,34 @@
   "pr": "oss-invisible/playwright_mcp#63"
  },
  {
+  "test": "tests/test_openrouter_only.py::test_environment_cannot_replace_the_outgoing_authorization_header",
+  "defect": "OPENAI_CUSTOM_HEADERS in the environment replaced the Authorization header: the request left with a credential the caller never passed",
+  "fix": "oss-invisible/playwright_mcp@bebdf8543a17b42c13842be96f694c2acb08c474",
+  "added": "2026-12-28",
+  "pr": "oss-invisible/playwright_mcp#69"
+ },
+ {
+  "test": "tests/test_openrouter_only.py::test_no_header_the_environment_names_is_sent_to_openrouter",
+  "defect": "every header OPENAI_CUSTOM_HEADERS names was sent to openrouter.ai",
+  "fix": "oss-invisible/playwright_mcp@bebdf8543a17b42c13842be96f694c2acb08c474",
+  "added": "2026-12-28",
+  "pr": "oss-invisible/playwright_mcp#69"
+ },
+ {
+  "test": "tests/test_openrouter_only.py::test_no_openai_account_identifiers_are_sent_to_openrouter",
+  "defect": "OPENAI_ORG_ID and OPENAI_PROJECT_ID from the environment were sent to openrouter.ai as account identifiers",
+  "fix": "oss-invisible/playwright_mcp@bebdf8543a17b42c13842be96f694c2acb08c474",
+  "added": "2026-12-28",
+  "pr": "oss-invisible/playwright_mcp#69"
+ },
+ {
+  "test": "tests/test_openrouter_only.py::test_a_key_with_surrounding_whitespace_does_not_reach_the_transport",
+  "defect": "a key with a pasted newline was used as it was and every request failed as a connection error that named neither the key nor the newline",
+  "fix": "oss-invisible/playwright_mcp@bebdf8543a17b42c13842be96f694c2acb08c474",
+  "added": "2026-12-28",
+  "pr": "oss-invisible/playwright_mcp#69"
+ },
+ {
   "test": "tests/mcp_server/test_a_gone_browser_is_said.py::test_the_first_tool_to_meet_a_killed_browser_says_it_is_gone",
   "defect": "once the engine's death had been heard, click, type, evaluate, read_text, snapshot and screenshot answered that no page was open, and status and network still answered",
   "fix": "oss-invisible/playwright_mcp@b80a17ba5358689ad45c75a17f4cbd693783d9c2",
