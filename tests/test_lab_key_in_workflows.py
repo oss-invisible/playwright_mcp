@@ -10,7 +10,7 @@ import pathlib
 from invisible_core.testing import workflows
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OPENS = {"ci.yml": ["e2e"]}
+OPENS = {"ci.yml": ["e2e", "regressions-prove"]}
 #: The jobs whose text reads like a start and open no command channel: the key is not theirs.
 CLOSED = {
     "short.yml": {"short": "reads the text of the tree and runs the changed tests with the e2e ones deselected: no engine"},

@@ -112,7 +112,10 @@ jobs:
         if: always()
         with:
           name: mcp-junit-test-py${{ matrix.python-version }}-${{ matrix.os == 'windows-latest' && 'windows' || 'linux' }}
-          path: ${{ runner.temp }}/junit/
+          path: |
+            ${{ runner.temp }}/junit/
+            !${{ runner.temp }}/junit/**/*.dmp
+            !${{ runner.temp }}/junit/**/*.mdmp
           if-no-files-found: error
           overwrite: true
 
@@ -166,9 +169,14 @@ jobs:
         shell: bash
         env:
           PROVE_OS: ${{ matrix.os == 'windows-latest' && 'windows' || 'linux' }}
+          TRACKING_LAB_KEY: ${{ secrets.TRACKING_LAB_KEY }}
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[test]"
+          # A browser starts only with a key: the laboratory one of this run.
+          pip install "cryptography>=42"
+          made="$(python -m invisible_core.testing.tracking "$RUNNER_TEMP/tracking-key")"
+          export "$made"
           export STEALTHFOX_BINARY="${FF:-$(invisible-playwright fetch | tail -n 1 | tr -d '\r')}"
           if [ -n "${FF:-}" ]; then python scripts/ci_seed_engine_cache.py "$FF"; fi
           d="$RUNNER_TEMP/prove"
@@ -206,7 +214,10 @@ jobs:
         if: always()
         with:
           name: mcp-junit-releases-linux
-          path: ${{ runner.temp }}/junit/
+          path: |
+            ${{ runner.temp }}/junit/
+            !${{ runner.temp }}/junit/**/*.dmp
+            !${{ runner.temp }}/junit/**/*.mdmp
           if-no-files-found: error
           overwrite: true
 
@@ -303,7 +314,10 @@ jobs:
         if: always()
         with:
           name: mcp-junit-e2e-${{ matrix.os == 'windows-latest' && 'windows' || 'linux' }}
-          path: ${{ runner.temp }}/junit/
+          path: |
+            ${{ runner.temp }}/junit/
+            !${{ runner.temp }}/junit/**/*.dmp
+            !${{ runner.temp }}/junit/**/*.mdmp
           if-no-files-found: error
           overwrite: true
 
@@ -422,7 +436,10 @@ jobs:
         if: always()
         with:
           name: mcp-junit-build-linux
-          path: ${{ runner.temp }}/junit/
+          path: |
+            ${{ runner.temp }}/junit/
+            !${{ runner.temp }}/junit/**/*.dmp
+            !${{ runner.temp }}/junit/**/*.mdmp
           if-no-files-found: error
           overwrite: true
 

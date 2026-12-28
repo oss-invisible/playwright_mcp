@@ -10,6 +10,10 @@ CI = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "ci.yml"
 _PYTEST = re.compile(r"(?m)^\s*(?:- )?(?:run:\s*)?(?:python[0-9.]* -m )?(?:pytest|py\.test)(?:\s.*)?$")
 _JUNIT = re.compile(r'--junitxml="\$\{\{ runner\.temp \}\}/junit/([\w.-]+\.xml)"')
 _UPLOAD = "actions/upload-artifact@"
+#: The junit folder, and the two lines that keep a dump out of a public artifact.
+_FOLDER = re.compile(r"(?m)^          path: \|\n            \$\{\{ runner\.temp \}\}/junit/\n"
+                     r"            !\$\{\{ runner\.temp \}\}/junit/\*\*/\*\.dmp\n"
+                     r"            !\$\{\{ runner\.temp \}\}/junit/\*\*/\*\.mdmp$")
 _MATRIX_SYSTEM = "${{ matrix.os == 'windows-latest' && 'windows' || 'linux' }}"
 #: Its junit names its own cases and not the tests of the tree, so it goes up under its own name.
 _NOT_A_ROUND_OF_THE_TESTS = {"regressions-prove"}
@@ -39,7 +43,7 @@ def faults(text):
             files += said
         if len(files) != len(set(files)):
             found.append("%s: two commands write the same junit file" % job)
-        uploads = [step for step in _steps(body) if _UPLOAD in step and "path: ${{ runner.temp }}/junit/\n" in step]
+        uploads = [step for step in _steps(body) if _UPLOAD in step and _FOLDER.search(step)]
         if len(uploads) != 1:
             found.append("%s: %d steps upload the junit folder, and one must" % (job, len(uploads)))
             continue
@@ -74,7 +78,7 @@ def test_every_pytest_of_the_round_uploads_its_junit():
     ('python -m pytest -q --junitxml="${{ runner.temp }}/junit/unit.xml"', "python -m pytest -q"),
     ('python -m pytest -q -m ui --junitxml="${{ runner.temp }}/junit/ui.xml"', "python -m pytest -q -m ui"),
     ("junit/ui.xml", "junit/tools.xml"),
-    ("          path: ${{ runner.temp }}/junit/\n", "          path: dist/\n"),
+    ("            ${{ runner.temp }}/junit/\n", "            dist/\n"),
     ("        if: always()\n", ""),
     ("name: mcp-junit-e2e-" + _MATRIX_SYSTEM, "name: mcp-junit-e2e"),
     ("name: mcp-junit-test-py${{ matrix.python-version }}-", "name: mcp-junit-test-"),
