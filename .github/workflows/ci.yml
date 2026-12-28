@@ -8,57 +8,61 @@ on:
 
 permissions:
   contents: read
-  actions: read    # the engine and the wheels of another run of a line
+  actions: read    # the engine and the wheels of another run of a line, and the proof of a reused round
   attestations: read   # the build signature of the wrapper wheel of the line
 
-jobs:
-  # This repository is public and everything in it is English by rule. The gate
-  # is a COPY and not a reference to the one in the sibling packages, on purpose:
-  # it scans the tree it is run from, and running a sibling's copy from here
-  # silently scans the wrong repository and reports clean. That happened once
-  # already, which is why each package carries its own.
-  english:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: "3.12"
-      - name: the repository is English
-        # The gate is `invisible_core.english` since core 30.23.0. It used to be
-        # a script copied here and into the wrapper, and the copies drifted: four
-        # of this one's five exclusions named paths that exist only in the
-        # wrapper. This repository declares nothing, so nothing is exempt.
-        run: |
-          python -m pip install --upgrade pip "invisible-core>=30.23.0"
-          python -m invisible_core.english --selftest
-          python -m invisible_core.english
+concurrency:
+  # A pull request of a fork can carry the branch name of one of ours: the repository it comes from is in the group.
+  group: ci-${{ github.event_name == 'pull_request' && format('{0}-{1}', github.event.pull_request.head.repo.full_name, github.head_ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-  # ⛔ PYFLAKES ONLY, AND IT IS HERE BECAUSE A NameError REACHED CI ON A GREEN
-  # SUITE. `from mcp.types import ImageContent` was dropped while an import
-  # block was rewritten, in a file only the e2e job runs: an undefined name
-  # inside a function body passes `py_compile`, `--collect-only` never imports
-  # the module, and all six matrix jobs stayed green. This finds it in under a
-  # second.
-  #
-  # The rule set is pinned in pyproject (`select = ["F"]`), so the command
-  # carries no opinions of its own, this can never become an argument about
-  # formatting, and a ruff release cannot widen it under us.
-  lint:
+# `gate` is the ONLY context the branch protection requires. Every job waits for the short check (short.yml). A push of
+# main, or a merge queue entry, with the key that a green pull request run judged runs nothing again
+# (scripts/ci_round.py).
+jobs:
+  image-windows:
+    name: the windows runner image
+    runs-on: windows-latest
+    timeout-minutes: 5
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+    steps:
+      - id: image
+        shell: bash
+        run: echo "image=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+  route:
+    name: is this tree judged already?
+    needs: image-windows
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.route.outputs.mode }}
+      key: ${{ steps.route.outputs.key }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
-      - name: no undefined names, no unused imports
+      - id: route
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REPO: ${{ github.repository }}
+          IMAGE_WINDOWS: ${{ needs.image-windows.outputs.image }}
         run: |
-          python -m pip install --upgrade pip "ruff>=0.6"
-          ruff check src tests scripts
+          python -m pip install --quiet "uv==0.14.0"
+          IMAGE_LINUX="$ImageOS-$ImageVersion" python scripts/ci_round.py
+
+  # The lint, the language, the content, the claims, the way in, the wiki and the versions.
+  short:
+    needs: route
+    if: needs.route.outputs.mode != 'reuse'
+    uses: ./.github/workflows/short.yml
 
   test:
+    needs: short
     runs-on: ${{ matrix.os }}
     # ⛔ A CEILING, BECAUSE A JOB THAT HANGS IS NOT REPORTED AS BROKEN. On
     # 2026-09-11 one test in the fast selection started downloading an engine
@@ -102,7 +106,10 @@ jobs:
   # Every version on the index has a GitHub release page. Carried over from the
   # server's own CI when it moved in here: the guard was one version wide until
   # 2026-08-02 on the sibling packages, and the whole index is walked since.
+  # It reads the index and the tags, which are outside the tree: a reused round runs it again.
   releases:
+    needs: [route, short]
+    if: ${{ !cancelled() && needs.route.result == 'success' && (needs.route.outputs.mode == 'reuse' || needs.short.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -121,7 +128,7 @@ jobs:
   # The server's browser tests: they start a real engine, downloaded into the
   # runner's cache on first use, and drive it through the tools. Deselected by
   # default because of the download and the time; this job runs them the way
-  # the server's own CI did before the merge, on one platform.
+  # the server's own CI did before the merge.
   #
   # ⛔ AND IT NOW RUNS `-m ui` TOO, BECAUSE NOBODY RAN THEM AND THEY HAD ROTTED.
   # `addopts` deselects both `ui` and `e2e`, and this job asked only for `e2e`
@@ -141,7 +148,7 @@ jobs:
   # selection because these must run serially: two browsers driving at once
   # give false results.
   e2e:
-    needs: build
+    needs: [short, build]
     # Both systems a user runs this on: what a dead browser looks like, and what
     # a process or a profile lock is, differ between them.
     strategy:
@@ -190,11 +197,22 @@ jobs:
           # Serially, and in this order: both selections drive real browsers.
           python -m pytest -q -m ui
 
+      # The plugin is installed by the real clients and asked what it delivers. These tests skip without the two
+      # CLIs, and no runner image carries them: until this step they ran in no round. The versions are pinned.
+      - name: the real clients install the plugin
+        shell: bash
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.358 @openai/codex@0.180.0
+          claude --version
+          codex --version
+          python -m pytest -q -rs tests/test_the_plugin_really_installs.py tests/test_the_codex_plugin_really_installs.py
+
   # This package is published, so the thing that must work is the WHEEL, not the
   # checkout. An editable install can pass every test while the built artifact is
   # missing a module: the tests import from src/ either way, and only a clean
   # install from the wheel can tell the difference.
   build:
+    needs: short
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -270,6 +288,12 @@ jobs:
   # then runs the packed bundle the way a host does: from a fresh directory,
   # with the manifest's own mcp_config command, which installs the package from
   # the bundle's pyproject. Measured 2026-09-13 before it was written here.
+      # It reads the wheel this job just built: with no wheel in the checkout it skips, and no other job has one there.
+      - name: the wheel carries every file the page is made of
+        run: |
+          pip install -e ".[test]"
+          python -m pytest -q -rs tests/test_the_page_is_assembled_from_its_files.py
+
       - name: the metadata the index will read
         run: |
           python -m pip install twine
@@ -291,6 +315,7 @@ jobs:
           if-no-files-found: error
 
   bundle:
+    needs: short
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -340,79 +365,17 @@ jobs:
           cp scripts/bundle_speaks_mcp.py /tmp/unpacked/
           uv run --directory /tmp/unpacked python /tmp/unpacked/bundle_speaks_mcp.py /tmp/unpacked
 
-  # 2026-09-04: invisible_playwright_mcp 0.4.0 went to the index, then main gained two more
-  # changes while pyproject still said 0.4.0. A release from there would have
-  # published NOTHING and reported success, because publish.yml treats a version
-  # already on the index as a deliberate no-op - which is right for a re-pushed
-  # tag and indistinguishable from somebody forgetting to bump.
-  #
-  # Pull requests only: on main straight after a release the version IS the
-  # published one until somebody bumps, and a gate that is red at rest is a gate
-  # people learn to skip. The job sets the variable itself, so it cannot silently
-  # skip the way a local run does.
-  version:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          # The gate diffs the tree against the tag of the published
-          # version; a shallow clone has no tags and cannot tell.
-          fetch-depth: 0
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: "3.12"
-      - name: the version this change proposes is still free
-        env:
-          INVISIBLE_MCP_CHECK_VERSION: "1"
-        run: |
-          python -m pip install --upgrade pip
-          pip install pytest
-          python -m pytest -q tests/test_version_is_not_taken.py
-
   # Every commit this event makes public must carry a GitHub noreply address.
   # Judged by the core, called from main; pushes to branches without a pull
   # request and to tags go through noreply-identity.yml.
   noreply-identity:
     uses: oss-invisible/core/.github/workflows/noreply-identity.yml@0f404757c8a9aabfe3f4ce5ddf8b17c8fe5eecc6 # main
 
-  # What the tree says to a reader: names, claims, the wiki.
-  content:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: "3.12"
-      # The gate proves itself on known-bad input before it judges anything.
-      - name: Gate selftest
-        run: python scripts/check_content.py --selftest
-      - name: Content gates
-        run: python scripts/check_content.py
-      # A README that promises to beat everything is refused here: an absolute,
-      # a circumvention word and a protection word in one sentence. The logic is
-      # `invisible_core.claims` since core 34.29.0, shared with the wrapper, and
-      # it sits in THIS job because `gate` is the context branch protection
-      # requires. A circumvention claim on its own stays allowed and is only
-      # reported. What it reads is the README, which is also what PyPI shows.
-      - name: The README promises nothing it cannot support
-        run: |
-          python -m pip install --upgrade pip "invisible-core>=34.29.0"
-          python -m invisible_core.claims --selftest
-          python -m invisible_core.claims
-      - name: Wiki renders end to end
-        run: |
-          python scripts/build_wiki.py docs /tmp/wiki-out
-          test -f /tmp/wiki-out/_Sidebar.md
-          test -f /tmp/wiki-out/Home.md
-
   # The one check the branch protection requires. It waits for every job of this
   # file, and anything but success refuses, a skip included: a job that did not
-  # run proved nothing. The one declared skip is `version` outside a pull request.
+  # run proved nothing. The declared skips are those of a reused round.
   gate:
-    needs: [english, lint, test, releases, e2e, build, bundle, version, noreply-identity, content]
+    needs: [image-windows, route, short, test, releases, e2e, build, bundle, noreply-identity]
     # A job whose needs failed is skipped, and a skipped required check counts as green: always() makes it run.
     if: always()
     runs-on: ubuntu-latest
@@ -427,8 +390,20 @@ jobs:
         uses: oss-invisible/core/.github/actions/verdict@c128b214d458d7b5ae14dda348c841813d7ff202
         with:
           needs: ${{ toJSON(needs) }}
-          # `version` judges a pull request only: elsewhere it is skipped, and that skip alone is declared.
-          declared-skips: ${{ github.event_name != 'pull_request' && 'version' || '' }}
+          # A reused round runs only the jobs that decided it, the two that read the index and noreply-identity.
+          declared-skips: ${{ needs.route.outputs.mode == 'reuse' && 'short, test, e2e, build, bundle' || '' }}
+      # The key of a green pull request or queue run: a push of main with the same key runs nothing again.
+      - name: the key this round judged
+        if: needs.route.outputs.mode == 'full' && needs.route.outputs.key != '' && (github.event_name == 'pull_request' || github.event_name == 'merge_group')
+        env:
+          KEY: ${{ needs.route.outputs.key }}
+        run: echo "$KEY" > round-key.txt
+      - if: needs.route.outputs.mode == 'full' && needs.route.outputs.key != '' && (github.event_name == 'pull_request' || github.event_name == 'merge_group')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: round-key-${{ needs.route.outputs.key }}
+          path: round-key.txt
+          overwrite: true
       # On an engine line a green verdict is signed, with the wheel and sdist the run built: publish.yml
       # uploads these files and no other.
       - if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/engine/firefox-')

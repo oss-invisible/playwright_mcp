@@ -40,6 +40,7 @@ PYPROJECT = ROOT / "pyproject.toml"
 PROVIDES = {
     "invisible-playwright": {"invisible_playwright"},
     "python-dotenv": {"dotenv"},
+    "pyyaml": {"yaml"},
 }
 
 def _ours() -> set:

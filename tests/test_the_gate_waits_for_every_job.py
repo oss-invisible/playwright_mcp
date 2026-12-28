@@ -21,8 +21,26 @@ def test_the_gate_waits_for_every_job_of_the_round():
     assert "\n      actions: read\n" in jobs["gate"]
 
 
-def test_only_the_version_job_may_be_skipped():
+def test_only_a_reused_round_skips_a_job():
     jobs = _jobs()
-    assert [name for name, body in jobs.items() if name != "gate" and re.search(r"(?m)^    if:", body)] == ["version"]
+    # `short` is skipped when a proof is reused, `releases` carries the `if` that makes it run then.
+    assert [name for name, body in jobs.items() if name != "gate" and re.search(r"(?m)^    if:", body)] == ["short", "releases"]
     declared = re.findall(r"(?m)^          declared-skips: (.*)$", jobs["gate"])
-    assert declared == ["${{ github.event_name != 'pull_request' && 'version' || '' }}"]
+    assert declared == ["${{ needs.route.outputs.mode == 'reuse' && 'short, test, e2e, build, bundle' || '' }}"]
+
+
+def test_every_job_that_proves_something_waits_for_the_short_check():
+    # The two that decide the round, the short check itself and the identity of the commits run first.
+    first = {"image-windows", "route", "short", "noreply-identity", "gate"}
+    for name, body in _jobs().items():
+        if name not in first:
+            needs = re.search(r"(?m)^    needs: (.*)$", body)
+            assert needs and "short" in re.findall(r"[A-Za-z0-9_-]+", needs.group(1)), name
+
+
+def test_the_version_a_pull_request_proposes_is_judged_by_the_short_check():
+    short = (CI.parent / "short.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
+    step = short.split("- name: the version this change proposes is still free\n", 1)[1].split("\n      - name:", 1)[0]
+    assert "if: github.event_name == 'pull_request'" in step
+    assert 'INVISIBLE_MCP_CHECK_VERSION: "1"' in step
+    assert "tests/test_version_is_not_taken.py" in step

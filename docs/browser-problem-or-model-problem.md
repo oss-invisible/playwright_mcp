@@ -19,8 +19,9 @@ clicks the wrong button, and both spend money to change nothing.
 There is an unusually clean way to split the two, and it costs nothing in
 model tokens: replay the failing step on the same engine with no model in the
 loop at all. The stealth Firefox that invisible_playwright_mcp drives is on PyPI as a plain
-Python library (`pip install invisible-playwright`, Playwright's API), so a
-model-free replay is a few lines in a Python shell. Whatever happens in that
+Python library (`uv venv`, then `uv pip install invisible-playwright`;
+Playwright's API), so a model-free replay is a few lines in a Python shell
+(`uv run python`). Whatever happens in that
 replay happened without a model, so it cannot be a model problem. That is the
 instrument this page is built around.
 

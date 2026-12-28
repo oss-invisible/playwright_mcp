@@ -27,8 +27,9 @@ So the documentation is ahead of the product, or wrong, on two of the three
 forms it describes. That is exactly why this file executes the client instead
 of reading the docs.
 
-WHAT THIS COSTS AND WHERE IT RUNS. It needs the `claude` CLI, which a CI
-runner does not have, so it skips there and runs for anyone who has it.
+WHAT THIS COSTS AND WHERE IT RUNS. It needs the `claude` CLI: the `e2e` job of
+`.github/workflows/ci.yml` installs a pinned one on Linux and on Windows, and
+anywhere else it skips when there is none.
 `CLAUDE_CONFIG_DIR` points at a temporary directory, so nothing here touches
 the person's own plugins, marketplaces or settings - checked, not assumed, by
 the last test below.
