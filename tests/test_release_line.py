@@ -27,7 +27,7 @@ def _text(name):
 def test_publish_uploads_the_proved_files_and_builds_nothing():
     text, gate, upload = _text("publish.yml"), _job("publish.yml", "gate"), _job("publish.yml", "upload")
     trigger = text.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
-    assert 'branches: [main]' in trigger and "tags:" not in trigger
+    assert 'branches: ["release/**"]' in trigger and "tags:" not in trigger
     assert "python -m build" not in text
     for asked in ("actions/verify-verdict@", "workflow: .github/workflows/ci.yml", "refs: refs/heads/engine/firefox-*",
                   "open_defects.py", "does not serve the archive", "does not start with the number"):
@@ -43,6 +43,20 @@ def test_publish_uploads_the_proved_files_and_builds_nothing():
     assert after.index("digests.sha256") < after.index('rev-parse "$SHA^{tree}"') < after.index('-f "ref=refs/tags/$TAG"') < after.index("gh release create")
     assert '[ "$AT" = "$SHA" ] && exit 0' in after
     assert text.count('-f "ref=refs/tags/$TAG"') == 1 and "gh-action-pypi-publish" not in after
+
+
+def test_publishing_starts_only_from_a_release_branch_or_by_hand_like_the_other_two_clients():
+    """The selenium and puppeteer adapters publish from `release/**` or by hand, one at a time: a release is an act somebody took.
+
+    A publish.yml that also started on a push to main was red there for as long as main declared a version nobody had proved.
+    `workflow_call` is the dry run, which uploads nothing."""
+    text = _text("publish.yml")
+    trigger = text.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+    assert set(re.findall(r"(?m)^  (\w+):", trigger)) == {"push", "workflow_dispatch", "workflow_call"}
+    push = re.search(r"(?m)^  push:\n((?:    .*\n)+)", trigger + "\n").group(1)
+    assert push.split() == ["branches:", '["release/**"]']
+    group = re.search(r"(?m)^concurrency:\n  group: (.+)$", text).group(1)
+    assert group.endswith("|| 'publish' }}"), group
 
 
 def test_the_tag_job_demands_a_green_gate_of_the_run_that_built_the_wheel():

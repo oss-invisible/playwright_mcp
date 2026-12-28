@@ -75,5 +75,12 @@
   "fix": "oss-invisible/playwright_mcp@e24eab07825302c2250a30150ffda2cdbe55b09f",
   "added": "2026-12-28",
   "pr": "oss-invisible/playwright_mcp#67"
+ },
+ {
+  "test": "tests/test_release_line.py::test_publishing_starts_only_from_a_release_branch_or_by_hand_like_the_other_two_clients",
+  "defect": "a push to main started the publication, so main stayed red for as long as it declared a version that no line had proved",
+  "fix": "oss-invisible/playwright_mcp@5d5eb0b47ff4c7803bfa63b68c81c94acbd90b3d",
+  "added": "2026-12-28",
+  "pr": "oss-invisible/playwright_mcp#71"
  }
 ]
