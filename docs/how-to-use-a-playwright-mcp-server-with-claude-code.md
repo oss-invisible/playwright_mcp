@@ -47,6 +47,10 @@ the engine download below, so Claude can walk you through it when
 afterwards if one was already open, and `/plugin` should list `invisible-playwright-mcp` as
 installed, with its server among the connected ones in `/mcp`.
 
+The browser takes commands only with your personal key, and a key turns
+[tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on. Get it once per machine, in a terminal:
+`uvx invisible-playwright-mcp key`.
+
 If you registered the server by hand before the plugin existed, as an MCP
 server named `stealth` running `uvx invisible-playwright-mcp`, it keeps working under that name:
 the plugin is the same server, plus the skill, under the name `invisible_playwright_mcp`. Keep

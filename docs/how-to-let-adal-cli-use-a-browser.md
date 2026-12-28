@@ -37,9 +37,11 @@ which is how you pass the proxy or the headed flag), so there is nothing to
 edit by hand afterwards. [uv](https://docs.astral.sh/uv/) must be installed
 where the AdaL process finds it, which one working shell does not guarantee.
 
-Nothing authenticates. The server runs on your machine, talks to no account,
-and needs no sign-in from AdaL or from you; whatever model you already run
-AdaL on does the thinking, and the server brings only the browser.
+The server runs on your machine and needs no sign-in from AdaL; whatever model
+you already run AdaL on does the thinking, and the server brings only the
+browser. The browser does need your personal key, once per machine:
+`uvx invisible-playwright-mcp key` asks you to sign in with GitHub, and a key turns
+[tracking](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md) on.
 
 ## Checking the add: the /mcp panel
 
@@ -159,17 +161,17 @@ seed among them, are on the [MCP server page](mcp-server.md).
 
 **How do I add invisible_playwright_mcp's browser to AdaL?** Inside a session, run
 `/mcp add stealth --command uvx --args "invisible-playwright-mcp"` and
-check the `/mcp` panel for its status. No file to edit, no key, no signup;
-AdaL's model does the thinking.
+check the `/mcp` panel for its status. No file to edit; get your key once with
+`uvx invisible-playwright-mcp key`. AdaL's model does the thinking.
 
 **Where does AdaL keep the config?** In its own settings, written by the
 add command. There is no file to hand-edit, which is the point of the
 slash-command route; changing the entry usually means removing it in the
 `/mcp` panel and re-adding it with what changed.
 
-**Do I need an API key for the browser?** No. The server's entry carries no
-secret and there is nothing to sign up for; your existing AdaL model setup is
-untouched. The OpenRouter key belongs to invisible_playwright_mcp's own interface
+**Do I need an API key for the browser?** Not in the server's entry. You do need
+your personal tracking key, once per machine: `uvx invisible-playwright-mcp key`. Your
+existing AdaL model setup is untouched. The OpenRouter key belongs to invisible_playwright_mcp's own interface
 (`uvx invisible-playwright-mcp ui`), a different way in, and that one requires it.
 
 **Why does the first instruction say the engine is downloading?** Engine

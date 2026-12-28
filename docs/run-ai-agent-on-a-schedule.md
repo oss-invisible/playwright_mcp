@@ -56,8 +56,9 @@ with InvisiblePlaywright(seed=11, profile_dir="/home/you/agent-runs/profile") as
 ```
 
 `seed` pins the browser's identity so a recurring check keeps looking like the same
-returning visitor; `profile_dir` keeps cookies and any login across runs. No key, no
-model, nothing to bill.
+returning visitor; `profile_dir` keeps cookies and any login across runs. No model,
+nothing to bill. The browser still needs your
+[tracking key](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md), for the user the job runs as.
 
 ## What a scheduled run actually costs
 

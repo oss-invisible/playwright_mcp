@@ -110,8 +110,10 @@ work, and the same stealth engine it drives is on PyPI as a plain Python library
 (`uv venv`, `uv pip install invisible-playwright`, then `uv run python
 extract_books.py > books.csv`) with Playwright's API. Executed on
 2026-09-03, the script produced a header plus
-twenty rows, starting `"A Light in the Attic",51.77`. No model and no API key
-are involved anywhere in this path.
+twenty rows, starting `"A Light in the Attic",51.77`. No model is involved
+anywhere in this path, so there is no model key either. The browser needs your
+[tracking key](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md), once, from
+`uv run invisible-playwright key`.
 
 Second, the import, which is Google's half and needs no agent:
 

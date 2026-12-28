@@ -178,7 +178,8 @@ ends a run: the loop has no turn ceiling, so on a short task that will not
 converge, stopping it and narrowing the instruction is the move.
 
 **Can I run this diagnosis without spending anything?** The replay half, yes -
-the library needs no model and no key, and the engine download is one-time.
+the library needs no model, and the engine download is one-time. The browser needs
+your [tracking key](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md), once per machine.
 The two-model comparison spends normal task tokens on each run.
 
 **Is the replay still useful if I already have a key?** Precisely because it

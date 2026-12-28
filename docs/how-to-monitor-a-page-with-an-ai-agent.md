@@ -97,9 +97,10 @@ Three details matter for a recurring check:
 - **`profile_dir="..."`** (a second keyword argument) keeps a persistent
   profile, so cookies and any login survive between runs. Use an absolute
   path; a relative one resolves from wherever cron happened to start.
-- **No model, no key, anywhere in the scheduled path.** The script reads one
+- **No model anywhere in the scheduled path.** The script reads one
   signal; judging what it means is the model's half, and it does not belong
-  in the crontab.
+  in the crontab. The browser still needs your
+  [tracking key](https://github.com/oss-invisible/playwright/blob/main/docs/tracking.md), for the user the job runs as.
 
 A real crontab line, deliberately not on the hour:
 
