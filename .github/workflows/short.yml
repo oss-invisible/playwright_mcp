@@ -25,13 +25,15 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: the workflows follow the organisation's rules
-        uses: oss-invisible/core/.github/actions/workflow-rules@a7c2948a630aa7c838ea0808e1c6a90d095de3d1
+        uses: oss-invisible/core/.github/actions/workflow-rules@68e696f9eed0586ece128a4137f290d108068c79
         with:
           short-check: short.yml:short
           exceptions: |
             ci.yml:image-windows = the name of the Windows runner image is part of the key of the round
             ci.yml:route = computes the key of the round and judges nothing
             ci.yml:noreply-identity = the commits made public are judged on every event, a reused round included
+            ci.yml:releases = a reused round skips the short check, and the index and the tags are outside the tree: it runs then, never after a red one
+            ci.yml:gate = the required check: it refuses a round whose short check failed, and a skipped required check would count as green
             branch.yml:route = asks whether a pull request already runs this commit
             noreply-identity.yml = the identity of the pushes the gate does not see
             publish.yml = uploads files that a round of a line already proved
