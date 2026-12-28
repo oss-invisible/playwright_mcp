@@ -26,7 +26,7 @@ def test_only_a_reused_round_skips_a_job():
     # `short` is skipped when a proof is reused, `releases` carries the `if` that makes it run then.
     assert [name for name, body in jobs.items() if name != "gate" and re.search(r"(?m)^    if:", body)] == ["short", "releases"]
     declared = re.findall(r"(?m)^          declared-skips: (.*)$", jobs["gate"])
-    assert declared == ["${{ needs.route.outputs.mode == 'reuse' && 'short, test, e2e, build, bundle' || '' }}"]
+    assert declared == ["${{ needs.route.outputs.mode == 'reuse' && 'short, test, regressions-prove, e2e, build, bundle' || '' }}"]
 
 
 def test_every_job_that_proves_something_waits_for_the_short_check():
@@ -44,3 +44,17 @@ def test_the_version_a_pull_request_proposes_is_judged_by_the_short_check():
     assert "if: github.event_name == 'pull_request'" in step
     assert 'INVISIBLE_MCP_CHECK_VERSION: "1"' in step
     assert "tests/test_version_is_not_taken.py" in step
+
+
+def test_a_new_row_of_the_registry_is_proved_on_the_old_code_on_both_systems():
+    job = _jobs()["regressions-prove"]
+    assert "        os: [ubuntu-latest, windows-latest]\n" in job
+    assert "          fetch-depth: 0\n" in job
+    # The judge and the registry to compare with come from the two mains, never from the tree of the change.
+    assert "          repository: oss-invisible/core\n          ref: main\n          path: core-judge\n" in job
+    assert 'git show origin/main:ci/regressions.json > "$d/main.json"' in job
+    for mode in ("check", "prove"):
+        assert 'python core-judge/scripts/ci_regressions.py %s --registry ci/regressions.json --main-registry "$d/main.json"' % mode in job
+    # A row may name a test that starts the engine, which skips without one and would then "pass" on the old code.
+    assert "export STEALTHFOX_BINARY=" in job
+    assert not re.search(r"(?m)^    if:|continue-on-error|\|\| *true", job)

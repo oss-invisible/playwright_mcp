@@ -98,7 +98,8 @@ def test_every_registered_regression_is_a_test_ci_runs(runs):
 
 
 def test_the_selections_are_the_ones_the_workflow_runs(runs):
-    lines = {line.strip() for line in WORKFLOW.read_text(encoding="utf-8").splitlines()}
+    # Where a command writes its junit changes nothing of what it collects.
+    lines = {re.sub(r' --junitxml="[^"]*"', "", line.strip()) for line in WORKFLOW.read_text(encoding="utf-8").splitlines()}
     assert set(SELECTIONS) <= lines
     # The collection really answers: this test is in the default selection, a
     # browser test is in another.
