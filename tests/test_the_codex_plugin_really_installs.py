@@ -15,9 +15,9 @@ are written here in today's spelling because they are two different names and
 reading them as one is the mistake to avoid: the first is the mcpServers key,
 which is the module, and the second is the command, which is the distribution.
 
-It needs a `codex` on PATH, which a CI runner does not have and this machine
-reaches only through npx, so it skips there and runs for anyone who has the
-client installed. `CODEX_HOME` points at a temporary directory, so nothing
+It needs a `codex` on PATH: the `e2e` job of `.github/workflows/ci.yml`
+installs a pinned one on Linux and on Windows, and anywhere else it skips when
+there is none. `CODEX_HOME` points at a temporary directory, so nothing
 here touches the person's own marketplaces or plugins.
 """
 from __future__ import annotations

@@ -195,6 +195,16 @@ jobs:
           # Serially, and in this order: both selections drive real browsers.
           python -m pytest -q -m ui
 
+      # The plugin is installed by the real clients and asked what it delivers. These tests skip without the two
+      # CLIs, and no runner image carries them: until this step they ran in no round. The versions are pinned.
+      - name: the real clients install the plugin
+        shell: bash
+        run: |
+          npm install -g @anthropic-ai/claude-code@2.1.358 @openai/codex@0.180.0
+          claude --version
+          codex --version
+          python -m pytest -q -rs tests/test_the_plugin_really_installs.py tests/test_the_codex_plugin_really_installs.py
+
   # This package is published, so the thing that must work is the WHEEL, not the
   # checkout. An editable install can pass every test while the built artifact is
   # missing a module: the tests import from src/ either way, and only a clean

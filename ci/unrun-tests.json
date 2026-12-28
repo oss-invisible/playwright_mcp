@@ -1,0 +1,6 @@
+[
+  {"file": "tests/test_real_cli.py", "system": "linux", "why": "it drives a paid model through the product's loop: it needs OPENROUTER_API_KEY, which no round holds"},
+  {"file": "tests/test_real_cli.py", "system": "windows", "why": "it drives a paid model through the product's loop: it needs OPENROUTER_API_KEY, which no round holds"},
+  {"file": "tests/test_release_pages.py", "system": "windows", "why": "it compares the package index with the tags and the release pages, which no system changes: the releases job asks on Linux"},
+  {"file": "tests/test_version_is_not_taken.py", "system": "windows", "why": "it asks the package index whether the version of pyproject.toml is free, which no system changes: the short check asks on Linux"}
+]

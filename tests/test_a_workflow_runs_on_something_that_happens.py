@@ -22,8 +22,7 @@ only thing keeping the wiki anywhere near current was somebody remembering to
 press the button.
 
 ⛔ WHAT THIS GATE CANNOT SEE, because a green says what it checked. It reads the
-`on:` block as TEXT - this repository declares no YAML parser and a test is not
-the place to add one - so it knows which triggers are named, not whether a
+`on:` block as TEXT, so it knows which triggers are named, not whether a
 `paths:` filter matches anything real. That second half is the same defect one
 step along, so the one filter that exists is checked against the tree by name.
 It also says nothing about whether a workflow WORKS, only that something can

@@ -88,6 +88,10 @@ jobs:
         run: |
           python -m invisible_core.way_in --selftest
           python -m invisible_core.way_in
+      # A test file that no job runs is green for ever: the browser test written for Windows ran in no round while
+      # every browser job was on Linux.
+      - name: every test file is in a suite of a round
+        run: python -m pytest tests/test_every_test_file_is_in_a_suite_of_a_round.py -q -rs
       - name: the version is the engine's
         run: python -m pytest tests/test_the_version_carries_the_engine_number.py -q -rs
       # 2026-09-04: invisible_playwright_mcp 0.4.0 went to the index, then main gained two more changes while pyproject
