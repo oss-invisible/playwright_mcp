@@ -9,6 +9,11 @@ a closed target. So these kill the engine for real, in both shapes a browser
 is opened in (with a profile, where the session holds only a context, and
 without one), and ask each kind of tool.
 
+Twice each: at once, when the call meets the engine as it goes, and after the
+wrapper has announced the context closed - a browser that crashed a while ago,
+when nothing is in flight and a command finds no page rather than a closed
+target.
+
 A browser WE close is not a death: the last test closes under a running call.
 
 ⛔ AND THEY KILL ONLY WHAT THEY STARTED: a process is ended only when it runs
@@ -128,11 +133,16 @@ async def _until_it_refuses(call):
     return None
 
 
+@pytest.mark.parametrize("when", ("at-once", "noticed"))
 @pytest.mark.parametrize("mode", MODES)
 @pytest.mark.parametrize("tool", CALLS)
-async def test_the_first_tool_to_meet_a_killed_browser_says_it_is_gone(tool, mode, tmp_path, engine):
+async def test_the_first_tool_to_meet_a_killed_browser_says_it_is_gone(tool, mode, when, tmp_path, engine):
     await _open(4242, mode, tmp_path)
+    noticed = asyncio.Event()
+    server.work.session("main")._context.on("close", lambda *_: noticed.set())
     _kill(engine)
+    if when == "noticed":
+        await asyncio.wait_for(noticed.wait(), 60)
 
     told = await _until_it_refuses(CALLS[tool])
 
