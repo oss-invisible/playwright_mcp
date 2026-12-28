@@ -405,12 +405,13 @@ def _bash():
     return found
 
 
-def test_no_input_chooses_the_code_the_road_checks_out():
-    # publish.yml runs what it checks out, and by hand it runs in the context of the default branch: a ref taken from a caller would be any code at
-    # all, with the cache of that branch open to it. What a dry run may walk besides its own commit is decided here, inside the file.
+def test_no_checkout_of_the_road_takes_a_ref():
+    # publish.yml runs what it checks out, and by hand it runs in the context of the default branch, with the cache of that branch open to it. A
+    # `ref:` on a checkout there is code chosen at run time (the code scanning of GitHub refuses it): the road checks out the commit that started
+    # the run, and only a replay, inside the file, moves to the last release.
     jobs = read_workflow(_PUBLISH.read_text(encoding="utf-8"))["jobs"]
     chosen = [(name, step["with"]["ref"]) for name, job in jobs.items() for step in job.get("steps", [])
-              if str(step.get("uses", "")).startswith("actions/checkout@") and "inputs." in str((step.get("with") or {}).get("ref", ""))]
+              if str(step.get("uses", "")).startswith("actions/checkout@") and (step.get("with") or {}).get("ref")]
     assert chosen == []
 
 
@@ -457,6 +458,36 @@ def test_a_replay_walks_the_last_release(tmp_path, replay, walked):
 
 
 # What GitHub gives the step: `inputs` is empty on a push and on a dispatch, so REPLAY is empty there.
+@pytest.mark.parametrize("job", ["gate", "rehearse"])
+def test_a_replay_moves_every_job_that_runs_the_tree_to_the_released_commit(tmp_path, job):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+    def git(*args):
+        base = ["git", "-c", "user.name=test", "-c", "user.email=test@users.noreply.github.com", "-c", "commit.gpgsign=false",
+                "-c", "tag.gpgsign=false", "-c", "core.hooksPath=no-hooks"]
+        return subprocess.run(base + list(args), cwd=repo, env=env, capture_output=True, text=True, check=True, timeout=60).stdout.strip()
+
+    git("init", "-q", "-b", "main")
+    git("commit", "-q", "--allow-empty", "-m", "released")
+    released = git("rev-parse", "HEAD")
+    git("tag", "v79.10.0")
+    git("commit", "-q", "--allow-empty", "-m", "the change under test")
+    changed = git("rev-parse", "HEAD")
+    steps = read_workflow(_PUBLISH.read_text(encoding="utf-8"))["jobs"][job]["steps"]
+    (step,) = [s for s in steps if label(s) == "the tree of the commit the road named"]
+    assert steps.index(step) == 1, "nothing of the tree runs before the job is on that commit"
+    stayed = _run(tmp_path, step["run"], "", repo, SHA=changed)
+    assert stayed.returncode == 0, stayed.stderr
+    assert git("rev-parse", "HEAD") == changed, "a publication walks the commit that started it"
+    ran = _run(tmp_path, step["run"], "", repo, SHA=released)
+    assert ran.returncode == 0, ran.stderr
+    assert git("rev-parse", "HEAD") == released
+    git("checkout", "-q", "--detach", changed)
+    assert _run(tmp_path, step["run"], "", repo, SHA="0" * 40).returncode != 0, "a job went on beside the commit the road named"
+
+
 @pytest.mark.parametrize("replay, judge, passes", [
     ("", 1, False), ("false", 1, False), ("true", 1, True), ("", 0, True), ("true", 0, True),
 ])
