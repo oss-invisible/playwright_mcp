@@ -57,4 +57,7 @@ def test_a_new_row_of_the_registry_is_proved_on_the_old_code_on_both_systems():
         assert 'python core-judge/scripts/ci_regressions.py %s --registry ci/regressions.json --main-registry "$d/main.json"' % mode in job
     # A row may name a test that starts the engine, which skips without one and would then "pass" on the old code.
     assert "export STEALTHFOX_BINARY=" in job
-    assert not re.search(r"(?m)^    if:|continue-on-error|\|\| *true", job)
+    assert '--repo "$GITHUB_REPOSITORY" --root . --os "$PROVE_OS"' in job
+    # Nothing on the way may be switched off or swallow a red: the only conditions are these two.
+    assert re.findall(r"(?m)^[ -]+if: (.*)$", job) == ["steps.engine.outputs.mode == 'candidate'", "always()"]
+    assert not re.search(r"continue-on-error|\|\| *true|set \+e", job)
