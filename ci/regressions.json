@@ -40,5 +40,12 @@
   "fix": "oss-invisible/playwright_mcp@b80a17ba5358689ad45c75a17f4cbd693783d9c2",
   "added": "2026-12-28",
   "pr": "oss-invisible/playwright_mcp#68"
+ },
+ {
+  "test": "tests/test_every_test_file_is_in_a_suite_of_a_round.py::test_every_test_file_is_in_a_suite_of_a_round",
+  "defect": "test files that no round ran and nothing said so: the browser test written for Windows, and the two that install the plugin with the real clients",
+  "fix": "oss-invisible/playwright_mcp@e24eab07825302c2250a30150ffda2cdbe55b09f",
+  "added": "2026-12-28",
+  "pr": "oss-invisible/playwright_mcp#67"
  }
 ]
