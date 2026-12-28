@@ -41,9 +41,9 @@ If you are not sure, open the issue here and it will be moved.
 ```bash
 git clone https://github.com/oss-invisible/playwright_mcp.git
 cd playwright_mcp
-python -m venv .venv
+uv venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -e ".[test]"
+uv pip install -e ".[test]"
 ```
 
 Python 3.11 or newer, Windows or Linux. No key is needed to work on it: `invisible_playwright_mcp
