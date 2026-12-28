@@ -9,6 +9,7 @@ the url down - so what is under test is the decisions, never the engine.
 """
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import os
 from pathlib import Path
@@ -18,6 +19,7 @@ from invisible_playwright.async_api import TargetClosedError
 
 from invisible_playwright_mcp.link import answer_of, text_of
 from invisible_playwright_mcp.mcp import GONE, NOT_OPEN, OPENED, actions, network, server, store
+from invisible_playwright_mcp.mcp import work as work_module
 from invisible_playwright_mcp.mcp.work import REMEMBERED, Work, profile_holder
 
 
@@ -624,10 +626,10 @@ async def test_close_all_closes_both_and_forgets_neither_person(work):
 
 async def test_a_browser_whose_engine_is_gone_is_dropped_by_the_listing_and_said_by_the_status(work):
     """⛔ THE ROUND TRIP IS WHAT NOTICES, AND BOTH READERS HAVE TO ACT ON IT.
-    Nothing local can see a process that has gone - the stand-in above stays
-    `usable` for that reason, because a real one does - so the listing and the
-    status meet a browser that answers everything from memory until the moment
-    they ask it something. What they must not do is answer anyway: a row that
+    A process that has just gone has not been heard from yet - the stand-in
+    above stays `usable` for that reason - so the listing and the status meet a
+    browser that answers everything from memory until the moment they ask it
+    something. What they must not do is answer anyway: a row that
     says `running` and a status that names the person are both the picture of
     a browser that is not there.
 
@@ -655,3 +657,121 @@ async def test_a_browser_whose_engine_is_gone_is_dropped_by_the_listing_and_said
         await server.browser_status()
     assert str(told.value) == GONE % "main", (
         "the status answered over a browser that is not there: %s" % told.value)
+
+
+# --- a browser that ends ----------------------------------------------------------
+
+def _held_until_released(monkeypatch):
+    """A navigation that waits to be let go and then meets a closed target: a
+    command in flight while something happens to its browser."""
+    started, release = asyncio.Event(), asyncio.Event()
+
+    async def _waits(session, url, wait_until="domcontentloaded"):
+        started.set()
+        await release.wait()
+        raise TargetClosedError("Target page, context or browser has been closed")
+
+    monkeypatch.setattr(actions, "navigate", _waits)
+    return started, release
+
+
+async def test_a_dead_browser_is_gone_whatever_words_the_command_failed_with(work, monkeypatch):
+    """With a profile, a killed engine leaves no pages and no closed target: the
+    command fails with "no page open". The words say nothing about the browser;
+    whether it is still there does.
+
+    Known-bad: translate only `TargetClosedError`.
+    """
+    await server.browser_open(seed=4242)
+
+    async def _died(session, url, wait_until="domcontentloaded"):
+        session.alive = False
+        raise RuntimeError("this browser has no page open")
+
+    monkeypatch.setattr(actions, "navigate", _died)
+    with pytest.raises(RuntimeError) as told:
+        await server.browser_navigate("https://example.com/")
+
+    assert str(told.value) == GONE % "main"
+    assert work.roles() == []
+
+
+async def test_the_listing_drops_a_dead_browser_that_fails_in_other_words(work, monkeypatch):
+    await server.browser_open(seed=4242)
+    session = _session(work)
+
+    async def _died():
+        session.alive = False
+        raise RuntimeError("this browser has no page open")
+
+    monkeypatch.setattr(session, "describe_pages", _died)
+    listed = await server.browser_list()
+
+    assert work.roles() == [], "a dead browser is listed as open: %s" % listed
+
+
+async def test_what_a_dead_browser_still_holds_is_closed_before_the_next_one(work):
+    await server.browser_open(seed=4242)
+    first = _session(work)
+    first.alive = False
+    with pytest.raises(RuntimeError):
+        await server.browser_navigate("https://example.com/")
+
+    await server.browser_open()
+
+    assert first.closed, "the dead browser was forgotten and never closed"
+
+
+async def test_a_close_we_asked_for_is_not_a_death(work, monkeypatch):
+    """Known-bad: answer every closed target with the sentence of a death."""
+    await server.browser_open(seed=4242)
+    started, release = _held_until_released(monkeypatch)
+    pending = asyncio.create_task(server.browser_navigate("https://example.com/"))
+    await started.wait()
+
+    await server.browser_close()
+    release.set()
+
+    with pytest.raises(RuntimeError) as told:
+        await pending
+    assert str(told.value) == NOT_OPEN % "main"
+
+
+async def test_a_command_of_a_replaced_browser_does_not_take_the_new_one(work, monkeypatch):
+    """Known-bad: forget whatever browser holds the role when a command fails."""
+    await server.browser_open(seed=4242)
+    started, release = _held_until_released(monkeypatch)
+    pending = asyncio.create_task(server.browser_navigate("https://example.com/"))
+    await started.wait()
+
+    await server.browser_open()
+    second = _session(work)
+    release.set()
+
+    with pytest.raises(RuntimeError):
+        await pending
+    assert work.roles() == ["main"] and _session(work) is second and not second.closed
+
+
+async def test_a_death_under_a_background_typing_is_said_to_the_next_command(work, monkeypatch):
+    """Nobody waits for the answer of a typing that went on in the background:
+    the death it meets is still to be told."""
+    monkeypatch.setattr(work_module, "ANSWER_WITHIN_S", 0.05)
+    release = asyncio.Event()
+
+    async def _types(session, selector, text):
+        await release.wait()
+        raise TargetClosedError("Target page, context or browser has been closed")
+
+    monkeypatch.setattr(actions, "type_text", _types)
+    await server.browser_open(seed=4242)
+    await server.browser_type("#q", "hi")
+    task = work._typing["main"].task
+    release.set()
+    await asyncio.wait({task})
+
+    _session(work).alive = False
+    with pytest.raises(RuntimeError) as told:
+        await server.browser_navigate("https://example.com/")
+
+    assert str(told.value) == GONE % "main"

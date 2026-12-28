@@ -35,6 +35,8 @@ class StealthSession:
         # use read as an error on a type that cannot have one.
         self._browser: Any = None
         self._context: Any = None
+        #: The context said it closed; see `_context_closed`.
+        self._closed = False
         # The live window capture on a page: the latest JPEG frame and the
         # event that says one has arrived, keyed by the page object. Started
         # lazily by `watch_frame`, stopped with the session.
@@ -72,32 +74,32 @@ class StealthSession:
     async def start(self) -> None:
         self._ipw = InvisiblePlaywright(**self._kwargs)
         await self._attach(await self._ipw.__aenter__())
+        self._context.on("close", self._context_closed)
         self._arm_choosers()
         self.network.attach(self._context)
         self.dialogs.attach(self._context)
+
+    def _context_closed(self, _context: Any = None) -> None:
+        self._closed = True
 
     def is_usable(self) -> bool:
         """Whether this object is worth handing out, asked WITHOUT talking to
         the browser.
 
-        ⛔ AND THAT IS THE LIMIT, MEASURED, BECAUSE THE NAME IT HAD -
-        `is_alive` - PROMISED MORE THAN ANY LOCAL QUESTION CAN ANSWER. With
-        the engine ended from outside, this object goes on reporting a
-        connected browser: measured 2026-09-14 against firefox-30, the
-        process killed and `is_connected()` still true six seconds later,
-        with `page.url` answering from cache the whole time. Nothing local
-        can see a process that is gone; what sees it is the first ROUND TRIP,
-        which raises `TargetClosedError` - `page.title()` and
-        `context.new_page()` both, measured the same day.
+        An engine that goes away is heard here: the wrapper closes the context
+        when the engine's pipe ends, and `_context_closed` records it. That is
+        the only fact there is for a browser opened with a profile, whose
+        session holds a context and no browser object to ask. The event needs
+        the loop to run, so a command already in flight can still meet a closed
+        target first, which `Work` translates too.
 
-        So this catches the two failures that ARE local: a session that never
-        finished starting, which leaves the context unset, and one this
-        process closed. Anything unexpected while asking counts as unusable:
-        the cost of dropping a good browser is one `browser_open`, and the
-        cost of keeping a bad one is an error that names nothing.
+        It also catches a session that never finished starting, which leaves
+        the context unset. Anything unexpected while asking counts as
+        unusable: the cost of dropping a good browser is one `browser_open`,
+        and the cost of keeping a bad one is an error that names nothing.
         """
         try:
-            if self._context is None:
+            if self._context is None or self._closed:
                 return False
             if self._browser is not None and not self._browser.is_connected():
                 return False
