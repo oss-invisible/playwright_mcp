@@ -340,6 +340,7 @@ jobs:
       - name: pack both bundles and the three extension archives from the tagged tree
         run: |
           set -euo pipefail
+          if [ -f ci/npm-lock/package-lock.json ]; then npm ci --ignore-scripts --prefix ci/npm-lock; fi
           python scripts/pack_bundle.py --output dist
           python scripts/pack_bundle.py --smithery --output dist
           # Gemini CLI installs from the Latest release when it carries an
@@ -679,6 +680,7 @@ jobs:
       - name: pack both bundles and the three extension archives from the tagged tree
         run: |
           set -euo pipefail
+          if [ -f ci/npm-lock/package-lock.json ]; then npm ci --ignore-scripts --prefix ci/npm-lock; fi
           python scripts/pack_bundle.py --output dist
           python scripts/pack_bundle.py --smithery --output dist
           # Gemini CLI installs from the Latest release when it carries an

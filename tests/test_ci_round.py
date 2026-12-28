@@ -86,7 +86,7 @@ INSTALLS_OF_ACTIONS = {
     CORE_ACTIONS + "workflows/noreply-identity.yml@0f404757c8a9aabfe3f4ce5ddf8b17c8fe5eecc6": [],
 }
 OTHER_INSTALLERS = re.compile(r"(?<![`\w-])(?:apt(?:-get)?(?: -\S+)* install|(?:brew|choco|winget|cargo|gem|dnf|zypper|conda) install"
-                              r"|(?:yarn|pnpm) add)(?![\w-])")
+                              r"|(?:yarn|pnpm) add|npx|npm exec)(?![\w-])")
 # The programs of Python that install from an index are read the other way round: every command of a step that names one is
 # an install this reader reads in full, or a form of the closed list below, which installs nothing. Anything else is refused.
 PYTHON_INSTALLERS = re.compile(r"(?:(?<![\w-])(?:-[A-Za-z]*m|get-)?|(?<=:-))(?:pip[\d.]*|pipx|uvx|uv)(?![\w-])", re.I)
@@ -98,6 +98,8 @@ INSTALLS_NOTHING = re.compile(r"(?<![\w-])(?:(?:-mpip|pip3?|uv pip) (?:--version
 UV_INSTALLER = "https://astral.sh/uv/install.sh"
 UV_RUN = re.compile(r"uv run(?: --directory \S+)? python3? [^-\s]\S*")
 PINNED_NPM = re.compile(r"(?:@[\w.-]+/)?[\w.-]+@\d+\.\d+\.\d+")
+# The one install that names no version on its line: ci/npm-lock holds every package with its integrity, and is in the tree.
+NPM_FROM_THE_LOCK = "npm ci --ignore-scripts --prefix ci/npm-lock"
 
 
 def round_runs_and_uses():
@@ -138,11 +140,8 @@ def installs_of(script):
             elif re.search(r"(?<![`\w-])npm (?:i|ci|install)(?![\w-])", command):
                 named = [w for w in shlex.split(command)[2:] if not w.startswith("-")]
                 # Every package at an exact version: the tree says what is installed.
-                found.append((command, [] if named and all(PINNED_NPM.fullmatch(w) for w in named) else None))
-            elif re.search(r"(?<![`\w-])npx ", command):
-                named = [w for w in shlex.split(command.split("npx ", 1)[1]) if not w.startswith("-")]
-                # The bundle CLI: downloaded_versions puts its version in the key.
-                found.append((command, [] if named[:1] == [ci_round.MCPB] else None))
+                pinned = bool(named) and all(PINNED_NPM.fullmatch(w) for w in named)
+                found.append((command, [] if pinned or command == NPM_FROM_THE_LOCK else None))
             elif UV_INSTALLER in command:
                 found.append((command, [("uv",)]))
             elif re.search(r"(?<![\w-])python3? -m build(?![\w-])", command):
@@ -205,6 +204,11 @@ def test_every_install_of_the_round_has_its_own_set_in_the_key():
     ("pipx install ruff", "not an install the key can name"),
     ("npm install -g @openai/codex@latest", "not an install the key can name"),
     ("npx -y prettier --check .", "not an install the key can name"),
+    ("npx -y @anthropic-ai/mcpb validate .", "not an install the key can name"),
+    ("npm exec --yes @anthropic-ai/mcpb validate .", "not an install the key can name"),
+    ("npm ci", "not an install the key can name"),
+    ("npm ci --prefix ci/npm-lock", "not an install the key can name"),
+    ("npm install --ignore-scripts --prefix ci/npm-lock", "not an install the key can name"),
     ("uvx ruff check", "not an install the key can name"),
     ("pip --quiet install ruff", "not an install the key can name"),
     ("python -m pip -q install ruff", "not an install the key can name"),
@@ -228,7 +232,7 @@ def test_every_install_of_the_round_has_its_own_set_in_the_key():
     ("${PIP:-pip} install ruff", "not an install the key can name"),
     ("PIP install ruff", "not an install the key can name"),
     # A single & starts a second command; the one before it must not cover it.
-    (f"npx {ci_round.MCPB} validate . & apt-get install -y jq", "not an install the key can name"),
+    (f"{NPM_FROM_THE_LOCK} & apt-get install -y jq", "not an install the key can name"),
 ])
 def test_an_install_without_its_set_is_caught(script, fault):
     runs, uses = round_runs_and_uses()
@@ -306,14 +310,23 @@ def test_the_route_job_installs_the_pinned_resolver():
     assert job.index('python -m pip install --quiet "%s"' % ci_round.UV) < job.index("python scripts/ci_round.py")
 
 
-def test_what_the_jobs_download_is_in_the_key():
-    said = lambda cmd, **kwargs: SimpleNamespace(stdout="2.1.0\n")
-    assert ci_round.downloaded_versions(lambda path: {"tag_name": "2026.12.01"}, said) == [
+def locked(root, packages):
+    (root / "ci" / "npm-lock").mkdir(parents=True)
+    (root / "ci" / "npm-lock" / "package-lock.json").write_text(json.dumps({"packages": packages}), encoding="utf-8")
+    return root
+
+
+def test_what_the_jobs_download_is_in_the_key(tmp_path):
+    good = locked(tmp_path / "good", {"node_modules/@anthropic-ai/mcpb": {"version": "2.1.0"}})
+    assert ci_round.downloaded_versions(lambda path: {"tag_name": "2026.12.01"}, good) == [
         "@anthropic-ai/mcpb==2.1.0", "geoip==2026.12.01"]
-    for api, run in ((lambda path: {"tag_name": ""}, said),
-                     (lambda path: {"tag_name": "1"}, lambda cmd, **kwargs: SimpleNamespace(stdout=""))):
+    for api, root in ((lambda path: {"tag_name": ""}, good),
+                      (lambda path: {"tag_name": "1"}, locked(tmp_path / "empty", {})),
+                      (lambda path: {"tag_name": "1"}, locked(tmp_path / "blank", {"node_modules/@anthropic-ai/mcpb": {"version": ""}}))):
         with pytest.raises(ValueError):
-            ci_round.downloaded_versions(api, run)
+            ci_round.downloaded_versions(api, root)
+    with pytest.raises(FileNotFoundError):
+        ci_round.downloaded_versions(lambda path: {"tag_name": "1"}, tmp_path / "no-lock")
 
 
 def test_a_green_run_of_a_pull_request_of_this_repository_proves():

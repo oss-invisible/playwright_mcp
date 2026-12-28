@@ -351,7 +351,8 @@ jobs:
           curl -LsSf --retry 4 --retry-all-errors -o "$RUNNER_TEMP/uv-install.sh" https://astral.sh/uv/install.sh
           sh "$RUNNER_TEMP/uv-install.sh"
           export PATH="$HOME/.local/bin:$PATH"
-          npx -y @anthropic-ai/mcpb validate .
+          npm ci --ignore-scripts --prefix ci/npm-lock
+          ci/npm-lock/node_modules/.bin/mcpb validate .
           python scripts/pack_bundle.py --output /tmp/bundle
           python scripts/pack_bundle.py --smithery --output /tmp/bundle
           mkdir /tmp/unpacked

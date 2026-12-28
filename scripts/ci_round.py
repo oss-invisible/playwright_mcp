@@ -54,8 +54,10 @@ EDITABLE = "editables~=0.3"
 POINTER = "ci/engine-candidate.json"
 # The lowest Python of the package: a universal resolution then covers every platform and every later Python.
 PYTHON = "3.11"
-# Downloaded by the jobs at whatever version is current: the bundle CLI and the GeoIP database the engine reads.
+# Downloaded by the jobs outside the index: the bundle CLI, at the version of its npm lock, and the GeoIP database the engine
+# reads, at whatever version is current.
 MCPB = "@anthropic-ai/mcpb"
+NPM_LOCK = "ci/npm-lock/package-lock.json"
 GEOIP_RELEASE = "repos/daijro/geoip-all-in-one/releases/latest"
 
 
@@ -91,9 +93,10 @@ def gh_api(path):
     return json.loads(done.stdout)
 
 
-def downloaded_versions(api=gh_api, run=subprocess.run):
-    """The versions of what the jobs download outside the index. An empty answer raises."""
-    mcpb = run(["npm", "view", MCPB, "version"], check=True, capture_output=True, text=True, timeout=60).stdout.strip()
+def downloaded_versions(api=gh_api, root=ROOT):
+    """The versions of what the jobs download outside the index. A missing or empty one raises."""
+    packages = json.loads((root / NPM_LOCK).read_text(encoding="utf-8"))["packages"]
+    mcpb = packages.get("node_modules/" + MCPB, {}).get("version", "")
     geoip = api(GEOIP_RELEASE)["tag_name"]
     if not mcpb or not geoip:
         raise ValueError("no version for %s" % (MCPB if not mcpb else "the GeoIP database"))

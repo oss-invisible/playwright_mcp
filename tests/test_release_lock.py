@@ -1,9 +1,14 @@
 """publish.yml runs no package of the index that was not named by its hash. Its gate resolves and downloads what a user gets,
-to read the seal of the core, and installs nothing beside the signed files; the dry run installs one tool from a lock."""
+to read the seal of the core, and installs nothing beside the signed files; the dry run installs one tool from a lock. The one npm
+package, which packs the bundles, comes from ci/npm-lock by its integrity. A script a step calls is a step too: every line
+of scripts/ that names an installer is in a closed list."""
 
+import ast
+import json
 import re
 from pathlib import Path
 
+import pytest
 from test_the_dry_run_walks_the_whole_road import read_workflow
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,3 +72,157 @@ def test_every_entry_of_the_lock_has_its_hash():
             current.append(line.strip())
     assert [entry[0].split("==")[0] for entry in entries] == ["trove-classifiers"]
     assert all(len(entry) > 1 for entry in entries), entries
+
+
+NPM_LOCK = ROOT / "ci" / "npm-lock"
+NPM_PROGRAMS = re.compile(r"(?<![\w./-])(?:npm|npx|yarn|pnpm|corepack)(?![\w-])")
+FROM_THE_LOCK = "if [ -f ci/npm-lock/package-lock.json ]; then npm ci --ignore-scripts --prefix ci/npm-lock; fi"
+
+
+def npm_commands(text):
+    lines = (line.strip() for line in text.replace("\\\n", " ").split("\n"))
+    return [line.removeprefix("- ").removeprefix("run: ") for line in lines
+            if not line.startswith("#") and NPM_PROGRAMS.search(line.split(" #", 1)[0])]
+
+
+def test_the_publication_runs_no_npm_package_outside_the_lock():
+    # One in the dry run and one in the job of the release page, each before it packs.
+    assert npm_commands(PUBLISH.read_text(encoding="utf-8")) == [FROM_THE_LOCK, FROM_THE_LOCK]
+    jobs = read_workflow(PUBLISH.read_text(encoding="utf-8"))["jobs"]
+    for name, job in jobs.items():
+        for step in job.get("steps", []):
+            run = step.get("run", "")
+            if "pack_bundle.py" in run:
+                assert -1 < run.find(FROM_THE_LOCK) < run.find("pack_bundle.py"), name
+
+
+def test_an_npm_command_added_to_the_publication_is_seen():
+    for line in ("run: npx -y @anthropic-ai/mcpb pack .", "- run: npm install -g npm", "pnpm dlx x", "corepack enable"):
+        assert npm_commands("    steps:\n      %s\n" % line) != [], line
+    assert npm_commands("      # npm ci\n      - uses: actions/setup-node@abc\n") == []
+
+
+def test_every_npm_package_of_the_lock_has_its_integrity():
+    asked = json.loads((NPM_LOCK / "package.json").read_text(encoding="utf-8"))["dependencies"]
+    packages = json.loads((NPM_LOCK / "package-lock.json").read_text(encoding="utf-8"))["packages"]
+    assert packages[""]["dependencies"] == asked and list(asked) == ["@anthropic-ai/mcpb"]
+    assert re.fullmatch(r"\d+\.\d+\.\d+", asked["@anthropic-ai/mcpb"])
+    held = {name: package for name, package in packages.items() if name}
+    assert "node_modules/@anthropic-ai/mcpb" in held
+    assert [name for name, package in held.items()
+            if not package.get("integrity", "").startswith("sha512-")
+            or not package.get("resolved", "").startswith("https://registry.npmjs.org/")
+            or package.get("hasInstallScript")] == []
+
+
+def test_the_installed_packages_stay_out_of_what_is_built_and_a_new_lock_is_rehearsed():
+    assert "node_modules/" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+    dry = read_workflow((ROOT / ".github" / "workflows" / "publish-dry-run.yml").read_text(encoding="utf-8"))
+    triggers = dry.get("on", dry.get(True))
+    assert "ci/npm-lock/**" in triggers["pull_request"]["paths"]
+
+
+SCRIPTS = ROOT / "scripts"
+WORKFLOWS = ROOT / ".github" / "workflows"
+NAMES_AN_INSTALLER = re.compile(
+    r"(?<![\w-])(?:-[A-Za-z]*m|get-)?(?:pip[\d.]*|pipx|uvx|uv|npm|npx|yarn|pnpm|corepack)(?![\w-])"
+    r"|(?<![`\w-])(?:apt(?:-get)?(?: -\S+)* install|(?:brew|choco|winget|cargo|gem|dnf|zypper|conda) install)(?![\w-])", re.I)
+# What the scripts say about an installer today. None of these lines runs a package the tree does not name: `pip download` of
+# ci_index_wait.py asks the index and installs nothing, `uv pip compile` of ci_round.py resolves names for the key of the
+# round, and the rest is the names of those sets, text of messages and the lines check_content.py refuses in the documents.
+IN_THE_SCRIPTS = {
+    "check_content.py": [
+        "%s: carries the uv installer but not the README's line `%s`",
+        """(?:uvx[ \\t]+|[\\"'`])""",
+        "astral.sh/uv/install",
+        "docs/pip.md {}",
+        "pip install pipx install pipx run",
+    ],
+    "ci_index_wait.py": [
+        "::notice::pip resolves %s from the index, %d rounds in a row",
+        "pip did not answer within %d s",
+        "pip exited %d",
+        "the index does not list %s to pip after %d s, %d of %d rounds in a row (%s): was it published?",
+        "{} -m pip download --no-deps --no-cache-dir --disable-pip-version-check --quiet --index-url {} --dest {} {}",
+    ],
+    "ci_round.py": [
+        "pip",
+        "pip pytest",
+        "uv",
+        "uv pip compile named no package",
+        "uv pip compile {} --universal --python-version {} --no-header --no-annotate",
+        "uv==0.14.0",
+    ],
+    "pack_bundle.py": [
+        "the packer of the lock is not installed: npm ci --ignore-scripts --prefix ci/npm-lock",
+        "uv",
+    ],
+}
+
+
+def installer_lines(source):
+    """Every string of a script that names an installer, docstrings and comments aside. A list or a tuple of words is read as
+    the one command line it is, a word that is not written out as ``{}``."""
+    tree = ast.parse(source)
+    prose = {id(node.value) for node in ast.walk(tree) if isinstance(node, ast.Expr)}
+    found, taken = [], set()
+    for node in ast.walk(tree):  # a list is met before its words
+        if isinstance(node, (ast.List, ast.Tuple)):
+            words = [w.value if isinstance(w, ast.Constant) and isinstance(w.value, str) else "{}" for w in node.elts]
+            if NAMES_AN_INSTALLER.search(" ".join(words)):
+                found.append(" ".join(words))
+                taken.update(id(w) for w in node.elts)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in prose | taken:
+            if NAMES_AN_INSTALLER.search(node.value):
+                found.append(node.value)
+    return sorted(found)
+
+
+def scripts_the_steps_call():
+    """The Python files the steps of the workflows of this repository run, as they are written."""
+    called = set()
+    for workflow in WORKFLOWS.glob("*.yml"):
+        for job in read_workflow(workflow.read_text(encoding="utf-8"))["jobs"].values():
+            for step in job.get("steps", []):
+                called.update(re.findall(r"""python3?(?: -[IBu]+)* +"?([^\s"']+\.py)""", step.get("run", "")))
+    return called
+
+
+def read_scripts():
+    held = {path.name: installer_lines(path.read_text(encoding="utf-8")) for path in sorted(SCRIPTS.glob("*.py"))}
+    return {name: lines for name, lines in held.items() if lines}
+
+
+def test_no_script_names_an_installer_nobody_read():
+    assert read_scripts() == IN_THE_SCRIPTS
+
+
+def test_every_script_a_step_calls_is_one_of_the_scripts_read():
+    called = scripts_the_steps_call()
+    assert any(path.endswith("scripts/pack_bundle.py") for path in called), "no step calls the packer: this test reads nothing"
+    # The series' own reader of its open defects, fetched from the public repository by the step that runs it.
+    outside = {path for path in called if not (SCRIPTS / Path(path).name).is_file()}
+    assert outside == {"$S/tools/open_defects.py"}
+
+
+@pytest.mark.parametrize("source", [
+    'npx = "npx.cmd" if win else "npx"\nsubprocess.run([npx, "-y", "@anthropic-ai/mcpb", "pack", a, b])\n',
+    'subprocess.run(["npx", "-y", "@anthropic-ai/mcpb", "pack"])\n',
+    'os.system("npx -y @anthropic-ai/mcpb pack .")\n',
+    'subprocess.run("cd x && npm install -g y", shell=True)\n',
+    'subprocess.run([sys.executable, "-m", "pip", "install", name])\n',
+    'run(("uvx", tool))\n',
+    'subprocess.run(f"pip install {name}", shell=True)\n',
+])
+def test_a_script_that_runs_a_package_of_the_index_is_seen(source):
+    assert installer_lines(source) != [], source
+
+
+def test_the_words_of_a_script_about_itself_are_not_read():
+    assert installer_lines('''"""npx -y x"""\n# pip install x\ndef f():\n    "uvx x"\n    return "ci/npm-lock"\n''') == []
+
+
+def test_a_verb_changed_in_a_list_is_seen():
+    asked = installer_lines('subprocess.run([sys.executable, "-m", "pip", "download", name])\n')
+    assert asked == ["{} -m pip download {}"]
+    assert installer_lines('subprocess.run([sys.executable, "-m", "pip", "install", name])\n') != asked

@@ -21,6 +21,7 @@ on:
       - scripts/ci_index_wait.py
       - scripts/pack_bundle.py
       - scripts/pack_extension.py
+      - ci/npm-lock/**
   workflow_dispatch:
 
 permissions:
