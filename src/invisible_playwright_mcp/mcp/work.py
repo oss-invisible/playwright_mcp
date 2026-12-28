@@ -33,6 +33,7 @@ from __future__ import annotations
 import asyncio
 import os
 import time
+import weakref
 from pathlib import Path
 from dataclasses import dataclass
 from typing import Awaitable, Callable, Optional
@@ -220,6 +221,13 @@ class Work:
         #: The browsers that are open, by role, and what each was launched with.
         self._open: dict[str, StealthSession] = {}
         self._launched: dict[str, dict] = {}
+        #: The sessions this process chose to close, or is closing: what one of
+        #: them answers from then on is our doing, not a death.
+        self._closed_here: weakref.WeakSet = weakref.WeakSet()
+        #: Dead browsers, forgotten and not yet closed. A dead one still holds
+        #: what a close releases (on Linux its process, and with it its
+        #: profile's lock), so it is closed before anything else is started.
+        self._dead: list = []
         #: The role the last command was aimed at. See `focused()`, which is
         #: the only reader and which never hands out a browser that is not
         #: open.
@@ -371,6 +379,7 @@ class Work:
                 settings["proxy"] = main_launched["proxy"]
             exit_note = "this machine's own address, the same as main"
 
+        await self._bury()
         self._refuse_a_held_profile(role, settings.get("profile_dir"))
 
         if self._engine is not None and not self._engine.ready():
@@ -484,29 +493,54 @@ class Work:
         session = self._open.pop(role, None)
         self._launched.pop(role, None)
         if session is not None:
-            with swallow("a browser being closed may already be gone, and a "
-                         "close that fails must not stop the next open"):
-                await session.close()
+            self._closed_here.add(session)
+            await self._close_session(session)
+        await self._bury()
+
+    async def _close_session(self, session) -> None:
+        with swallow("a browser being closed may already be gone, and a "
+                     "close that fails must not stop the next open"):
+            await session.close()
+
+    async def _bury(self) -> None:
+        while self._dead:
+            await self._close_session(self._dead.pop())
 
     async def close_all(self) -> None:
         for role in list(self._open):
             await self._drop(role)
+        await self._bury()
 
     # --- act ------------------------------------------------------------------
 
-    def gone(self, role: str) -> RuntimeError:
+    def gone(self, role: str, session) -> RuntimeError:
         """Forget this browser, and answer the sentence that says it is gone.
 
         ⛔ ONE PLACE, BECAUSE IT IS ONE FACT WITH TWO HALVES: the model is
         told what to call, and the dead object is dropped so the next
         `browser_open` starts clean rather than handing the same corpse out
-        again. Three callers notice a browser is gone and none of them may
-        do only half of this: `session` locally, `acting` when an action
-        raises a closed target, and `status` when the question does.
+        again. Whoever notices a browser is gone does both, through here or
+        through `_ended`.
+
+        Only this browser is forgotten: a command that waited on one that has
+        been replaced must not take the new one with it.
         """
-        self._open.pop(role, None)
-        self._launched.pop(role, None)
+        if self._open.get(role) is session:
+            del self._open[role]
+            self._launched.pop(role, None)
+            self._dead.append(session)
         return RuntimeError(GONE % role)
+
+    def _ended(self, role: str, session) -> RuntimeError:
+        """The sentence for a command whose browser ended under it."""
+        if session in self._closed_here:
+            return RuntimeError(NOT_OPEN % role)
+        rec = self._typing.get(role)
+        if rec is not None and rec.outlived and asyncio.current_task() is rec.task:
+            # A typing in the background has nobody waiting for its answer:
+            # the death is said to the next one who asks, not spent on it.
+            return RuntimeError(GONE % role)
+        return self.gone(role, session)
 
     def session(self, role: str) -> StealthSession:
         """This browser, open and worth handing out, or the one sentence that
@@ -517,15 +551,15 @@ class Work:
         sentences name `browser_open`, which is the model's next call.
 
         ⛔ AND WHAT IT CAN SEE IS LOCAL: `is_usable` asks the object, not the
-        browser, and a killed engine answers "connected" for seconds. The
-        round trip is what notices that, which is why the callers below
-        translate a closed target as well rather than trusting this.
+        browser, and the object hears of a killed engine a moment after it
+        dies. That is why the callers below ask again after a command failed,
+        and translate a closed target as well rather than trusting this.
         """
         session = self._open.get(role)
         if session is None:
             raise RuntimeError(NOT_OPEN % role)
         if not session.is_usable():
-            raise self.gone(role)
+            raise self.gone(role, session)
         return session
 
     async def acting(self, fn: Callable[..., Awaitable], *args,
@@ -548,7 +582,8 @@ class Work:
         engine crashed mid-call - surfaces as a closed target; that is the
         same fact as a browser found dead beforehand, and it gets the same
         sentence, with the browser forgotten so the next open starts clean.
-        Any other failure is the page's answer and passes through untouched.
+        Any other failure is the page's answer and passes through untouched,
+        as long as the browser is still there.
         """
         at = role or DEFAULT_BROWSER_ID
         # Before the queue: what the page asks while this waits, nobody had read
@@ -668,7 +703,9 @@ class Work:
         """How many characters the field holds, or None when it cannot be read:
         a courtesy, and nothing that is said depends on it."""
         with swallow("how far it got is a courtesy; what is said stands without it"):
-            held = await self.session(at).page().locator(rec.selector).first.input_value(
+            # Not through `session`, which would spend the news that the
+            # browser is gone on a courtesy that swallows it.
+            held = await self._open[at].page().locator(rec.selector).first.input_value(
                 timeout=1_000)
             return len(held)
         return None
@@ -761,7 +798,14 @@ class Work:
         try:
             return await fn(session, *args, **kwargs)
         except TargetClosedError:
-            raise self.gone(at) from None
+            raise self._ended(at, session) from None
+        except Exception:
+            # A browser that ended can fail a command in any words: with its
+            # pages closed there is simply no page. What it failed with says
+            # nothing; whether it is still there does.
+            if session.is_usable():
+                raise
+            raise self._ended(at, session) from None
 
     # --- look -------------------------------------------------------------------
 
@@ -791,10 +835,11 @@ class Work:
         another field belongs to that field alone, or the two get a chance to
         disagree.
         """
-        here = self.focused()
         rows = []
         for name in self.roles():
-            session = self._open[name]
+            session = self._open.get(name)
+            if session is None:
+                continue
             try:
                 pages = await session.describe_pages()
             except TargetClosedError:
@@ -804,9 +849,14 @@ class Work:
                 # listed as running - the live panes draw this answer, and a
                 # pane over a browser that no longer exists is the frozen
                 # picture of [B202], one layer up.
-                self.gone(name)
+                self._ended(name, session)
                 continue
             except Exception:
+                pages = None
+            if not session.is_usable():
+                self._ended(name, session)
+                continue
+            if pages is None:
                 # Readable as a state rather than as an absence: a browser whose
                 # pages cannot be read is not a browser with no pages, and a pane
                 # drawing "nothing open" over a live window would be a lie.
@@ -821,7 +871,8 @@ class Work:
             rows.append({"id": name,
                          "url": (shown["url"] or "") if shown else "", "urls": urls})
         return {
-            "focus": here,
+            # Asked after the loop: a browser found gone is not focused.
+            "focus": self.focused(),
             "browsers": rows,
             # ⛔ THE NOTE NAMES `main` FROM THE CONSTANT, NEVER FROM `here`.
             # They were the same string until 0.55.0 and this line simply used
@@ -849,11 +900,13 @@ class Work:
             # memory - so without this the status of a browser whose engine had
             # been killed read exactly like the status of a healthy one.
             # Measured 2026-09-14 against firefox-30.
-            raise self.gone(role) from None
+            raise self._ended(role, session) from None
         except Exception:
             # Any other failure is the page being difficult, not the browser
             # being gone: the identity is still worth reporting.
             rows = None
+        if not session.is_usable():
+            raise self._ended(role, session)
         typing_said, typing = await self.typing_report(role)
         if rows is None:
             where = "the page is unreadable"

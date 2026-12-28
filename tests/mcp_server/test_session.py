@@ -2,6 +2,7 @@
 its context, with no bookkeeping of its own."""
 import pytest
 
+from invisible_playwright_mcp.mcp import session as session_module
 from invisible_playwright_mcp.mcp.session import StealthSession
 
 
@@ -143,3 +144,28 @@ async def test_usable_means_started_and_not_closed_here():
 
     await s.close()
     assert s.is_usable() is False
+
+
+@pytest.mark.parametrize("launched", [_FakeContext, _FakeBrowser],
+                         ids=["with-a-profile", "without-a-profile"])
+async def test_a_session_whose_context_closed_is_not_usable(monkeypatch, launched):
+    """An engine that goes away closes the context. With a profile the session
+    holds a context and no browser to ask, so that event is all it has.
+
+    Known-bad: ask only `is_connected()`.
+    """
+    class _Launcher:
+        def __init__(self, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return launched()
+
+    monkeypatch.setattr(session_module, "InvisiblePlaywright", _Launcher)
+    session = StealthSession()
+    await session.start()
+    assert session.is_usable()
+
+    session._context.listeners["close"](session._context)
+
+    assert not session.is_usable()
