@@ -3,8 +3,9 @@ name: publish-dry-run
 # The road of publish.yml, walked before the day: the same jobs and checks, without the upload, the registry entry, the tag and the release.
 #
 # A release pull request (into release/N.x, asking a version that is not tagged) is walked on its own tree, which already has the signed run of its
-# line. Any other change of the road is walked on the last release, the one tree that is certain to have a signed run: what the change breaks shows
-# there.
+# line. Any other change of the road is walked on the last release, the one tree that is certain to have a signed run. The steps of the workflow and the
+# scripts they run from `road/` are those of the change, and before the pack so are scripts/ and the lock of the packer, laid over the released tree.
+# Every other file is the release's: a change to one of them shows at the next release.
 
 on:
   pull_request:

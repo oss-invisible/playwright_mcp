@@ -337,6 +337,11 @@ jobs:
         run: |
           mv road "$RUNNER_TEMP/road"
           git clean -ffdxq
+          # A replay is on the tree of the last release: the next step packs it with the packers and the lock of the change
+          # under test, or a change of one of them would run for the first time on the day of a publication.
+          mkdir -p ci scripts
+          cp -R "$RUNNER_TEMP/road/ci/npm-lock" ci/
+          cp -R "$RUNNER_TEMP/road/scripts/." scripts/
       - name: pack both bundles and the three extension archives from the tagged tree
         run: |
           set -euo pipefail

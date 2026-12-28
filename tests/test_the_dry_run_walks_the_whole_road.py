@@ -486,6 +486,42 @@ def test_a_replay_moves_every_job_that_runs_the_tree_to_the_released_commit(tmp_
     assert _run(tmp_path, step["run"], "", repo, SHA="0" * 40).returncode != 0, "a job went on beside the commit the road named"
 
 
+# A replay walks the tree of the last release, which holds the packers and the lock of that day. Those of the change are
+# laid over it: without them the change of a lock is packed for the first time on the day of the next publication.
+# On a release pull request the two trees are one commit, and the step leaves the tree as it is.
+@pytest.mark.parametrize("released_is_the_change", [False, True])
+def test_the_tag_tree_is_packed_with_the_packers_and_the_lock_of_the_change(tmp_path, released_is_the_change):
+    repo = tmp_path / "repo"
+    (repo / "scripts").mkdir(parents=True)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+    def git(*args):
+        base = ["git", "-c", "user.name=test", "-c", "user.email=test@users.noreply.github.com", "-c", "commit.gpgsign=false",
+                "-c", "core.hooksPath=no-hooks", "-c", "core.autocrlf=false"]
+        return subprocess.run(base + list(args), cwd=repo, env=env, capture_output=True, text=True, check=True, timeout=60).stdout.strip()
+
+    change = {"scripts/pack_bundle.py": "the packer of the change\n", "scripts/pack_extension.py": "the other of the change\n",
+              "ci/npm-lock/package.json": "of the change\n", "ci/npm-lock/package-lock.json": "the lock of the change\n"}
+    released = change if released_is_the_change else {"scripts/pack_bundle.py": "the packer of the release\n"}
+    git("init", "-q", "-b", "main")
+    for rel, text in released.items():
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_bytes(text.encode("utf-8"))
+    git("add", "-A")
+    git("commit", "-q", "-m", "released")
+    for rel, text in change.items():
+        (repo / "road" / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / "road" / rel).write_bytes(text.encode("utf-8"))
+    (tmp_path / "temp").mkdir()
+    ran = _run(tmp_path, _step("rehearse", "the released tree as the job of the tag finds it"), "", repo,
+               RUNNER_TEMP=(tmp_path / "temp").as_posix())
+    assert ran.returncode == 0, ran.stderr
+    assert not (repo / "road").exists(), "the checkout of the change is still inside the tree that is packed"
+    assert {rel: (repo / rel).read_bytes().decode("utf-8") for rel in change if (repo / rel).is_file()} == change
+    if released_is_the_change:
+        assert git("status", "--porcelain") == "", "a release pull request packs its own tree and nothing else"
+
+
 @pytest.mark.parametrize("replay, judge, passes", [
     ("", 1, False), ("false", 1, False), ("true", 1, True), ("", 0, True), ("true", 0, True),
 ])
