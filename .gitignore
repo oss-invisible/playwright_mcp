@@ -165,3 +165,6 @@ job_applications/
 # Your own key, your own CV, your own address. Created from data_folder_example
 # on first run. Was tracked until it leaked an API key.
 data_folder/*.yaml
+
+# The packer of the bundle, installed from ci/npm-lock.
+node_modules/

@@ -7,7 +7,8 @@ MCPB manifest 0.4), `pyproject.toml` with the dependencies, the package under
 whose dependencies cannot be bundled portably (pydantic, which the MCP SDK
 needs), and it is what `uv run --directory <bundle> python -m invisible_playwright_mcp` runs.
 `.mcpbignore` keeps everything else out; this script packs with the official
-CLI and then LISTS the archive against an allowed set, because an ignore file
+CLI, the one ci/npm-lock holds with the integrity of every package
+(`npm ci --ignore-scripts --prefix ci/npm-lock` installs it), and then LISTS the archive against an allowed set, because an ignore file
 is a list of what to drop and a secret is what nobody thought to list.
 
 Two things are staged before packing, on purpose:
@@ -39,6 +40,8 @@ import tomllib
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+#: The packer the lock installs: no other one packs, and a tree without it packs nothing.
+MCPB = ROOT / "ci" / "npm-lock" / "node_modules" / ".bin" / ("mcpb.cmd" if sys.platform == "win32" else "mcpb")
 
 #: The whole of what a bundle may hold, as archive paths or path prefixes.
 ALLOWED = ("manifest.json", "pyproject.toml", "README.md", "LICENSE",
@@ -114,6 +117,9 @@ def main(argv=None) -> int:
         print("manifest.json is %s, pyproject.toml is %s: not packing a bundle that lies"
               % (manifest["version"], version))
         return 2
+    if not MCPB.is_file():
+        print("the packer of the lock is not installed: npm ci --ignore-scripts --prefix ci/npm-lock")
+        return 2
 
     out_dir = pathlib.Path(args.output)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -128,8 +134,7 @@ def main(argv=None) -> int:
 
     staging = stage(args.smithery)
     try:
-        npx = "npx.cmd" if sys.platform == "win32" else "npx"
-        r = subprocess.run([npx, "-y", "@anthropic-ai/mcpb", "pack", str(staging), str(out)],
+        r = subprocess.run([str(MCPB), "pack", str(staging), str(out)],
                            capture_output=True, text=True, encoding="utf-8", errors="replace")
         sys.stdout.write(r.stdout)
         if r.returncode != 0:

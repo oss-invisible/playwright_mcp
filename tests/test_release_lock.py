@@ -1,6 +1,8 @@
 """publish.yml runs no package of the index that was not named by its hash. Its gate resolves and downloads what a user gets,
-to read the seal of the core, and installs nothing beside the signed files; the dry run installs one tool from a lock."""
+to read the seal of the core, and installs nothing beside the signed files; the dry run installs one tool from a lock. The one npm
+package, which packs the bundles, comes from ci/npm-lock by its integrity."""
 
+import json
 import re
 from pathlib import Path
 
@@ -67,3 +69,51 @@ def test_every_entry_of_the_lock_has_its_hash():
             current.append(line.strip())
     assert [entry[0].split("==")[0] for entry in entries] == ["trove-classifiers"]
     assert all(len(entry) > 1 for entry in entries), entries
+
+
+NPM_LOCK = ROOT / "ci" / "npm-lock"
+NPM_PROGRAMS = re.compile(r"(?<![\w./-])(?:npm|npx|yarn|pnpm|corepack)(?![\w-])")
+FROM_THE_LOCK = "if [ -f ci/npm-lock/package-lock.json ]; then npm ci --ignore-scripts --prefix ci/npm-lock; fi"
+
+
+def npm_commands(text):
+    lines = (line.strip() for line in text.replace("\\\n", " ").split("\n"))
+    return [line.removeprefix("- ").removeprefix("run: ") for line in lines
+            if not line.startswith("#") and NPM_PROGRAMS.search(line.split(" #", 1)[0])]
+
+
+def test_the_publication_runs_no_npm_package_outside_the_lock():
+    # One in the dry run and one in the job of the release page, each before it packs.
+    assert npm_commands(PUBLISH.read_text(encoding="utf-8")) == [FROM_THE_LOCK, FROM_THE_LOCK]
+    jobs = read_workflow(PUBLISH.read_text(encoding="utf-8"))["jobs"]
+    for name, job in jobs.items():
+        for step in job.get("steps", []):
+            run = step.get("run", "")
+            if "pack_bundle.py" in run:
+                assert -1 < run.find(FROM_THE_LOCK) < run.find("pack_bundle.py"), name
+
+
+def test_an_npm_command_added_to_the_publication_is_seen():
+    for line in ("run: npx -y @anthropic-ai/mcpb pack .", "- run: npm install -g npm", "pnpm dlx x", "corepack enable"):
+        assert npm_commands("    steps:\n      %s\n" % line) != [], line
+    assert npm_commands("      # npm ci\n      - uses: actions/setup-node@abc\n") == []
+
+
+def test_every_npm_package_of_the_lock_has_its_integrity():
+    asked = json.loads((NPM_LOCK / "package.json").read_text(encoding="utf-8"))["dependencies"]
+    packages = json.loads((NPM_LOCK / "package-lock.json").read_text(encoding="utf-8"))["packages"]
+    assert packages[""]["dependencies"] == asked and list(asked) == ["@anthropic-ai/mcpb"]
+    assert re.fullmatch(r"\d+\.\d+\.\d+", asked["@anthropic-ai/mcpb"])
+    held = {name: package for name, package in packages.items() if name}
+    assert "node_modules/@anthropic-ai/mcpb" in held
+    assert [name for name, package in held.items()
+            if not package.get("integrity", "").startswith("sha512-")
+            or not package.get("resolved", "").startswith("https://registry.npmjs.org/")
+            or package.get("hasInstallScript")] == []
+
+
+def test_the_installed_packages_stay_out_of_what_is_built_and_a_new_lock_is_rehearsed():
+    assert "node_modules/" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+    dry = read_workflow((ROOT / ".github" / "workflows" / "publish-dry-run.yml").read_text(encoding="utf-8"))
+    triggers = dry.get("on", dry.get(True))
+    assert "ci/npm-lock/**" in triggers["pull_request"]["paths"]

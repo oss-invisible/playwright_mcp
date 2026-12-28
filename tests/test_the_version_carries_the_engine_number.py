@@ -44,6 +44,10 @@ MANIFESTS = {
     ".codex-plugin/plugin.json": 1,
 }
 
+#: The npm lock of the tool that packs the bundles: the versions of other people's packages, in a private package that is never
+#: published. It is no manifest of the server or of a plugin.
+TOOL_LOCK = ("ci/npm-lock/package.json", "ci/npm-lock/package-lock.json")
+
 
 def _numbers(version: str) -> tuple:
     return tuple(int(p) for p in version.split(".") if p.isdigit())
@@ -113,6 +117,8 @@ def _declared_versions() -> dict:
                              capture_output=True, text=True, encoding="utf-8").stdout
     out = {}
     for rel in filter(None, tracked.split("\0")):
+        if rel in TOOL_LOCK:
+            continue
         if rel.endswith(".json"):
             found = _json_versions(json.loads((ROOT / rel).read_text(encoding="utf-8")))
         elif rel.endswith((".yml", ".yaml", ".md")):
@@ -206,3 +212,9 @@ def test_a_wrong_or_unlisted_manifest_is_found(change, said):
     assert manifest_findings("77.75.0", _all_at("77.75.0")) == []
     wrong = manifest_findings("77.75.0", {**_all_at("77.75.0"), **change})
     assert any(said in line for line in wrong), wrong
+
+
+def test_the_lock_left_out_of_the_manifests_is_a_package_that_cannot_be_published():
+    for rel in TOOL_LOCK:
+        assert (ROOT / rel).is_file(), rel
+    assert json.loads((ROOT / TOOL_LOCK[0]).read_text(encoding="utf-8"))["private"] is True

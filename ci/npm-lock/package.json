@@ -1,0 +1,9 @@
+{
+  "name": "bundle-tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The tools that pack the MCP bundle, installed only from package-lock.json",
+  "dependencies": {
+    "@anthropic-ai/mcpb": "2.1.2"
+  }
+}
