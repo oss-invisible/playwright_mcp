@@ -44,6 +44,23 @@ DIFFERENT_IN_THE_DRY_RUN = {
 }
 
 
+_NOT_READ_STEP = "the defect list of the series is not read (a pull request from a fork)"
+_KEY_STEP = "actions/create-github-app-token"
+_DEFECTS_STEP = "no known defect is open (the series' file, on its main)"
+TRUSTED = ("github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'merge_group' || "
+           "(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)")
+REFUSED = ("github.event_name != 'push' && github.event_name != 'workflow_dispatch' && github.event_name != 'merge_group' && "
+           "!(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)")
+#: The one secret a job of the dry run holds, in the one step that makes the token of the engine's repository, for trusted code.
+_THE_SECRET = "secrets.ENGINE_READ_APP_KEY"
+# The steps that run for trusted code only, or only for the rest: a pull request from a fork has no key and is told the engine was not read.
+ONLY_FOR = {
+    ("gate", _KEY_STEP): TRUSTED,
+    ("gate", _DEFECTS_STEP): TRUSTED,
+    ("gate", _NOT_READ_STEP): REFUSED,
+}
+
+
 # ----------------------------------------------------------------------------------------------- reading a workflow
 
 
@@ -195,6 +212,12 @@ _READS_THE_ROAD = re.compile(r"\binputs\.|github\.event_name|GITHUB_EVENT_NAME|g
 _WRITES = re.compile(r"\bsecrets\.")
 
 
+def _the_key_of_the_engine(job: str, step: dict) -> bool:
+    """The step that makes the read token of the engine's repository, with that one secret and only for trusted code."""
+    return ((job, label(step)) == ("gate", _KEY_STEP) and step.get("if") == TRUSTED and step.get("id") == "engine-read"
+            and set(re.findall(r"\bsecrets\.\w+", str(step))) == {_THE_SECRET})
+
+
 def dry_run_problems(text: str) -> list[str]:
     """Why the dry run of this publish.yml does not walk the road of the publication; empty when it does."""
     workflow = read_workflow(text)
@@ -214,7 +237,7 @@ def dry_run_problems(text: str) -> list[str]:
             both[name] = job
         permissions = job.get("permissions") or {}
         may_write = (not isinstance(permissions, dict) or "write" in permissions.values() or "environment" in job or "secrets" in job
-                     or any(_WRITES.search(str(s)) for s in job.get("steps", [])))
+                     or any(_WRITES.search(str(s)) for s in job.get("steps", []) if not _the_key_of_the_engine(name, s)))
         if may_write and in_dry is not False:
             out.append(f"job {name!r} can write or holds a secret, and it runs in the dry run")
     if "write" in str(workflow.get("permissions", "")) or _READS_THE_ROAD.search(str(workflow.get("env", ""))):
@@ -237,7 +260,7 @@ def dry_run_problems(text: str) -> list[str]:
                 out.append(f"step {key[1]!r} of job {name!r} runs only on the day of the publication: run it in the dry run too")
     out += [f"ONLY_IN_THE_REAL_ROAD names {key!r}, which is not a step of a real-only job" for key in ONLY_IN_THE_REAL_ROAD if key not in seen_real]
 
-    seen_different = set()
+    seen_different, seen_only_for = set(), set()
     for name, job in both.items():
         rest = {k: v for k, v in job.items() if k not in ("if", "steps", "needs")}
         if _READS_THE_ROAD.search(str(rest)):
@@ -246,7 +269,12 @@ def dry_run_problems(text: str) -> list[str]:
             out.append(f"job {name!r} has continue-on-error")
         for step in job.get("steps", []):
             key = (name, label(step))
-            if "if" in step or "continue-on-error" in step:
+            if key in ONLY_FOR:
+                seen_only_for.add(key)
+                if step.get("if") != ONLY_FOR[key] or "continue-on-error" in step:
+                    out.append(f"step {key[1]!r} of job {name!r} must run for exactly the code the closed list says")
+                step = {k: v for k, v in step.items() if k != "if"}
+            elif "if" in step or "continue-on-error" in step:
                 out.append(f"step {key[1]!r} of job {name!r} can be skipped or can fail unnoticed")
             if _READS_THE_ROAD.search(str(step)):
                 if key in DIFFERENT_IN_THE_DRY_RUN:
@@ -254,6 +282,7 @@ def dry_run_problems(text: str) -> list[str]:
                 else:
                     out.append(f"step {key[1]!r} of job {name!r} reads which road it is on: a check that differs in the dry run proves nothing")
     assert shared_steps, "no job is on both roads: the reader did not read the file"
+    out += [f"ONLY_FOR names {key!r}, which is not a step of both roads" for key in ONLY_FOR if key not in seen_only_for]
     out += [f"DIFFERENT_IN_THE_DRY_RUN names {key!r}, which does not read the road" for key in DIFFERENT_IN_THE_DRY_RUN if key not in seen_different]
     return out
 
@@ -272,8 +301,8 @@ def caller_problems(publish: str, callers: dict[str, str]) -> list[str]:
                 continue
             if (job.get("with") or {}).get("dry_run") != "true":
                 out.append(f"{file}: job {name!r} calls publish.yml without `dry_run: true`")
-            if "secrets" in job:
-                out.append(f"{file}: job {name!r} passes secrets to publish.yml")
+            if "secrets" in job and job["secrets"] != {"ENGINE_READ_APP_KEY": "${{ (%s) && secrets.ENGINE_READ_APP_KEY || '' }}" % TRUSTED}:
+                out.append(f"{file}: job {name!r} passes secrets to publish.yml other than the key of the engine, by name, for trusted code")
             # GitHub checks the permissions of EVERY job of the called file before it starts, the skipped ones too: one short and the run never starts.
             granted = job.get("permissions") or {}
             short = sorted(s for s, level in wanted.items() if granted.get(s) != "write" and granted.get(s) != level)
@@ -322,6 +351,46 @@ def _changed(old: str, new: str, count: int = 1) -> str:
     assert text.count(old) >= 1, f"the anchor of this red case is not in publish.yml: {old!r}"
     assert count != 1 or text.count(old) == 1, f"the anchor of this red case is not in publish.yml exactly once: {old!r}"
     return text.replace(old, new, count)
+
+
+def test_the_whole_road_is_green_only_when_the_engine_was_read():
+    jobs = read_workflow((_WORKFLOWS / "publish-dry-run.yml").read_text(encoding="utf-8"))["jobs"]
+    assert jobs["whole-road"]["if"] == TRUSTED
+    assert "dry-run" in jobs["whole-road"]["needs"]
+
+
+@pytest.mark.parametrize("old, new, problem", [
+    ("      - id: engine-read\n",
+     "      - name: a new step\n        run: echo ${{ secrets.OTHER }}\n      - id: engine-read\n",
+     "holds a secret"),
+    ("      - id: engine-read\n        if: %s\n" % TRUSTED, "      - id: engine-read\n", "holds a secret"),
+    ("          private-key: ${{ secrets.ENGINE_READ_APP_KEY }}\n",
+     "          private-key: ${{ secrets.ENGINE_READ_APP_KEY }}\n          app-id: ${{ secrets.OTHER }}\n", "holds a secret"),
+    ("      - name: %s\n        if: %s\n" % (_DEFECTS_STEP, TRUSTED), "      - name: %s\n        if: inputs.replay\n" % _DEFECTS_STEP,
+     "exactly the code"),
+    ("      - name: %s\n        if: %s\n" % (_DEFECTS_STEP, TRUSTED), "      - name: %s\n" % _DEFECTS_STEP, "exactly the code"),
+])
+def test_a_secret_or_a_condition_that_the_closed_list_does_not_say_is_red(old, new, problem):
+    found = dry_run_problems(_changed(old, new))
+    assert any(problem in f for f in found), found
+
+
+@pytest.mark.parametrize("new", [
+    "    secrets: inherit\n",
+    "    secrets:\n      ENGINE_READ_APP_KEY: ${{ secrets.ENGINE_READ_APP_KEY }}\n",
+    "    secrets:\n      OTHER: ${{ secrets.OTHER }}\n",
+])
+def test_a_caller_that_hands_over_more_than_the_key_by_name_is_red(new):
+    old = re.compile(r"(?m)^    secrets:\n      ENGINE_READ_APP_KEY:[^\n]*\n")
+    callers = {name: old.sub(lambda _: new, text.replace("\r\n", "\n")) for name, text in _callers().items()}
+    assert any("passes secrets" in p for p in caller_problems(_PUBLISH.read_text(encoding="utf-8"), callers)), callers
+
+
+def test_a_pull_request_from_a_fork_is_told_that_the_engine_was_not_read(tmp_path):
+    summary = tmp_path / "summary.md"
+    ran = _run(tmp_path, _step("gate", _NOT_READ_STEP), "", tmp_path, GITHUB_STEP_SUMMARY=summary.as_posix())
+    assert ran.returncode == 0 and "::warning::" in ran.stdout, ran.stdout + ran.stderr
+    assert "NOT WALKED" in summary.read_text(encoding="utf-8")
 
 
 def test_a_check_added_to_the_upload_alone_is_red():
@@ -529,7 +598,9 @@ def test_an_open_defect_stops_every_road_but_a_replay(tmp_path, replay, judge, p
     step = _step("gate", "no known defect is open (the series' file, on its main)")
     stubs = f"gh() {{ echo file; }}\npython() {{ echo judged; return {judge}; }}\n"
     ran = _run(tmp_path, step, stubs, tmp_path, REPLAY=replay, VERSION="79.77.0", RUNNER_TEMP=tmp_path.as_posix())
-    assert "judged" in ran.stdout, ran.stderr
+    # The list describes defects of code that is not public and this log is: nothing the judge prints reaches it.
+    assert "judged" not in (ran.stdout + ran.stderr).splitlines(), ran.stdout + ran.stderr
+    assert passes or "tools/open_defects.py" in ran.stderr, ran.stdout + ran.stderr
     assert (ran.returncode == 0) is passes, ran.stdout + ran.stderr
     assert ("would be refused today" in ran.stdout) is (replay == "true" and judge == 1)
 

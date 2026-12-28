@@ -80,7 +80,7 @@ CORE_ACTIONS = "oss-invisible/core/.github/"
 INSTALLS_OF_ACTIONS = {
     CORE_ACTIONS + "actions/workflow-rules@68e696f9eed0586ece128a4137f290d108068c79": [("pyyaml==6.0.3",)],
     # Installs only the wheels of a line, and a tree that names one has no key.
-    CORE_ACTIONS + "actions/engine-candidate@c97b6f8b2d9b35b3fb8fa01bbaf83a54ec77ff18": [],
+    CORE_ACTIONS + "actions/engine-candidate@50a384d6a2a5483c6f5cb897b8610b6870ff2ecf": [],
     CORE_ACTIONS + "actions/verdict@c128b214d458d7b5ae14dda348c841813d7ff202": [],
     CORE_ACTIONS + "actions/attest-verdict@cc9d169d47db3ac141c38ef2cc43647b9abb758d": [],
     CORE_ACTIONS + "workflows/noreply-identity.yml@0f404757c8a9aabfe3f4ce5ddf8b17c8fe5eecc6": [],
@@ -105,6 +105,7 @@ NPM_FROM_THE_LOCK = "npm ci --ignore-scripts --prefix ci/npm-lock"
 def round_runs_and_uses():
     """([(workflow, script of a step)], [every `uses:`]) of ci.yml and of every workflow of this repository it calls."""
     names, runs, uses = ["ci.yml"], [], []
+    steps = []
     for name in names:  # grows while it is read
         for job in yaml.safe_load((WORKFLOWS / name).read_text(encoding="utf-8"))["jobs"].values():
             called = job.get("uses", "")
@@ -112,11 +113,16 @@ def round_runs_and_uses():
                 names.append(called.rsplit("/", 1)[1])
             elif called:
                 uses.append(called)
-            for step in job.get("steps", []):
-                if "run" in step:
-                    runs.append((name, step["run"]))
-                if "uses" in step:
-                    uses.append(step["uses"])
+            steps += [(name, step) for step in job.get("steps", [])]
+    for name, step in steps:  # grows while it is read: a local action is read like the workflow that calls it
+        if "run" in step:
+            runs.append((name, step["run"]))
+        used = step.get("uses", "")
+        if used.startswith("./.github/actions/"):
+            action = yaml.safe_load((WORKFLOWS.parents[1] / used / "action.yml").read_text(encoding="utf-8"))
+            steps += [(used, inner) for inner in action["runs"]["steps"]]
+        elif used:
+            uses.append(used)
     return runs, uses
 
 
@@ -248,6 +254,12 @@ def test_a_form_that_installs_nothing_is_not_an_install(script):
 
 def test_each_side_of_a_single_ampersand_is_a_command_of_its_own():
     assert [command for command, _ in installs_of("pip install a & pip3 install b")] == ["pip install a", "pip3 install b"]
+
+
+def test_the_steps_of_a_local_action_are_read():
+    _, uses = round_runs_and_uses()
+    assert any(used.startswith(CORE_ACTIONS + "actions/engine-candidate@") for used in uses), uses
+    assert not any(used.startswith("./") for used in uses), uses
 
 
 def test_an_action_at_a_commit_nobody_read_is_caught():

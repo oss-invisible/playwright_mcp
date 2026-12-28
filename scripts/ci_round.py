@@ -46,6 +46,7 @@ INSTALLS = (
     ("twine",),
     ("uv",),               # the installer of astral takes the newest
     ("pyyaml==6.0.3",),    # the workflow-rules action
+    ("cryptography>=42",), # the laboratory key a browser of a round starts with
     ("build-system",),     # the isolated environment that builds the tree: `python -m build`, an editable install, `uv run`
 )
 # What hatchling asks for on top of the build requirements of pyproject.toml, for an editable install.
