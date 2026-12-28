@@ -147,7 +147,7 @@ def test_every_call_that_can_need_the_engine_hands_over_the_key():
                     calls += 1
                     lines = [line.strip() for line in step.splitlines()]
                     assert CLIENT in lines and KEY in lines, "%s/%s calls %s without the key of the engine" % (name, job_name, _uses(step))
-    assert calls == 6, calls
+    assert calls == 7, calls
 
 
 def _hands_the_key(name: str, job_name: str, job: str) -> str:

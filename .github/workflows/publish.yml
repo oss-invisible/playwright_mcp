@@ -259,13 +259,15 @@ jobs:
           done
           # The list describes defects of code that is not public and this log is: nothing the judge prints reaches it.
           if ! python "$S/tools/open_defects.py" --file "$S/tools/open-defects.json" --regressions "$S/tools/regressions.json" --kind release --release "${VERSION%%.*}" > "$S/verdict.log" 2>&1; then
-            # The list judges a new publication; a replay walks a version already out and goes on.
-            if [ "$REPLAY" = true ]; then
-              echo "::warning::would be refused today: a known defect of firefox-${VERSION%%.*} is open, or the list cannot be judged: run tools/open_defects.py in oss-invisible/engine to read which"
+            code=${PIPESTATUS[0]}
+            # The list judges a new publication; a replay walks a version already out. Only an open defect is passed over there: a list that
+            # cannot be read, or is wrong, is red in a replay too.
+            if [ "$REPLAY" = true ] && [ "$code" = 1 ] && grep -qE '^RED: [0-9]+ known defects are open' "$S/verdict.log"; then
+              echo "::warning::would be refused today: a known defect of firefox-${VERSION%%.*} is open: run tools/open_defects.py in oss-invisible/engine to read which"
               exit 0
             fi
             echo "::error::a known defect of firefox-${VERSION%%.*} is open, or the list cannot be judged: run tools/open_defects.py in oss-invisible/engine to read which" >&2
-            exit 1
+            exit "$code"
           fi
 
       - name: the defect list of the series is not read (a pull request from a fork)

@@ -591,18 +591,28 @@ def test_the_tag_tree_is_packed_with_the_packers_and_the_lock_of_the_change(tmp_
         assert git("status", "--porcelain") == "", "a release pull request packs its own tree and nothing else"
 
 
-@pytest.mark.parametrize("replay, judge, passes", [
-    ("", 1, False), ("false", 1, False), ("true", 1, True), ("", 0, True), ("true", 0, True),
+# The step runs the series' own tool, which prints one head line and exits 1 both for an open defect and for a list it cannot
+# trust. A replay passes over the first and over nothing else.
+_OPEN = "RED: 3 known defects are open, and no release is made while one is"
+
+
+@pytest.mark.parametrize("replay, code, printed, passes", [
+    ("", 0, "closed", True), ("true", 0, "closed", True),
+    ("", 1, _OPEN, False), ("false", 1, _OPEN, False), ("true", 1, _OPEN, True),
+    ("true", 1, "RED: the known defects cannot be read: gone", False), ("true", 1, "RED: tools/open-defects.json is wrong:", False),
+    ("true", 1, "RED: tools/open-defects.json is wrong:\n  " + _OPEN, False),
+    ("true", 2, _OPEN, False), ("true", 127, "", False),
 ])
-def test_an_open_defect_stops_every_road_but_a_replay(tmp_path, replay, judge, passes):
+def test_an_open_defect_stops_every_road_but_a_replay(tmp_path, replay, code, printed, passes):
     step = _step("gate", "no known defect is open (the series' file, on its main)")
-    stubs = f"gh() {{ echo file; }}\npython() {{ echo judged; return {judge}; }}\n"
-    ran = _run(tmp_path, step, stubs, tmp_path, REPLAY=replay, VERSION="79.77.0", RUNNER_TEMP=tmp_path.as_posix())
+    stubs = 'gh() { echo file; }\npython() { echo "$PRINTED"; return "$PY_EXIT"; }\n'
+    ran = _run(tmp_path, step, stubs, tmp_path, REPLAY=replay, VERSION="79.77.0", RUNNER_TEMP=tmp_path.as_posix(),
+               PRINTED=printed, PY_EXIT=str(code))
     # The list describes defects of code that is not public and this log is: nothing the judge prints reaches it.
-    assert "judged" not in (ran.stdout + ran.stderr).splitlines(), ran.stdout + ran.stderr
+    assert not set(printed.splitlines()) & set((ran.stdout + ran.stderr).splitlines()), ran.stdout + ran.stderr
     assert passes or "tools/open_defects.py" in ran.stderr, ran.stdout + ran.stderr
     assert (ran.returncode == 0) is passes, ran.stdout + ran.stderr
-    assert ("would be refused today" in ran.stdout) is (replay == "true" and judge == 1)
+    assert ("would be refused today" in ran.stdout) is (passes and code == 1)
 
 
 def test_a_tree_without_an_engine_pointer_has_nothing_to_compare_and_one_with_it_does(tmp_path):
