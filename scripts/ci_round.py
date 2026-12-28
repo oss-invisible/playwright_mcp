@@ -30,7 +30,7 @@ PROVING_EVENTS = ("pull_request", "merge_group")
 # The runner labels of the jobs of a round (ci.yml and short.yml), and the variable that carries the image of each one.
 LABELS = {"ubuntu-latest": "IMAGE_LINUX", "windows-latest": "IMAGE_WINDOWS"}
 # Installed by the jobs beside the package and its test extra; `uv` is what the bundle job installs and runs the bundle with.
-TOOLS = ("ruff", "build", "twine", "uv")
+TOOLS = ("pip", "ruff", "build", "twine", "uv")
 # The tool that resolves the packages (the step of the job `route` installs this version).
 UV = "uv==0.14.0"
 # The lowest Python of the package: a universal resolution then covers every platform and every later Python.

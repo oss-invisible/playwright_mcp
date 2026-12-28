@@ -50,7 +50,7 @@ def test_every_part_changes_the_key(changed):
 def test_what_the_jobs_install_is_in_the_key():
     wanted = ci_round.requirements((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert any(r.startswith("invisible-core>=") for r in wanted)
-    for name in ("invisible-playwright", "pytest", "hatchling", "ruff", "build", "twine", "uv"):
+    for name in ("invisible-playwright", "pytest", "hatchling", "ruff", "build", "twine", "uv", "pip"):
         assert any(r.startswith(name) for r in wanted), name
 
 
