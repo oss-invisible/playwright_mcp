@@ -1,20 +1,33 @@
 name: publish
 
-# Publishing is a promotion. A push to main uploads the wheel and sdist that ci.yml built and signed on an
-# engine/firefox-N line, when the tree that entered is the tree that was proved. Nothing is built here and no test is
-# run again: the signed verdict is the proof. `gate` refuses a missing or wrong signature, an open defect, an engine
-# that is not published and a number that is not the engine's. The tag v* is cut after the upload, on the commit whose tree
+# Publishing is a promotion. A push to a release branch, or a start by hand on it, uploads the wheel and sdist that ci.yml built and signed on an
+# engine/firefox-N line, when the tree of the release branch is the tree that was proved. A push to main publishes nothing: a release is always a
+# deliberate act. Nothing is built here and no test is run again: the signed verdict is the proof. `gate` refuses a missing or wrong signature, an
+# open defect, an engine that is not published and a number that is not the engine's. The tag v* is cut after the upload, on the commit whose tree
 # built the uploaded files.
+#
+# The same road is walked for a pull request by publish-dry-run.yml, which calls this file with `dry_run: true`: the same jobs and the same checks,
+# without the upload, the registry entry, the tag and the release. A check added to the publication runs in both, or
+# tests/test_the_dry_run_walks_the_whole_road.py is red.
 on:
   push:
-    branches: [main]
+    branches: ["release/**"]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      dry_run:
+        type: boolean
+        default: true
+      replay:
+        description: The version is already out; walk its road again, without asking whether it is free
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: publish
+  group: ${{ inputs.dry_run && format('publish-dry-run-road-{0}', github.run_id) || 'publish' }}
   cancel-in-progress: false
 
 jobs:
@@ -23,8 +36,25 @@ jobs:
     outputs:
       present: ${{ steps.probe.outputs.present }}
       version: ${{ steps.probe.outputs.version }}
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: the commit that is released (a replay walks the last release again)
+        id: commit
+        shell: bash
+        env:
+          REPLAY: ${{ inputs.dry_run && inputs.replay }}
+        run: |
+          set -euo pipefail
+          if [ "$REPLAY" = true ]; then
+            LAST=$(git for-each-ref --count=1 --sort=-v:refname --format='%(refname)' 'refs/tags/v[0-9]*')
+            [ -n "$LAST" ] || { echo "there is no release tag to walk again" >&2; exit 1; }
+            git checkout --quiet --detach "$LAST"
+            echo "::notice::the road of ${LAST#refs/tags/} is walked again"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - id: probe
         shell: bash
         # Asks the INDEX, not the ledger and not the tag: a re-pushed tag or a
@@ -44,7 +74,7 @@ jobs:
 
   gate:
     needs: already-published
-    if: needs.already-published.outputs.present != 'yes'
+    if: inputs.dry_run || needs.already-published.outputs.present != 'yes'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -55,6 +85,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          ref: ${{ needs.already-published.outputs.sha }}
           fetch-depth: 0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
@@ -155,12 +186,12 @@ jobs:
 
       # The line ran on built files named by its pointer: the index must serve those same bytes.
       - name: what the line ran on is what the index serves
-        if: hashFiles('ci/engine-candidate.json') != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          [ -f ci/engine-candidate.json ] || { echo "the tree has no pointer to an engine line: nothing to compare"; exit 0; }
           shopt -s nullglob
           for PAIR in core_run:core:invisible-core wrapper_run:playwright:invisible-playwright; do
             IFS=: read -r FIELD REPO PROJECT <<< "$PAIR"
@@ -182,6 +213,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.already-published.outputs.version }}
+          REPLAY: ${{ inputs.dry_run && inputs.replay }}
         run: |
           set -euo pipefail
           # open_defects.py imports tools/failure.py, which looks its rule up in docs/decisions/: the files keep the series' layout.
@@ -192,7 +224,10 @@ jobs:
           for f in $FILES; do
             gh api -H "Accept: application/vnd.github.raw" "repos/oss-invisible/firefox_antidetect_patch/contents/$f?ref=main" > "$S/$f"
           done
-          python "$S/tools/open_defects.py" --file "$S/tools/open-defects.json" --regressions "$S/tools/regressions.json" --kind release --release "${VERSION%%.*}"
+          python "$S/tools/open_defects.py" --file "$S/tools/open-defects.json" --regressions "$S/tools/regressions.json" --kind release --release "${VERSION%%.*}" || {
+            [ "$REPLAY" = true ] || exit 1
+            echo "::warning::would be refused today: a known defect is open. A replay walks a version already out and goes on."
+          }
 
       - name: the number is the engine's
         shell: bash
@@ -207,9 +242,189 @@ jobs:
             exit 1
           fi
 
+  # What the index, the registry and GitHub judge on the day of a publication, asked without publishing anything. Dry run only. The steps with the
+  # name of a step of the publication are that step, word for word (tests/test_the_dry_run_walks_the_whole_road.py).
+  rehearse:
+    needs: [already-published, gate]
+    if: ${{ inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    env:
+      VERSION: ${{ needs.already-published.outputs.version }}
+      SHA: ${{ needs.already-published.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ needs.already-published.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: the files the line's run built and signed
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: package-dist
+          path: dist
+          run-id: ${{ needs.gate.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: the index serves these files and no others
+        if: inputs.replay
+        shell: bash
+        env:
+          VERSION: ${{ needs.already-published.outputs.version }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum *.whl *.tar.gz | awk '{print $1}' | sort) > want.txt
+          for i in $(seq 1 40); do
+            curl -s --retry 4 -o index.json "https://pypi.org/pypi/invisible-playwright-mcp/$VERSION/json" || true
+            jq -r '.urls[].digests.sha256' index.json | sort > have.txt || true
+            if cmp -s want.txt have.txt; then echo "the index serves the signed files"; exit 0; fi
+            sleep 15
+          done
+          echo "the index does not serve the signed files of invisible-playwright-mcp $VERSION" >&2
+          diff want.txt have.txt >&2
+          exit 1
+      - name: the simple index lists the version
+        if: inputs.replay
+        shell: bash
+        env:
+          VERSION: ${{ needs.already-published.outputs.version }}
+        run: python3 scripts/ci_index_wait.py "invisible-playwright-mcp==$VERSION"
+      # The scripts of the change under test: a replay walks a tree that may not have them.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: road
+      - name: the package, as the index will judge it
+        env:
+          REPLAY: ${{ inputs.replay && '--replay' || '' }}
+        run: |
+          python -m pip install --quiet trove-classifiers
+          python road/scripts/publish_rehearsal.py package dist --version "$VERSION" --server server.json $REPLAY
+      - name: the released tree as the job of the tag finds it
+        if: ${{ !cancelled() }}
+        run: |
+          mv road "$RUNNER_TEMP/road"
+          git clean -ffdxq
+      - name: pack both bundles and the three extension archives from the tagged tree
+        run: |
+          set -euo pipefail
+          python scripts/pack_bundle.py --output dist
+          python scripts/pack_bundle.py --smithery --output dist
+          # Gemini CLI installs from the Latest release when it carries an
+          # asset named for the platform; without one it clones the whole
+          # repository. Three identical archives, one per platform name.
+          python scripts/pack_extension.py --output dist
+          ls -l dist/*.mcpb dist/*.zip
+      - name: server.json names the version being built
+        shell: bash
+        run: |
+          set -euo pipefail
+          HAVE="${{ needs.already-published.outputs.version }}"
+          SJ="$(jq -r '.version' server.json)"
+          PKG="$(jq -r '.packages[0].version' server.json)"
+          if [ "$SJ" != "$HAVE" ] || [ "$PKG" != "$HAVE" ]; then
+            echo "server.json says $SJ (package entry $PKG) and pyproject.toml says $HAVE" >&2
+            exit 1
+          fi
+          echo "NAME=$(jq -r '.name' server.json)" >> "$GITHUB_ENV"
+          echo "VERSION=$HAVE" >> "$GITHUB_ENV"
+      - name: install mcp-publisher
+        # One release, and the archive is checked before it runs: the job holds
+        # an identity the registry trusts.
+        run: |
+          set -euo pipefail
+          curl -sfL --retry 4 --retry-all-errors -o "$RUNNER_TEMP/mcp-publisher.tar.gz" "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.42/mcp-publisher_linux_amd64.tar.gz"
+          echo "f4d61a0bff64fb829bb9be5baaa09e9d1fa3f63ada3f25d2017ce3a4109ba694  $RUNNER_TEMP/mcp-publisher.tar.gz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/mcp-publisher.tar.gz" mcp-publisher
+          ./mcp-publisher --help > /dev/null
+      - name: server.json, as the registry will judge it
+        run: ./mcp-publisher validate
+      - name: the index serves this version with the ownership token
+        if: inputs.replay
+        shell: bash
+        # The registry validates the package by reading the description PyPI
+        # serves. Right after `upload` the index can answer 404 for a while, so
+        # this waits for the version AND for the token inside its description,
+        # which is the exact thing the registry will look for.
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 40); do
+            BODY="$(curl -s "https://pypi.org/pypi/invisible-playwright-mcp/$VERSION/json" || true)"
+            if printf '%s' "$BODY" | jq -e --arg n "$NAME" '.info.description | contains("mcp-name: " + $n)' > /dev/null 2>&1; then
+              echo "index serves $VERSION with the token for $NAME"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "after 10 minutes the index does not serve $VERSION with 'mcp-name: $NAME' in its description" >&2
+          exit 1
+      - name: the registry serves it
+        if: inputs.replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          ENC="$(printf '%s' "$NAME" | jq -sRr @uri)"
+          curl -sf --retry 4 --retry-all-errors -o "$RUNNER_TEMP/served.json" "https://registry.modelcontextprotocol.io/v0.1/servers/$ENC/versions/$VERSION"
+          GOT="$(jq -r '.server.version' "$RUNNER_TEMP/served.json")"
+          if [ "$GOT" != "$VERSION" ]; then
+            echo "the registry serves version '$GOT' for $NAME, expected $VERSION" >&2
+            exit 1
+          fi
+          echo "registry: $NAME $VERSION"
+      - name: the commit whose tree built the files the index serves
+        if: inputs.replay
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.already-published.outputs.version }}
+        run: |
+          set -euo pipefail
+          curl -sf --retry 4 --retry-all-errors -o index.json "https://pypi.org/pypi/invisible-playwright-mcp/$VERSION/json"
+          WANT=$(jq -er '.urls[] | select(.packagetype == "bdist_wheel") | .digests.sha256' index.json)
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=push&status=success&per_page=100" \
+            --jq '.workflow_runs[] | select(.head_branch | startswith("engine/firefox-")) | "\(.id) \(.head_sha)"' > "$RUNNER_TEMP/runs.txt"
+          TREE=
+          while read -r ID SHA; do
+            rm -rf "$RUNNER_TEMP/proved"
+            gh run download "$ID" -n package-dist -D "$RUNNER_TEMP/proved" || continue
+            if [ "$(sha256sum "$RUNNER_TEMP"/proved/*.whl | cut -d' ' -f1)" = "$WANT" ]; then
+              GATE=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ID/jobs?per_page=100" --jq '.jobs[] | select(.name == "gate") | .conclusion')
+              [ "$GATE" = success ] || { echo "the gate of run $ID, which built the published wheel, is '$GATE' and not success: no tag" >&2; exit 1; }
+              TREE=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA" --jq .commit.tree.sha)
+              break
+            fi
+          done < "$RUNNER_TEMP/runs.txt"
+          [ -n "$TREE" ] || { echo "no green run of ci.yml on an engine line built the wheel the index serves for $VERSION: no tag" >&2; exit 1; }
+          for SHA in $(git rev-list --first-parent -n 30 HEAD); do
+            if [ "$(git rev-parse "$SHA^{tree}")" = "$TREE" ]; then
+              git checkout --quiet --detach "$SHA"
+              rm -f index.json
+              echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "no commit of this branch has the tree $TREE that was published as $VERSION: no tag" >&2
+          exit 1
+      # Also after a red step: every reason the day would stop for is worth seeing in one run.
+      - name: the rules of GitHub that will judge the tag and the upload
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPLAY: ${{ inputs.replay && '--replay' || '' }}
+        run: python "$RUNNER_TEMP/road/scripts/publish_rehearsal.py" rules --repo "$GITHUB_REPOSITORY" --version "$VERSION" --sha "$SHA" $REPLAY
+      - name: what a dry run does not try
+        if: ${{ !cancelled() }}
+        run: python "$RUNNER_TEMP/road/scripts/publish_rehearsal.py" outside
+
   upload:
     needs: [already-published, gate]
-    if: needs.already-published.outputs.present != 'yes'
+    if: ${{ !inputs.dry_run && needs.already-published.outputs.present != 'yes' }}
     runs-on: ubuntu-latest
     environment: pypi          # the OIDC trust relationship lives HERE, behind the gate
     permissions:
@@ -227,7 +442,7 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
   on-index:
     needs: [already-published, gate, upload]
-    if: needs.already-published.outputs.present != 'yes'
+    if: ${{ !inputs.dry_run && needs.already-published.outputs.present != 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -287,7 +502,7 @@ jobs:
   registry:
     needs: [already-published, upload]
     if: >-
-      always() && needs.already-published.result == 'success' &&
+      always() && !inputs.dry_run && needs.already-published.result == 'success' &&
       (needs.upload.result == 'success' || needs.already-published.outputs.present == 'yes')
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -370,7 +585,7 @@ jobs:
   release_page:
     needs: [already-published, on-index]
     if: >-
-      always() && needs.already-published.result == 'success' &&
+      always() && !inputs.dry_run && needs.already-published.result == 'success' &&
       (needs.on-index.result == 'success' || needs.already-published.outputs.present == 'yes')
     runs-on: ubuntu-latest
     timeout-minutes: 15

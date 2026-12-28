@@ -94,12 +94,15 @@ A version is proved on a line and published by promoting the files of that proof
 
 - A push to `engine/firefox-N` runs the whole of `ci.yml` against the engine named by the line, builds the
   wheel and sdist once, and `gate` signs its verdict on them.
-- A push to `main` runs `publish.yml`. It builds nothing for PyPI: it uploads the files signed for the same
-  tree, once the engine they were proved on is published and no known defect is open.
+- A push to `release/N.x` runs `publish.yml`, and nothing else starts it: a push to `main` publishes nothing. It
+  builds nothing for PyPI: it uploads the files signed for the same tree, once the engine they were proved on is
+  published and no known defect is open.
 - The tag `v<version>` and the release page, with the bundles, are cut after the upload. If only that job is red,
-  the package is on PyPI: run `publish.yml` by hand and it redoes them.
-- `ci/engine-candidate.json` lives on an engine line only, and leaves `main` in a pull request right after the
-  upload: `tests/test_the_engine_pointer_lives_only_on_a_line.py` holds it.
+  the package is on PyPI: run `publish.yml` by hand from the release branch and it redoes them.
+- `publish-dry-run.yml` walks the same road on a pull request that touches it, without the upload, the registry
+  entry, the tag and the release. It is not part of `gate`.
+- `ci/engine-candidate.json` lives on an engine line only, and leaves `main` in a pull
+  request right after the upload: `tests/test_the_engine_pointer_lives_only_on_a_line.py` holds it.
 
 ## Opening an issue
 
