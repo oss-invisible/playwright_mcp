@@ -30,11 +30,11 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess
 
 import pytest
 
 from invisible_playwright_mcp.mcp import actions
+from _node import run_node
 
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(not NODE, reason="needs node to EXECUTE the handle logic")
@@ -62,8 +62,7 @@ function node(tag, attrs){
 def handles(script: str):
     """Run `script` against the snapshot's own handle logic."""
     body = actions.SNAPSHOT_JS[actions.SNAPSHOT_JS.index(FIRST):actions.SNAPSHOT_JS.index(LAST)]
-    done = subprocess.run([NODE, "-e", SHIM + body + "\n" + script],
-                          capture_output=True, text=True, encoding="utf-8", timeout=30)
+    done = run_node(SHIM + body + "\n" + script)
     assert done.returncode == 0, "the handle logic threw:\n%s" % done.stderr
     return json.loads(done.stdout)
 

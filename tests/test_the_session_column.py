@@ -33,6 +33,7 @@ from invisible_playwright_mcp.sessions import Sessions
 from invisible_playwright_mcp.ui import PAGE
 
 from _page import CARRIED
+from _node import run_node
 
 
 class FakeLink:
@@ -777,7 +778,6 @@ def test_the_panel_closes_the_three_ways_a_person_tries():
     import json
     import re
     import shutil
-    import subprocess
 
     import pytest
 
@@ -835,8 +835,7 @@ def test_the_panel_closes_the_three_ways_a_person_tries():
     js = chr(10).join(harness).replace("HERE", CARRIED + chr(10) + owner
                                       + chr(10) + panel)
 
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -937,7 +936,6 @@ def test_renaming_happens_in_the_row_and_escape_belongs_to_the_edit():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -992,8 +990,7 @@ def test_renaming_happens_in_the_row_and_escape_belongs_to_the_edit():
     js = (chr(10).join(harness)
           .replace("HERE", whole("async function renameChat(", chr(10) + "}"))
           .replace("ESC", whole("addEventListener('keydown', (e) => {", "}, true);")))
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 

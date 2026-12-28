@@ -23,11 +23,11 @@ from __future__ import annotations
 import json
 import re
 import shutil
-import subprocess
 
 import pytest
 
 from invisible_playwright_mcp.ui import PAGE
+from _node import run_node
 
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(not NODE, reason="needs node to EXECUTE the page")
@@ -41,8 +41,7 @@ def whole(start, end):
 
 
 def run(js):
-    done = subprocess.run([NODE, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)
 

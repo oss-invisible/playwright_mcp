@@ -78,7 +78,7 @@ def test_a_constraint_of_one_install_does_not_hide_what_another_gets(monkeypatch
 # the commit: a new one is read again. The actions of GitHub (actions/...) install nothing from an index.
 CORE_ACTIONS = "oss-invisible/core/.github/"
 INSTALLS_OF_ACTIONS = {
-    CORE_ACTIONS + "actions/workflow-rules@a7c2948a630aa7c838ea0808e1c6a90d095de3d1": [("pyyaml==6.0.3",)],
+    CORE_ACTIONS + "actions/workflow-rules@68e696f9eed0586ece128a4137f290d108068c79": [("pyyaml==6.0.3",)],
     # Installs only the wheels of a line, and a tree that names one has no key.
     CORE_ACTIONS + "actions/engine-candidate@c97b6f8b2d9b35b3fb8fa01bbaf83a54ec77ff18": [],
     CORE_ACTIONS + "actions/verdict@c128b214d458d7b5ae14dda348c841813d7ff202": [],

@@ -17,7 +17,6 @@ import base64
 import json
 import re
 import shutil
-import subprocess
 from types import SimpleNamespace
 
 import pytest
@@ -27,6 +26,7 @@ from invisible_playwright_mcp.chat import ChatService
 from invisible_playwright_mcp.routes import build_app
 from invisible_playwright_mcp.ui import PAGE
 from _sessions import around
+from _node import run_node
 
 
 class FakeLink:
@@ -334,8 +334,7 @@ def _page_send_harness(script: str) -> dict:
         slice_of("function queueBehind(text, ended){", "\n}\n"),
         script,
     ])
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)
 
@@ -836,8 +835,7 @@ async def test_the_stage_asks_for_frames_at_a_rate_it_has_measured():
     js = decl.group(0) + chr(10) + (
         "process.stdout.write(JSON.stringify("
         "[CEILING, [1,2,3,4].map(n => fps(n))]));")
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, "the pace threw: %s" % done.stderr
     ceiling, each = json.loads(done.stdout)
 
