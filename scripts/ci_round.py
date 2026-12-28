@@ -1,10 +1,11 @@
 """The route of a round of ci.yml: the key of what would be judged, and whether a green run already judged it.
 
 The key is one hash of everything that decides a verdict: the tree (the workflows and the pinned actions that judge are in
-it), the runner images, and the versions served today for everything the jobs install or download. The packages are resolved
-once for every platform, from the lowest Python of the package (`uv pip compile --universal`), so a dependency that only
-Windows or only one Python installs is in the key. A part that is unknown gives no key. One declared limit: GitHub can roll
-out two builds of the same image within a round, and the key reads one of them.
+it), the runner images, and the versions served today for everything the jobs install or download. Every install command of
+the round is resolved on its own, for every platform from the lowest Python of the package (`uv pip compile --universal`),
+so a dependency that only Windows or only one Python installs is in the key. A part that is unknown gives no key, and so
+does a tree that names a line of the engine (ci/engine-candidate.json): its jobs install wheels the key cannot read. One
+declared limit: GitHub can roll out two builds of the same image within a round, and the key reads one of them.
 
 The gate of a green pull request run, or of a merge queue run, uploads the artifact `round-key-<key>`. A push of main and a
 queue entry look for it, and only a run of .github/workflows/ci.yml of this repository (never of a fork), of a pull request
@@ -29,10 +30,28 @@ WORKFLOW = ".github/workflows/ci.yml"
 PROVING_EVENTS = ("pull_request", "merge_group")
 # The runner labels of the jobs of a round (ci.yml and short.yml), and the variable that carries the image of each one.
 LABELS = {"ubuntu-latest": "IMAGE_LINUX", "windows-latest": "IMAGE_WINDOWS"}
-# Installed by the jobs beside the package and its test extra; `uv` is what the bundle job installs and runs the bundle with.
-TOOLS = ("pip", "ruff", "build", "twine", "uv")
 # The tool that resolves the packages (the step of the job `route` installs this version).
 UV = "uv==0.14.0"
+# One set for every way a job of the round installs from the index, worded as the command words it. Each set is resolved on
+# its own: resolved together, a constraint of one (the test extra) holds a package back and the key misses the version
+# another command gets (`pip install twine`). tests/test_ci_round.py reads the workflows and refuses a command with no set.
+INSTALLS = (
+    (UV,),
+    ("pip",),
+    ("pip", "pytest"),
+    (".[test]",),
+    (".[test]", "ruff>=0.6"),
+    (".",),                # the built wheel in a clean environment, and `uv run` of the unpacked bundle
+    ("build",),
+    ("twine",),
+    ("uv",),               # the installer of astral takes the newest
+    ("pyyaml==6.0.3",),    # the workflow-rules action
+    ("build-system",),     # the isolated environment that builds the tree: `python -m build`, an editable install, `uv run`
+)
+# What hatchling asks for on top of the build requirements of pyproject.toml, for an editable install.
+EDITABLE = "editables~=0.3"
+# The pointer of an engine line: the wheels it names are installed, and their dependencies are not those of this tree.
+POINTER = "ci/engine-candidate.json"
 # The lowest Python of the package: a universal resolution then covers every platform and every later Python.
 PYTHON = "3.11"
 # Downloaded by the jobs at whatever version is current: the bundle CLI and the GeoIP database the engine reads.
@@ -44,12 +63,14 @@ def _git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
 
-def requirements(pyproject_text):
-    """Everything the jobs install from the index: the dependencies, the test extra, the build requirements and the tools."""
+def requirement_sets(pyproject_text):
+    """{the words of the command: what it asks the index for}, one for every set of INSTALLS."""
     data = tomllib.loads(pyproject_text)
     project = data["project"]
-    return [*project.get("dependencies", []), *project.get("optional-dependencies", {}).get("test", []),
-            *data.get("build-system", {}).get("requires", []), *TOOLS]
+    of_tree = {".": project.get("dependencies", [])}
+    of_tree[".[test]"] = [*of_tree["."], *project.get("optional-dependencies", {}).get("test", [])]
+    of_tree["build-system"] = [*data.get("build-system", {}).get("requires", []), EDITABLE]
+    return {" ".join(words): [requirement for word in words for requirement in of_tree.get(word, [word])] for words in INSTALLS}
 
 
 def compile_with_uv(reqs, run=subprocess.run):
@@ -80,8 +101,9 @@ def downloaded_versions(api=gh_api, run=subprocess.run):
 
 
 def resolve_today(root=ROOT):
-    wanted = requirements((root / "pyproject.toml").read_text(encoding="utf-8"))
-    versions = compile_with_uv(wanted, subprocess.run) + downloaded_versions()
+    sets = requirement_sets((root / "pyproject.toml").read_text(encoding="utf-8"))
+    versions = ["%s: %s" % (name, line) for name, wanted in sets.items() for line in compile_with_uv(wanted, subprocess.run)]
+    versions += downloaded_versions()
     print("in the key:\n" + "\n".join(versions))
     return versions
 
@@ -121,7 +143,7 @@ def route(env, root=ROOT, api=gh_api, resolve=resolve_today):
     """-> {mode, key, run} of the round described by the environment of the job."""
     event, ref = env["EVENT"], env["REF"]
     found = {"mode": "full", "key": "", "run": ""}
-    if always_full(event, ref):
+    if always_full(event, ref) or (Path(root) / POINTER).exists():
         return found
     try:
         images = {label: env.get(variable, "") for label, variable in LABELS.items()}

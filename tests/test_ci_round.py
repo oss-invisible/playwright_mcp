@@ -4,12 +4,14 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import shlex
 import subprocess
 import tomllib
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("ci_round", ROOT / "scripts" / "ci_round.py")
@@ -48,10 +50,165 @@ def test_every_part_changes_the_key(changed):
 
 
 def test_what_the_jobs_install_is_in_the_key():
-    wanted = ci_round.requirements((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    sets = ci_round.requirement_sets((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    wanted = [requirement for requirements in sets.values() for requirement in requirements]
     assert any(r.startswith("invisible-core>=") for r in wanted)
-    for name in ("invisible-playwright", "pytest", "hatchling", "ruff", "build", "twine", "uv", "pip"):
+    for name in ("invisible-playwright", "pytest", "hatchling", "editables", "ruff", "build", "twine", "uv", "pip"):
         assert any(r.startswith(name) for r in wanted), name
+
+
+def test_a_constraint_of_one_install_does_not_hide_what_another_gets(monkeypatch):
+    # The test extra can hold a package back that `pip install twine` gets at its newest: resolved as one set, only the
+    # held version is in the key, and a new newest one changes nothing.
+    newest = {"urllib3": "2.8.1"}
+
+    def run(cmd, **kwargs):
+        wanted = Path(cmd[3]).read_text(encoding="utf-8").split("\n")
+        held = any(line.startswith("pytest-asyncio") for line in wanted)
+        return SimpleNamespace(stdout="urllib3==%s\n" % ("1.26.0" if held else newest["urllib3"]))
+
+    monkeypatch.setattr(ci_round.subprocess, "run", run)
+    monkeypatch.setattr(ci_round, "downloaded_versions", lambda: ["geoip==1"])
+    before = ci_round.key_of("tree", IMAGES, ci_round.resolve_today(ROOT))
+    newest["urllib3"] = "2.8.2"
+    assert ci_round.key_of("tree", IMAGES, ci_round.resolve_today(ROOT)) != before
+
+
+# What each action of another repository that the round uses installs from the index, one tuple per command. Named with
+# the commit: a new one is read again. The actions of GitHub (actions/...) install nothing from an index.
+CORE_ACTIONS = "oss-invisible/core/.github/"
+INSTALLS_OF_ACTIONS = {
+    CORE_ACTIONS + "actions/workflow-rules@a7c2948a630aa7c838ea0808e1c6a90d095de3d1": [("pyyaml==6.0.3",)],
+    # Installs only the wheels of a line, and a tree that names one has no key.
+    CORE_ACTIONS + "actions/engine-candidate@c97b6f8b2d9b35b3fb8fa01bbaf83a54ec77ff18": [],
+    CORE_ACTIONS + "actions/verdict@c128b214d458d7b5ae14dda348c841813d7ff202": [],
+    CORE_ACTIONS + "actions/attest-verdict@cc9d169d47db3ac141c38ef2cc43647b9abb758d": [],
+    CORE_ACTIONS + "workflows/noreply-identity.yml@0f404757c8a9aabfe3f4ce5ddf8b17c8fe5eecc6": [],
+}
+OTHER_INSTALLERS = re.compile(r"(?<![`\w-])(?:apt(?:-get)?(?: -\S+)* install|(?:brew|choco|winget|cargo|gem|dnf|zypper|pipx|conda) install"
+                              r"|(?:yarn|pnpm) add|uvx|uv (?:tool|add|sync))(?![\w-])")
+PINNED_NPM = re.compile(r"(?:@[\w.-]+/)?[\w.-]+@\d+\.\d+\.\d+")
+
+
+def round_runs_and_uses():
+    """([(workflow, script of a step)], [every `uses:`]) of ci.yml and of every workflow of this repository it calls."""
+    names, runs, uses = ["ci.yml"], [], []
+    for name in names:  # grows while it is read
+        for job in yaml.safe_load((WORKFLOWS / name).read_text(encoding="utf-8"))["jobs"].values():
+            called = job.get("uses", "")
+            if called.startswith("./.github/workflows/"):
+                names.append(called.rsplit("/", 1)[1])
+            elif called:
+                uses.append(called)
+            for step in job.get("steps", []):
+                if "run" in step:
+                    runs.append((name, step["run"]))
+                if "uses" in step:
+                    uses.append(step["uses"])
+    return runs, uses
+
+
+def installs_of(script):
+    """[(command, [the words of each set it needs] or None when it cannot be read)] of one script."""
+    found = []
+    for line in script.replace("\\\n", " ").split("\n"):
+        if line.lstrip().startswith("#"):
+            continue
+        for part in re.split(r"\s#|;|&&|\|\|| \| |\s\d?>>?", line):
+            command = part.strip()
+            pip = re.search(r"(?<![`\w-])pip3? install(?![\w-])", command)
+            if pip:
+                found.append((command, pip_sets(command[pip.end():])))
+            elif re.search(r"(?<![`\w-])npm (?:i|ci|install)(?![\w-])", command):
+                named = [w for w in shlex.split(command)[2:] if not w.startswith("-")]
+                # Every package at an exact version: the tree says what is installed.
+                found.append((command, [] if named and all(PINNED_NPM.fullmatch(w) for w in named) else None))
+            elif re.search(r"(?<![`\w-])npx ", command):
+                named = [w for w in shlex.split(command.split("npx ", 1)[1]) if not w.startswith("-")]
+                # The bundle CLI: downloaded_versions puts its version in the key.
+                found.append((command, [] if named[:1] == [ci_round.MCPB] else None))
+            elif "astral.sh/uv/install.sh" in command:
+                found.append((command, [("uv",)]))
+            elif re.search(r"(?<![\w-])python3? -m build(?![\w-])", command):
+                found.append((command, [("build-system",)]))
+            elif re.search(r"(?<![`\w.-])uv run(?![\w-])", command):
+                found.append((command, [(".",), ("build-system",)]))
+            elif OTHER_INSTALLERS.search(command):
+                found.append((command, None))
+    return found
+
+
+def pip_sets(rest):
+    """The sets of `pip install <rest>`: the command is one resolution, and an editable install also builds the tree."""
+    words, editable = [], False
+    for word in shlex.split(rest):
+        built = re.fullmatch(r"(?:\$\(ls dist/\*\.whl\)|dist/\*\.whl)(\[[\w-]+\])?", word)
+        if word == "-e":
+            editable = True
+        elif word in ("--upgrade", "--quiet", "-q"):
+            continue
+        elif word.startswith("-"):
+            return None  # an option that changes what is installed
+        else:
+            words.append("." + (built.group(1) or "") if built else word)
+    return [tuple(words)] + ([("build-system",)] if editable else [])
+
+
+def unresolved(runs, uses):
+    """(the faults, the sets the round needs)."""
+    known = {frozenset(words) for words in getattr(ci_round, "INSTALLS", ())}
+    faults, needed = [], set()
+    listed = [(name, command, sets) for name, script in runs for command, sets in installs_of(script)]
+    for used in uses:
+        if used.startswith("actions/"):
+            continue
+        sets = INSTALLS_OF_ACTIONS.get(used)
+        listed.append(("uses", used, sets))
+    for name, command, sets in listed:
+        if sets is None:
+            faults.append("%s: %s: not an install the key can name" % (name, command))
+            continue
+        for words in sets:
+            needed.add(frozenset(words))
+            if frozenset(words) not in known:
+                faults.append("%s: %s: no set of the key resolves %s" % (name, command, " ".join(words)))
+    return faults, needed
+
+
+def test_every_install_of_the_round_has_its_own_set_in_the_key():
+    faults, needed = unresolved(*round_runs_and_uses())
+    assert faults == []
+    assert needed == {frozenset(words) for words in ci_round.INSTALLS}, "a set of the key that no command installs"
+
+
+@pytest.mark.parametrize("script, fault", [
+    ("pip install pyyaml", "resolves pyyaml"),
+    ("python -m pip install --upgrade build twine", "resolves build twine"),
+    ('pip install "$(ls dist/*.whl)[test]" twine', "resolves .[test] twine"),
+    ("pip install -r requirements.txt", "not an install the key can name"),
+    ("uv pip install --system ruff", "not an install the key can name"),
+    ("sudo apt-get install -y jq", "not an install the key can name"),
+    ("pipx install ruff", "not an install the key can name"),
+    ("npm install -g @openai/codex@latest", "not an install the key can name"),
+    ("npx -y prettier --check .", "not an install the key can name"),
+    ("uvx ruff check", "not an install the key can name"),
+])
+def test_an_install_without_its_set_is_caught(script, fault):
+    runs, uses = round_runs_and_uses()
+    faults, _ = unresolved(runs + [("ci.yml", "set -e\n" + script + "\n")], uses)
+    assert len(faults) == 1 and fault in faults[0], faults
+
+
+def test_an_action_at_a_commit_nobody_read_is_caught():
+    runs, uses = round_runs_and_uses()
+    faults, _ = unresolved(runs, uses + [CORE_ACTIONS + "actions/verdict@" + "0" * 40])
+    assert len(faults) == 1 and "not an install the key can name" in faults[0], faults
+
+
+def test_a_tree_that_names_a_line_has_no_key(repo):
+    (repo / "ci").mkdir()
+    (repo / "ci" / "engine-candidate.json").write_text("{}\n", encoding="utf-8")
+    assert routed(repo, "pull_request", "refs/pull/1/merge") == {"mode": "full", "key": "", "run": ""}
 
 
 def fake_index(monkeypatch, versions):
