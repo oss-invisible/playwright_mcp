@@ -25,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = "round-key-"
 WORKFLOW = ".github/workflows/ci.yml"
 PROVING_EVENTS = ("pull_request", "merge_group")
+# The runner labels of the jobs of a round (ci.yml and short.yml), and the variable that carries the image of each one.
+LABELS = {"ubuntu-latest": "IMAGE_LINUX", "windows-latest": "IMAGE_WINDOWS"}
 # Installed by the jobs beside the package and its test extra; `uv` is what the bundle job installs and runs the bundle with.
 TOOLS = ("ruff", "build", "twine", "uv")
 # Downloaded by the jobs at whatever version is current: the bundle CLI and the GeoIP database the engine reads.
@@ -111,7 +113,7 @@ def route(env, root=ROOT, api=gh_api, resolve=resolve_today):
     if always_full(event, ref):
         return found
     try:
-        images = {"linux": env.get("IMAGE_LINUX", ""), "windows": env.get("IMAGE_WINDOWS", "")}
+        images = {label: env.get(variable, "") for label, variable in LABELS.items()}
         found["key"] = key_of(_git(root, "rev-parse", "HEAD^{tree}"), images, resolve(root))
         proof = prove(env["REPO"], found["key"], api) if found["key"] and may_reuse(event, ref) else None
     except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:

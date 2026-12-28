@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,7 +15,9 @@ ci_round = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ci_round)
 
 REPO = "oss-invisible/playwright_mcp"
-IMAGES = {"linux": "ubuntu-1", "windows": "windows-1"}
+WORKFLOWS = ROOT / ".github" / "workflows"
+IMAGES = {"ubuntu-latest": "ubuntu-1", "windows-latest": "windows-1"}
+ROUND_LABELS = sorted(IMAGES)
 RUN = {"id": 7, "path": ".github/workflows/ci.yml", "event": "pull_request", "conclusion": "success",
        "head_repository": {"full_name": REPO}}
 
@@ -28,13 +31,14 @@ def test_a_key_needs_every_part():
     full = ci_round.key_of("tree", IMAGES, ["pytest==9.0.0"])
     assert len(full) == 64
     assert ci_round.key_of("", IMAGES, ["pytest==9.0.0"]) == ""
-    assert ci_round.key_of("tree", dict(IMAGES, windows=""), ["pytest==9.0.0"]) == ""
+    for label in ROUND_LABELS:
+        assert ci_round.key_of("tree", dict(IMAGES, **{label: ""}), ["pytest==9.0.0"]) == ""
     assert ci_round.key_of("tree", IMAGES, []) == ""
 
 
 @pytest.mark.parametrize("changed", [
     ("other", IMAGES, ["pytest==9.0.0"]),
-    ("tree", dict(IMAGES, linux="ubuntu-2"), ["pytest==9.0.0"]),
+    *[("tree", dict(IMAGES, **{label: "image-2"}), ["pytest==9.0.0"]) for label in ROUND_LABELS],
     ("tree", IMAGES, ["pytest==9.0.1"]),
 ])
 def test_every_part_changes_the_key(changed):
@@ -120,3 +124,67 @@ def test_a_doubt_runs_the_round(repo, tmp_path):
     assert routed(repo, "push", "refs/heads/main", broken)["mode"] == "full"
     assert routed(tmp_path / "nowhere", "push", "refs/heads/main") == {"mode": "full", "key": "", "run": ""}
     assert routed(repo, "push", "refs/heads/main", IMAGE_WINDOWS="")["mode"] == "full"
+
+
+def jobs_of(text):
+    body = text.replace("\r\n", "\n").split("\njobs:\n", 1)[1]
+    parts = re.split(r"(?m)^  ([A-Za-z0-9_-]+):\n", body)
+    return dict(zip(parts[1::2], parts[2::2]))
+
+
+def round_workflows():
+    """The text of ci.yml and of every workflow of this repository it calls."""
+    texts = [(WORKFLOWS / "ci.yml").read_text(encoding="utf-8")]
+    called = re.findall(r"(?m)^    uses: \./\.github/workflows/(\S+)$", texts[0].replace("\r\n", "\n"))
+    return texts + [(WORKFLOWS / name).read_text(encoding="utf-8") for name in called]
+
+
+def labels_of(*texts):
+    """The runner labels the jobs of these workflows ask for, one of a matrix read from its list."""
+    found = set()
+    for text in texts:
+        for job in jobs_of(text).values():
+            runs_on = re.search(r"(?m)^    runs-on: (.*)$", job)
+            if not runs_on:
+                continue  # a called workflow
+            matrix = re.fullmatch(r"\$\{\{ matrix\.([\w-]+) \}\}", runs_on.group(1))
+            if matrix:
+                listed = re.search(r"(?m)^        %s: \[(.*)\]$" % matrix.group(1), job).group(1)
+                found.update(label.strip().strip('"') for label in listed.split(","))
+            else:
+                found.add(runs_on.group(1).strip())
+    return sorted(found)
+
+
+def test_every_label_the_round_runs_on_is_in_the_key():
+    texts = round_workflows()
+    assert len(texts) > 1
+    assert labels_of(*texts) == sorted(getattr(ci_round, "LABELS", {})), "a label whose image is not part of the key"
+    for variable in ci_round.LABELS.values():
+        assert variable in jobs_of(texts[0])["route"], variable
+
+
+def test_a_label_the_round_gains_is_seen():
+    gained = "name: x\njobs:\n  a:\n    strategy:\n      matrix:\n        os: [ubuntu-latest, ubuntu-24.04]\n    runs-on: ${{ matrix.os }}\n  b:\n    runs-on: windows-2025\n"
+    assert labels_of(gained) == ["ubuntu-24.04", "ubuntu-latest", "windows-2025"]
+
+
+@pytest.mark.parametrize("label", ROUND_LABELS)
+def test_a_new_image_of_a_label_gives_a_new_key(repo, label):
+    before = routed(repo, "pull_request", "refs/pull/1/merge")["key"]
+    after = routed(repo, "pull_request", "refs/pull/1/merge", **{ci_round.LABELS[label]: "image-2"})["key"]
+    assert before and after and before != after
+
+
+@pytest.mark.parametrize("label", ROUND_LABELS)
+def test_a_label_without_its_image_runs_the_round(repo, label):
+    found = routed(repo, "push", "refs/heads/main", **{ci_round.LABELS[label]: ""})
+    assert found == {"mode": "full", "key": "", "run": ""}
+
+
+def test_the_round_of_a_pull_request_listens_to_every_base():
+    # branch.yml runs nothing for a branch with an open pull request, whatever its base: right only while ci.yml runs a
+    # pull request against every base.
+    text = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
+    trigger = re.search(r"(?m)^  pull_request:[^\n]*\n((?:    .*\n)*)", text)
+    assert trigger and not re.search(r"(?m)^    (branches|branches-ignore|paths|paths-ignore):", trigger.group(1))
