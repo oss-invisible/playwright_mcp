@@ -9,6 +9,15 @@ a closed target. So these kill the engine for real, in both shapes a browser
 is opened in (with a profile, where the session holds only a context, and
 without one), and ask each kind of tool.
 
+Twice each: at once, when the call meets the engine as it goes, and after the
+wrapper has announced the context closed - a browser that crashed a while ago,
+when nothing is in flight and a command finds no page rather than a closed
+target.
+
+Nothing is retried a number of times. A call made before the death was heard of
+may still answer: then the announcement is waited for and the call made once
+more, and that one must say it. A deadline only ever says the test is blocked.
+
 A browser WE close is not a death: the last test closes under a running call.
 
 ⛔ AND THEY KILL ONLY WHAT THEY STARTED: a process is ended only when it runs
@@ -38,6 +47,9 @@ pytestmark = [
 
 PAGE = "data:text/html,<h1>alive</h1><input id=q>"
 MODES = ("profile", "no-profile")
+
+# A guard against hanging for ever, never a verdict on what the product did.
+BLOCKED_AFTER_S = 60
 
 # One call of each kind of tool: what acts, what reads, what runs a script,
 # what types, and the two that only ask the server.
@@ -113,28 +125,61 @@ def _kill(engine) -> None:
     _end(mine)
 
 
-async def _until_it_refuses(call):
-    """What `call` finally raised, or None.
+async def _in_time(waiting, what: str):
+    """The result of `waiting`; the test fails as blocked if none comes."""
+    task = asyncio.ensure_future(waiting)
+    done, _ = await asyncio.wait({task}, timeout=BLOCKED_AFTER_S)
+    if not done:
+        task.cancel()
+        pytest.fail("blocked: %s (%d s)" % (what, BLOCKED_AFTER_S))
+    return task.result()
 
-    The engine is ended from outside and the wrapper notices when its pipe
-    goes, which is not instant, so this is a bounded loop rather than a sleep.
-    """
-    for _ in range(40):
-        try:
-            await call()
-        except Exception as raised:
-            return raised
-        await asyncio.sleep(0.25)
+
+def _watch() -> asyncio.Event:
+    """Set when the wrapper announces the context of this browser closed."""
+    closed = asyncio.Event()
+    server.work.session("main")._context.on("close", lambda *_: closed.set())
+    return closed
+
+
+async def _heard(closed: asyncio.Event) -> None:
+    await _in_time(closed.wait(), "the killed browser was never announced closed")
+
+
+async def _raised_by(call):
+    try:
+        await _in_time(call(), "a call on a killed browser never ended")
+    except Exception as raised:
+        return raised
     return None
 
 
+async def _what_it_says(call, closed: asyncio.Event):
+    """What `call` raises on a killed browser, or None if it still answers once
+    the death has been heard of.
+
+    The engine is ended from outside and the wrapper notices when its pipe goes,
+    so a call made before that may answer: the announcement is waited for, not
+    guessed with a pause, and the call is made a second time.
+    """
+    raised = await _raised_by(call)
+    if raised is None:
+        await _heard(closed)
+        raised = await _raised_by(call)
+    return raised
+
+
+@pytest.mark.parametrize("when", ("at-once", "noticed"))
 @pytest.mark.parametrize("mode", MODES)
 @pytest.mark.parametrize("tool", CALLS)
-async def test_the_first_tool_to_meet_a_killed_browser_says_it_is_gone(tool, mode, tmp_path, engine):
+async def test_the_first_tool_to_meet_a_killed_browser_says_it_is_gone(tool, mode, when, tmp_path, engine):
     await _open(4242, mode, tmp_path)
+    closed = _watch()
     _kill(engine)
+    if when == "noticed":
+        await _heard(closed)
 
-    told = await _until_it_refuses(CALLS[tool])
+    told = await _what_it_says(CALLS[tool], closed)
 
     assert told is not None, "the browser was killed and %s still answered" % tool
     assert str(told) == GONE % "main", (
@@ -144,13 +189,13 @@ async def test_the_first_tool_to_meet_a_killed_browser_says_it_is_gone(tool, mod
 @pytest.mark.parametrize("mode", MODES)
 async def test_the_list_forgets_a_killed_browser(mode, tmp_path, engine):
     await _open(4242, mode, tmp_path)
+    closed = _watch()
     _kill(engine)
 
-    for _ in range(40):
-        listed = json.loads(await server.browser_list())
-        if not listed["browsers"]:
-            break
-        await asyncio.sleep(0.25)
+    listed = json.loads(await _in_time(server.browser_list(), "the list never came"))
+    if listed["browsers"]:
+        await _heard(closed)
+        listed = json.loads(await _in_time(server.browser_list(), "the list never came"))
 
     assert listed["browsers"] == [], "a killed browser is still listed: %s" % listed
     assert listed["note"] == NOT_OPEN % "main"
@@ -159,9 +204,10 @@ async def test_the_list_forgets_a_killed_browser(mode, tmp_path, engine):
 @pytest.mark.parametrize("mode", MODES)
 async def test_a_killed_browser_comes_back_as_the_same_person(mode, tmp_path, engine):
     await _open(31337, mode, tmp_path)
+    closed = _watch()
     _kill(engine)
 
-    told = await _until_it_refuses(lambda: server.browser_navigate(PAGE))
+    told = await _what_it_says(lambda: server.browser_navigate(PAGE), closed)
     assert str(told) == GONE % "main"
     # It is forgotten, so the next open starts clean.
     with pytest.raises(RuntimeError) as again:
@@ -180,16 +226,15 @@ async def test_a_browser_we_close_under_a_call_is_not_reported_as_dead(mode, tmp
     pending = asyncio.create_task(server.browser_evaluate(
         "(document.querySelector('h1').textContent = 'waiting',"
         " new Promise(done => setTimeout(done, 120000)))"))
-    for _ in range(40):
-        if "waiting" in await server.browser_read_text("h1"):
-            break
-        await asyncio.sleep(0.25)
-    else:
-        pytest.fail("the script never started")
+    async def _started() -> None:
+        while "waiting" not in await server.browser_read_text("h1"):
+            await asyncio.sleep(0.25)
+
+    await _in_time(_started(), "the script never started")
 
     await server.browser_close()
 
     with pytest.raises(RuntimeError) as told:
-        await asyncio.wait_for(pending, 60)
+        await _in_time(pending, "the command cut by the close never ended")
     assert str(told.value) == NOT_OPEN % "main", (
         "a browser closed by browser_close was reported as %r" % str(told.value))
