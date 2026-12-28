@@ -82,5 +82,26 @@
   "fix": "oss-invisible/playwright_mcp@5d5eb0b47ff4c7803bfa63b68c81c94acbd90b3d",
   "added": "2026-12-28",
   "pr": "oss-invisible/playwright_mcp#71"
+ },
+ {
+  "test": "tests/test_the_dry_run_walks_the_whole_road.py::test_an_open_defect_stops_every_road_but_a_replay",
+  "defect": "a replay of the publishing road went on after any failure of the known-defect check, so a list that could not be read or was wrong passed with a warning",
+  "fix": "oss-invisible/playwright_mcp@3f1c81be376425a634792889beec40683613cff5",
+  "added": "2026-12-28",
+  "pr": "oss-invisible/playwright_mcp#77"
+ },
+ {
+  "test": "tests/test_every_round_uploads_its_junit_by_name.py::test_every_pytest_of_the_round_uploads_its_junit",
+  "defect": "the jobs of the round kept no result file, so nothing could tell after the round whether a given test had run and passed",
+  "fix": "oss-invisible/playwright_mcp@70ab1beb777f16285001e010f75d1284fe1e8e26",
+  "added": "2026-12-28",
+  "pr": "oss-invisible/playwright_mcp#77"
+ },
+ {
+  "test": "tests/test_the_gate_waits_for_every_job.py::test_a_new_row_of_the_registry_is_proved_on_the_old_code_on_both_systems",
+  "defect": "no job ran the test of a new row of this registry on the code before its fix, so a row whose test passes there was accepted",
+  "fix": "oss-invisible/playwright_mcp@02c9703d6dbb9a27c25449ae88d0dc3053272bc8",
+  "added": "2026-12-28",
+  "pr": "oss-invisible/playwright_mcp#77"
  }
 ]

@@ -240,10 +240,17 @@ jobs:
           for f in $FILES; do
             gh api -H "Accept: application/vnd.github.raw" "repos/oss-invisible/firefox_antidetect_patch/contents/$f?ref=main" > "$S/$f"
           done
-          python "$S/tools/open_defects.py" --file "$S/tools/open-defects.json" --regressions "$S/tools/regressions.json" --kind release --release "${VERSION%%.*}" || {
-            [ "$REPLAY" = true ] || exit 1
-            echo "::warning::would be refused today: a known defect is open. A replay walks a version already out and goes on."
-          }
+          code=0
+          python "$S/tools/open_defects.py" --file "$S/tools/open-defects.json" --regressions "$S/tools/regressions.json" --kind release --release "${VERSION%%.*}" > "$S/defects.txt" 2>&1 || code=$?
+          cat "$S/defects.txt"
+          [ "$code" != 0 ] || exit 0
+          # The list judges a new publication; a replay walks a version already out. Only an open defect is passed over there: a list that
+          # cannot be read, or is wrong, is red in a replay too.
+          if [ "$REPLAY" = true ] && [ "$code" = 1 ] && grep -qE '^RED: [0-9]+ known defects are open' "$S/defects.txt"; then
+            echo "::warning::a new publication would be refused today: a known defect is open (above)"
+            exit 0
+          fi
+          exit "$code"
 
       - name: the number is the engine's
         shell: bash
