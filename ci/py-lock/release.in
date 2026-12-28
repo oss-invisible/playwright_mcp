@@ -1,0 +1,4 @@
+# The only tool publish.yml installs: the classifier list the dry run judges the built package with. It is installed by
+# hash. To write release.txt again, from the root of the repository:
+#   uv pip compile --universal --generate-hashes --no-build --python-version 3.12 --custom-compile-command "see release.in" ci/py-lock/release.in -o ci/py-lock/release.txt
+trove-classifiers
