@@ -12,10 +12,8 @@ These tests pin the "OpenRouter only" requirement at three levels:
    merely looks right.
 
 Level 3 exists because level 2 is not sufficient: ``client.api_key`` can hold
-the caller's key while the request carries a different one. That is exactly
-what happens today, and the section "KNOWN DEFECTS" at the bottom of this file
-records it with ``xfail(strict=True)`` so the suite reports the hole instead of
-hiding it, and turns red the moment somebody fixes it.
+the caller's key while the request carries a different one, taken by the SDK
+from the environment. The last section of this file holds that door shut.
 
 No browser and no MCP server is started here; every test in this file is safe
 to run at any time.
@@ -305,7 +303,7 @@ def test_a_real_request_carries_the_given_key(clean_env):
     """The control for the header assertions: on a clean environment the key
     the caller passed is the key that goes on the wire.
 
-    This test is also what makes the xfail below meaningful: it proves the stub
+    This test is also what makes the last section meaningful: it proves the stub
     can observe the Authorization header and that a wrong key would be visible.
     """
     with _StubOpenRouter() as stub:
@@ -397,30 +395,19 @@ def test_empty_model_falls_through_to_the_default():
 
 
 # --------------------------------------------------------------------------
-# KNOWN DEFECTS
+# Nothing but the caller's credentials leaves
 #
-# Each test below asserts the guarantee the owner asked for and fails today.
-# They are xfail(strict=True) so the suite stays honest: they are reported as
-# xfailed, never as passed, and the day the defect is fixed they XPASS, which
-# strict mode turns into a failure so somebody removes the marker.
+# The openai SDK reads more of the environment than the two values passed to it.
 # --------------------------------------------------------------------------
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="DEFECT: OPENAI_CUSTOM_HEADERS in the environment replaces the "
-           "outgoing Authorization header, so the request leaves with a "
-           "credential the caller never passed. Fix: make_client should pass "
-           "default_headers={'Authorization': f'Bearer {key}'}, which makes "
-           "the SDK drop an env-supplied Authorization.",
-)
 def test_environment_cannot_replace_the_outgoing_authorization_header(clean_env):
     """The key on the wire must be the key the caller gave, whatever the env.
 
-    The openai SDK correctly ignores OPENAI_API_KEY and OPENAI_BASE_URL when
-    both are passed explicitly, but it merges OPENAI_CUSTOM_HEADERS into
-    default_headers, and default_headers is applied AFTER the api_key derived
-    Authorization. Measured with this same stub: the request goes out as
-    "Bearer sk-hijacked" while client.api_key still reads "or-real-key", so any
+    The openai SDK ignores OPENAI_API_KEY and OPENAI_BASE_URL when both are
+    passed explicitly, but it merges OPENAI_CUSTOM_HEADERS into its default
+    headers, which are applied AFTER the Authorization derived from api_key.
+    Without ``make_client`` dropping them the request goes out as
+    "Bearer sk-hijacked" while client.api_key still reads "or-real-key", so a
     test that only inspects the attribute reports a false green.
     """
     clean_env.setenv("OPENAI_CUSTOM_HEADERS", "Authorization: Bearer sk-hijacked")
@@ -429,18 +416,30 @@ def test_environment_cannot_replace_the_outgoing_authorization_header(clean_env)
         assert stub.headers.get("authorization") == "Bearer or-real-key"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="DEFECT (minor): OPENAI_ORG_ID and OPENAI_PROJECT_ID from the "
-           "environment are sent as OpenAI-Organization / OpenAI-Project "
-           "headers to openrouter.ai. Fix: pass those headers as Omit() in "
-           "default_headers, or pass organization/project explicitly.",
-)
+def test_no_header_the_environment_names_is_sent_to_openrouter(clean_env):
+    """OPENAI_CUSTOM_HEADERS names any header, not only Authorization: what it
+    carries for another service (a gateway token, an account id) stays home.
+
+    Known-bad: overriding only Authorization in ``default_headers``.
+    """
+    clean_env.setenv(
+        "OPENAI_CUSTOM_HEADERS",
+        "X-Gateway-Token: secret-from-env\nauthorization: Bearer sk-hijacked\n"
+        "OpenAI-Organization: org-from-env",
+    )
+    with _StubOpenRouter() as stub:
+        _send_one_completion("or-real-key", stub)
+        assert "x-gateway-token" not in stub.headers
+        assert "openai-organization" not in stub.headers
+        assert stub.headers.get("authorization") == "Bearer or-real-key"
+        assert stub.headers.get("x-title") == APP_TITLE
+
+
 def test_no_openai_account_identifiers_are_sent_to_openrouter(clean_env):
     """An unrelated OpenAI account id must not leak to a third party.
 
-    Known-bad is the current behaviour itself: with OPENAI_ORG_ID set, the
-    request to OpenRouter carries it verbatim.
+    Known-bad: leaving the two headers to the SDK, which fills them from the
+    environment.
     """
     clean_env.setenv("OPENAI_ORG_ID", "org-from-env")
     clean_env.setenv("OPENAI_PROJECT_ID", "proj-from-env")
@@ -450,14 +449,6 @@ def test_no_openai_account_identifiers_are_sent_to_openrouter(clean_env):
         assert "openai-project" not in stub.headers
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="DEFECT (minor): a key with surrounding whitespace is returned "
-           "verbatim; a trailing newline (the usual result of a copy-paste or "
-           "of $(cat keyfile)) then fails as APIConnectionError 'Connection "
-           "error.', which names neither the key nor the whitespace. Fix: "
-           "strip the resolved key, or refuse it with the usual message.",
-)
 def test_a_key_with_surrounding_whitespace_does_not_reach_the_transport():
     """Either fix is accepted: strip it, or reject it with a clear error.
 

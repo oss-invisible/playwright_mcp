@@ -18,7 +18,8 @@ APP_TITLE = "invisible_playwright_mcp"
 
 
 def resolve_key(explicit: str | None, env: Mapping[str, str]) -> str:
-    key = explicit or env.get("OPENROUTER_API_KEY")
+    # A pasted key often carries a newline, which no HTTP header can hold.
+    key = (explicit or env.get("OPENROUTER_API_KEY") or "").strip()
     if not key:
         raise RuntimeError(
             "no OpenRouter key: pass --openrouter-key or set OPENROUTER_API_KEY"
@@ -31,9 +32,24 @@ def resolve_model(explicit: str | None, env: Mapping[str, str]) -> str:
 
 
 def make_client(key: str):
+    """The client for OpenRouter: only what the caller gave leaves with it."""
     from openai import OpenAI
-    return OpenAI(
-        base_url=BASE_URL,
-        api_key=key,
-        default_headers={"HTTP-Referer": APP_URL, "X-Title": APP_TITLE},
-    )
+    from openai._types import Omit
+
+    ours = {
+        "HTTP-Referer": APP_URL,
+        "X-Title": APP_TITLE,
+        # The SDK fills these two from OPENAI_ORG_ID and OPENAI_PROJECT_ID.
+        "OpenAI-Organization": Omit(),
+        "OpenAI-Project": Omit(),
+    }
+
+    class _OnlyOurHeaders(OpenAI):
+        def __init__(self, **options):
+            super().__init__(**options)
+            # The SDK merges OPENAI_CUSTOM_HEADERS into this, so every header
+            # that variable names, Authorization included, would go to
+            # OpenRouter. copy() and with_options() are built here too.
+            self._custom_headers = dict(ours)
+
+    return _OnlyOurHeaders(base_url=BASE_URL, api_key=key)
