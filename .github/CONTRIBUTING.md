@@ -41,9 +41,9 @@ If you are not sure, open the issue here and it will be moved.
 ```bash
 git clone https://github.com/oss-invisible/playwright_mcp.git
 cd playwright_mcp
-python -m venv .venv
+uv venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -e ".[test]"
+uv pip install -e ".[test]"
 ```
 
 Python 3.11 or newer, Windows or Linux. No key is needed to work on it: `invisible_playwright_mcp
@@ -72,6 +72,15 @@ catch, so the tool's own success string is never the assertion.
 Fork, branch, open the pull request against `main`: it is the one branch. The
 required check is `gate`, in `.github/workflows/ci.yml`, and it waits for every
 job of that file.
+
+Every round starts with the short check (`.github/workflows/short.yml`): the
+rules of the workflows, lint, language, content, claims, the wiki, the install
+instructions and the versions. It needs no browser, and every job that proves
+something waits for it. A push to a branch without a pull request runs that
+check and the test files the branch changes, and nothing else. A push of `main`
+with the same tree, images and dependency versions as a green pull request run
+reuses its verdict and runs only what reads the package index. No workflow runs
+on a schedule.
 
 Keep a pull request to one change, and say in the description what a reader would
 be able to do afterwards that they could not do before. If you change what the

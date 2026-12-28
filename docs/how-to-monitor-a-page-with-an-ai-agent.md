@@ -86,8 +86,10 @@ with InvisiblePlaywright(seed=7) as browser:
 ```
 
 Executed on 2026-09-03 it prints exactly `A Light in the Attic | £51.77`.
-`pip install invisible-playwright` is the only setup; swap the URL and the two
-selectors for your page's. Three details matter for a recurring check:
+The only setup is `uv venv` and then `uv pip install invisible-playwright`, in
+the folder of the script (`$HOME/hawk-mon` below), where `uv run python
+check_page.py` runs it. Swap the URL and the two selectors for your page's.
+Three details matter for a recurring check:
 
 - **`seed=7`** pins the browser identity. Same seed, same fingerprint, every
   run; without it each check arrives as a new device, which is not what a
@@ -102,7 +104,7 @@ selectors for your page's. Three details matter for a recurring check:
 A real crontab line, deliberately not on the hour:
 
 ```
-17 8 * * *  python $HOME/hawk-mon/check_page.py >> $HOME/hawk-mon/$(date +\%F).txt 2>&1
+17 8 * * *  $HOME/hawk-mon/.venv/bin/python $HOME/hawk-mon/check_page.py >> $HOME/hawk-mon/$(date +\%F).txt 2>&1
 ```
 
 The interface (`uvx invisible-playwright-mcp ui`) has no scheduler; the recurring path is this
@@ -117,7 +119,7 @@ means the memory of the monitor is yours to keep. Two files do it:
   signal in a file the comparison is a diff, not a model call:
 
   ```bash
-  python check_page.py > today.txt
+  uv run python check_page.py > today.txt
   diff -q last.txt today.txt || echo "changed - go look"
   mv today.txt last.txt
   ```

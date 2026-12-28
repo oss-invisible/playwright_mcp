@@ -25,7 +25,7 @@ disclosed here rather than at the bottom.
 a 3.12 project) and an API key for a model. The README's own path gets a key at
 Browser Use Cloud; Anthropic and Google models work with their own keys, and so
 does any model string that Pydantic AI accepts. Installation is `uv add
-browser-use`, or `pip install` in a virtual environment. Version 1.0 changed how
+browser-use`, or `uv venv` followed by `uv pip install browser-use`. Version 1.0 changed how
 the library works (the model writes Python against raw CDP), so a tutorial
 written for 0.x will not match; the repository's `MIGRATING.md` lists what moved.
 

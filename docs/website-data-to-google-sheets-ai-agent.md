@@ -107,8 +107,9 @@ with InvisiblePlaywright(seed=7) as browser:
 invisible_playwright_mcp has no command that runs one task and exits, and a
 recurring extraction with stable selectors does not want one: it is mechanical
 work, and the same stealth engine it drives is on PyPI as a plain Python library
-(`pip install invisible-playwright`) with Playwright's API. Executed on
-2026-09-03, `python extract_books.py > books.csv` produced a header plus
+(`uv venv`, `uv pip install invisible-playwright`, then `uv run python
+extract_books.py > books.csv`) with Playwright's API. Executed on
+2026-09-03, the script produced a header plus
 twenty rows, starting `"A Light in the Attic",51.77`. No model and no API key
 are involved anywhere in this path.
 

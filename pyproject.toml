@@ -222,7 +222,10 @@ dependencies = [
 # and then breaks here for a reason that names neither repository. The gate
 # `test_the_suite_declares_everything_it_imports` caught this on the first run
 # against the published stack, which is what it is for.
-test = ["pytest>=8", "pytest-asyncio>=0.23", "httpx>=0.27",
+#
+# pyyaml is here because a test reads the workflows to see what each of them runs
+# (`tests/test_every_test_file_is_in_a_suite_of_a_round.py`).
+test = ["pytest>=8", "pytest-asyncio>=0.23", "httpx>=0.27", "pyyaml>=6",
         "invisible-core>=79.93.0,<80"]
 
 # ⛔ NARROW ON PURPOSE, AND IT IS HERE SO THE CI JOB AND A DEVELOPER RUN THE
