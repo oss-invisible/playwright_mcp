@@ -459,7 +459,8 @@ def test_an_sdk_that_keeps_its_headers_elsewhere_gets_no_client(monkeypatch):
     with pytest.raises(RuntimeError) as refused:
         make_client("or-real-key")
     said = str(refused.value)
-    assert "99.0.0" in said and 'pip install "openai==' in said
+    assert "99.0.0" in said and "Install openai 3.76.1" in said
+    assert '--with "openai==3.76.1"' in said
     assert len(built) == 1
 
 

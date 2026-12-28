@@ -54,9 +54,8 @@ def make_client(key: str):
                 raise RuntimeError(
                     f"openai {sdk_version} is not supported: the headers that "
                     "environment variables name cannot be kept out of its "
-                    "requests, so nothing was sent. Install a version that "
-                    'works: pip install "openai==3.76.1" (with uvx, add '
-                    '--with "openai==3.76.1").')
+                    "requests, so nothing was sent. Install openai 3.76.1 in "
+                    'this environment (with uvx, add --with "openai==3.76.1").')
             # The SDK merges OPENAI_CUSTOM_HEADERS into this, so every header
             # that variable names, Authorization included, would go to
             # OpenRouter. copy() and with_options() are built here too.
