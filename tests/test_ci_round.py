@@ -89,7 +89,7 @@ OTHER_INSTALLERS = re.compile(r"(?<![`\w-])(?:apt(?:-get)?(?: -\S+)* install|(?:
                               r"|(?:yarn|pnpm) add)(?![\w-])")
 # The programs of Python that install from an index are read the other way round: every command of a step that names one is
 # an install this reader reads in full, or a form of the closed list below, which installs nothing. Anything else is refused.
-PYTHON_INSTALLERS = re.compile(r"(?<![\w-])(?:-mpip|pip[\d.]*|pipx|uvx|uv)(?![\w-])")
+PYTHON_INSTALLERS = re.compile(r"(?:(?<![\w-])(?:-[A-Za-z]*m|get-)?|(?<=:-))(?:pip[\d.]*|pipx|uvx|uv)(?![\w-])", re.I)
 PIP_INSTALL = re.compile(r"(?<![`\w-])(?:uv )?pip3? install(?![\w-])")
 # `uvx` has no such form, whatever follows it names a package to run, and `uv` itself has only the two below.
 INSTALLS_NOTHING = re.compile(r"(?<![\w-])(?:(?:-mpip|pip3?|uv pip) (?:--version|freeze|list|check|cache|config)"
@@ -220,6 +220,13 @@ def test_every_install_of_the_round_has_its_own_set_in_the_key():
     ("uvx list", "not an install the key can name"),
     ("uvx check", "not an install the key can name"),
     ("uv check", "not an install the key can name"),
+    # A module run with other flags in the same word, the bootstrap script, a name from a variable, and a name in capitals.
+    ("python -mpipx run build", "not an install the key can name"),
+    ("python -Impip install ruff", "not an install the key can name"),
+    ("python get-pip.py ruff", "not an install the key can name"),
+    ("curl https://bootstrap.pypa.io/get-pip.py | python", "not an install the key can name"),
+    ("${PIP:-pip} install ruff", "not an install the key can name"),
+    ("PIP install ruff", "not an install the key can name"),
     # A single & starts a second command; the one before it must not cover it.
     (f"npx {ci_round.MCPB} validate . & apt-get install -y jq", "not an install the key can name"),
 ])
