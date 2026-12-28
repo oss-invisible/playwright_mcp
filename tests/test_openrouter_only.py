@@ -24,7 +24,9 @@ import json
 import os
 import re
 import socketserver
+import sys
 import threading
+import types
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -433,6 +435,32 @@ def test_no_header_the_environment_names_is_sent_to_openrouter(clean_env):
         assert "openai-organization" not in stub.headers
         assert stub.headers.get("authorization") == "Bearer or-real-key"
         assert stub.headers.get("x-title") == APP_TITLE
+
+
+def test_an_sdk_that_keeps_its_headers_elsewhere_gets_no_client(monkeypatch):
+    """Dropping the headers of the environment writes an attribute the SDK does
+    not promise. An SDK that renames it must stop the client before anything
+    leaves: assigning to a name nobody reads would send those headers again,
+    on the user's machine, without a word.
+    """
+    built = []
+
+    class _OtherSDK:
+        def __init__(self, **options):
+            self._headers_under_another_name = {}
+            built.append(self)
+
+    other = types.ModuleType("openai")
+    other.OpenAI, other.__version__ = _OtherSDK, "99.0.0"
+    other_types = types.ModuleType("openai._types")
+    other_types.Omit = object
+    monkeypatch.setitem(sys.modules, "openai", other)
+    monkeypatch.setitem(sys.modules, "openai._types", other_types)
+    with pytest.raises(RuntimeError) as refused:
+        make_client("or-real-key")
+    said = str(refused.value)
+    assert "99.0.0" in said and 'pip install "openai==' in said
+    assert len(built) == 1
 
 
 def test_no_openai_account_identifiers_are_sent_to_openrouter(clean_env):
