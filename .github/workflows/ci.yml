@@ -165,18 +165,23 @@ jobs:
         run: |
           echo "PIP_FIND_LINKS=$CORE $WRAPPER" >> "$GITHUB_ENV"
           echo "UV_FIND_LINKS=$CORE,$WRAPPER" >> "$GITHUB_ENV"
+      - name: the package and what its browser tests need
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[test]"
+          pip install "cryptography>=42"
+      # A browser starts only with a key: the laboratory one of this run. This step alone sees the secret.
+      - name: A tracking key for the browsers of this job
+        shell: bash
+        env:
+          TRACKING_LAB_KEY: ${{ secrets.TRACKING_LAB_KEY }}
+        run: python -m invisible_core.testing.tracking "$RUNNER_TEMP/tracking-key" >> "$GITHUB_ENV"
       - name: the rows of the registry stay, and a new one fails on the code before its fix
         shell: bash
         env:
           PROVE_OS: ${{ matrix.os == 'windows-latest' && 'windows' || 'linux' }}
-          TRACKING_LAB_KEY: ${{ secrets.TRACKING_LAB_KEY }}
         run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[test]"
-          # A browser starts only with a key: the laboratory one of this run.
-          pip install "cryptography>=42"
-          made="$(python -m invisible_core.testing.tracking "$RUNNER_TEMP/tracking-key")"
-          export "$made"
           export STEALTHFOX_BINARY="${FF:-$(invisible-playwright fetch | tail -n 1 | tr -d '\r')}"
           if [ -n "${FF:-}" ]; then python scripts/ci_seed_engine_cache.py "$FF"; fi
           d="$RUNNER_TEMP/prove"
@@ -278,18 +283,22 @@ jobs:
         with:
           name: package-dist
           path: dist
-      - name: the tools drive a real engine
+      - name: the package and what its browser tests need
         shell: bash
-        env:
-          TRACKING_LAB_KEY: ${{ secrets.TRACKING_LAB_KEY }}
         run: |
           python -m pip install --upgrade pip
           if ls dist/*.whl > /dev/null 2>&1; then pip install "$(ls dist/*.whl)[test]"
           else pip install -e ".[test]"; fi
-          # A browser starts only with a key: the laboratory one of this run.
           pip install "cryptography>=42"
-          made="$(python -m invisible_core.testing.tracking "$RUNNER_TEMP/tracking-key")"
-          export "$made"
+      # A browser starts only with a key: the laboratory one of this run. This step alone sees the secret.
+      - name: A tracking key for the browsers of this job
+        shell: bash
+        env:
+          TRACKING_LAB_KEY: ${{ secrets.TRACKING_LAB_KEY }}
+        run: python -m invisible_core.testing.tracking "$RUNNER_TEMP/tracking-key" >> "$GITHUB_ENV"
+      - name: the tools drive a real engine
+        shell: bash
+        run: |
           # The tests that spawn the server as a subprocess and drive it
           # through a real engine skip unless the engine is named to them.
           export STEALTHFOX_BINARY="${FF:-$(invisible-playwright fetch | tail -n 1 | tr -d '\r')}"
