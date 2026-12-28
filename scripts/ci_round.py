@@ -1,0 +1,141 @@
+"""The route of a round of ci.yml: the key of what would be judged, and whether a green run already judged it.
+
+The key is one hash of everything that decides a verdict: the tree (the workflows and the pinned actions that judge are in
+it), the runner images, and the versions served today for everything the jobs install or download. A part that is unknown
+gives no key.
+
+The gate of a green pull request run, or of a merge queue run, uploads the artifact `round-key-<key>`. A push of main and a
+queue entry look for it, and only a run of .github/workflows/ci.yml of this repository (never of a fork), of a pull request
+or of the queue, concluded with success, proves anything. Then the mode is `reuse` and only what reads something outside the
+tree runs again. A round started by hand, a round of a line of the engine and anything that cannot be computed or asked is
+`full`: the answer to a doubt is to run.
+
+    python scripts/ci_round.py      writes mode, key and run to GITHUB_OUTPUT
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ARTIFACT = "round-key-"
+WORKFLOW = ".github/workflows/ci.yml"
+PROVING_EVENTS = ("pull_request", "merge_group")
+# Installed by the jobs beside the package and its test extra; `uv` is what the bundle job installs and runs the bundle with.
+TOOLS = ("ruff", "build", "twine", "uv")
+# Downloaded by the jobs at whatever version is current: the bundle CLI and the GeoIP database the engine reads.
+MCPB = "@anthropic-ai/mcpb"
+GEOIP_RELEASE = "repos/daijro/geoip-all-in-one/releases/latest"
+
+
+def _git(root, *args):
+    return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+
+
+def requirements(pyproject_text):
+    """Everything the jobs install from the index: the dependencies, the test extra, the build requirements and the tools."""
+    data = tomllib.loads(pyproject_text)
+    project = data["project"]
+    return [*project.get("dependencies", []), *project.get("optional-dependencies", {}).get("test", []),
+            *data.get("build-system", {}).get("requires", []), *TOOLS]
+
+
+def resolved_versions(report):
+    """The sorted `name==version` of a `pip install --dry-run --report` file."""
+    return sorted("%s==%s" % (item["metadata"]["name"].lower(), item["metadata"]["version"]) for item in report["install"])
+
+
+def gh_api(path):
+    done = subprocess.run(["gh", "api", path], check=True, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    return json.loads(done.stdout)
+
+
+def downloaded_versions(api=gh_api, run=subprocess.run):
+    """The versions of what the jobs download outside the index. An empty answer raises."""
+    mcpb = run(["npm", "view", MCPB, "version"], check=True, capture_output=True, text=True, timeout=60).stdout.strip()
+    geoip = api(GEOIP_RELEASE)["tag_name"]
+    if not mcpb or not geoip:
+        raise ValueError("no version for %s" % (MCPB if not mcpb else "the GeoIP database"))
+    return ["%s==%s" % (MCPB, mcpb), "geoip==%s" % geoip]
+
+
+def resolve_today(root=ROOT):
+    with tempfile.TemporaryDirectory() as tmp:
+        report = Path(tmp) / "report.json"
+        wanted = requirements((root / "pyproject.toml").read_text(encoding="utf-8"))
+        subprocess.run([sys.executable, "-m", "pip", "install", "--dry-run", "--ignore-installed", "--quiet", "--report", str(report), *wanted],
+                       check=True, timeout=300)
+        installed = resolved_versions(json.loads(report.read_text(encoding="utf-8")))
+    return installed + downloaded_versions()
+
+
+def key_of(tree, images, versions):
+    """One hash over everything that decides a verdict. A part that is unknown gives no key ("")."""
+    if not tree or not images or not all(images.values()) or not versions:
+        return ""
+    parts = {"tree": tree, "images": images, "versions": versions}
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def prove(repo, key, api=gh_api):
+    """The id of a green run of a pull request or of the queue that judged `key`, or None."""
+    listed = api("repos/%s/actions/artifacts?name=%s%s&per_page=30" % (repo, ARTIFACT, key))
+    for artifact in listed.get("artifacts", []):
+        origin = artifact.get("workflow_run") or {}
+        if artifact.get("expired") or not origin.get("id") or origin.get("head_repository_id") != origin.get("repository_id"):
+            continue
+        run = api("repos/%s/actions/runs/%d" % (repo, origin["id"]))
+        if (str(run.get("path", "")).split("@")[0] == WORKFLOW and run.get("event") in PROVING_EVENTS
+                and run.get("conclusion") == "success" and (run.get("head_repository") or {}).get("full_name") == repo):
+            return run["id"]
+    return None
+
+
+def always_full(event, ref):
+    """The rounds that neither leave a key nor reuse one."""
+    return event == "workflow_dispatch" or ref.startswith("refs/heads/engine/")
+
+
+def may_reuse(event, ref):
+    return event == "merge_group" or (event == "push" and ref == "refs/heads/main")
+
+
+def route(env, root=ROOT, api=gh_api, resolve=resolve_today):
+    """-> {mode, key, run} of the round described by the environment of the job."""
+    event, ref = env["EVENT"], env["REF"]
+    found = {"mode": "full", "key": "", "run": ""}
+    if always_full(event, ref):
+        return found
+    try:
+        images = {"linux": env.get("IMAGE_LINUX", ""), "windows": env.get("IMAGE_WINDOWS", "")}
+        found["key"] = key_of(_git(root, "rev-parse", "HEAD^{tree}"), images, resolve(root))
+        proof = prove(env["REPO"], found["key"], api) if found["key"] and may_reuse(event, ref) else None
+    except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
+        print("the key or its proof could not be computed, so the round runs: %s: %s" % (type(exc).__name__, exc))
+        return found
+    if proof:
+        found.update(mode="reuse", run=str(proof))
+    return found
+
+
+def main():
+    found = route(os.environ)
+    lines = "".join("%s=%s\n" % item for item in found.items())
+    sys.stdout.write(lines)
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+            fh.write(lines)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        said = ("reused: the verdict of run %s, which judged the same key" % found["run"]) if found["mode"] == "reuse" else (
+            "executed: the whole round")
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+            fh.write("%s\n\nkey `%s`\n" % (said, found["key"] or "none"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
