@@ -135,6 +135,20 @@ jobs:
           PY
           # The SIMPLE index, which pip reads below: the JSON API answers minutes before it does.
           python scripts/ci_index_wait.py "invisible-playwright==$BEST"
+      # Resolved and downloaded, never installed: no code of a package runs in this job. And before the signed files arrive: nothing is
+      # fetched or unpacked beside them.
+      - name: the package as a user gets it, and the seal of its core
+        id: core
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -c 'import tomllib; p = tomllib.load(open("pyproject.toml", "rb"))["project"]; print("\n".join(p["dependencies"] + p["optional-dependencies"]["test"]))' > "$RUNNER_TEMP/wanted.txt"
+          python -m pip install --dry-run --ignore-installed --only-binary=:all: --report "$RUNNER_TEMP/resolved.json" -r "$RUNNER_TEMP/wanted.txt"
+          CORE=$(jq -er '[.install[].metadata | select(.name | ascii_downcase | gsub("_"; "-") == "invisible-core") | .version] | .[0]' "$RUNNER_TEMP/resolved.json")
+          python -m pip download --no-deps --only-binary=:all: -d "$RUNNER_TEMP/core" "invisible-core==$CORE"
+          unzip -p "$RUNNER_TEMP"/core/*.whl invisible_core/seal.json > "$RUNNER_TEMP/seal.json"
+          echo "seal=$RUNNER_TEMP/seal.json" >> "$GITHUB_OUTPUT"
+
       - name: the run of the line that proved this tree, and the files it built
         id: proved
         shell: bash
@@ -156,19 +170,6 @@ jobs:
           done < runs.txt
           echo "no green run of ci.yml on an engine line has the tree $TREE: what entered main was not proved" >&2
           exit 1
-
-      # Resolved and downloaded, never installed: no code of a package runs in this job, beside the signed files.
-      - name: the package as a user gets it, and the seal of its core
-        id: core
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -c 'import tomllib; p = tomllib.load(open("pyproject.toml", "rb"))["project"]; print("\n".join(p["dependencies"] + p["optional-dependencies"]["test"]))' > "$RUNNER_TEMP/wanted.txt"
-          python -m pip install --dry-run --ignore-installed --only-binary=:all: --report "$RUNNER_TEMP/resolved.json" -r "$RUNNER_TEMP/wanted.txt"
-          CORE=$(jq -er '[.install[].metadata | select(.name | ascii_downcase | gsub("_"; "-") == "invisible-core") | .version] | .[0]' "$RUNNER_TEMP/resolved.json")
-          python -m pip download --no-deps --only-binary=:all: -d "$RUNNER_TEMP/core" "invisible-core==$CORE"
-          unzip -p "$RUNNER_TEMP"/core/*.whl invisible_core/seal.json > "$RUNNER_TEMP/seal.json"
-          echo "seal=$RUNNER_TEMP/seal.json" >> "$GITHUB_OUTPUT"
 
       - name: the files carry the signed verdict of this tree and of the published engine
         id: verdict
