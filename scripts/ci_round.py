@@ -1,9 +1,10 @@
 """The route of a round of ci.yml: the key of what would be judged, and whether a green run already judged it.
 
 The key is one hash of everything that decides a verdict: the tree (the workflows and the pinned actions that judge are in
-it), the runner images, and the versions served today for everything the jobs install or download. A part that is unknown
-gives no key. One declared limit: GitHub can roll out two builds of the same image within a round, and the key reads one
-of them.
+it), the runner images, and the versions served today for everything the jobs install or download. The packages are resolved
+once for every platform, from the lowest Python of the package (`uv pip compile --universal`), so a dependency that only
+Windows or only one Python installs is in the key. A part that is unknown gives no key. One declared limit: GitHub can roll
+out two builds of the same image within a round, and the key reads one of them.
 
 The gate of a green pull request run, or of a merge queue run, uploads the artifact `round-key-<key>`. A push of main and a
 queue entry look for it, and only a run of .github/workflows/ci.yml of this repository (never of a fork), of a pull request
@@ -30,6 +31,10 @@ PROVING_EVENTS = ("pull_request", "merge_group")
 LABELS = {"ubuntu-latest": "IMAGE_LINUX", "windows-latest": "IMAGE_WINDOWS"}
 # Installed by the jobs beside the package and its test extra; `uv` is what the bundle job installs and runs the bundle with.
 TOOLS = ("ruff", "build", "twine", "uv")
+# The tool that resolves the packages (the step of the job `route` installs this version).
+UV = "uv==0.14.0"
+# The lowest Python of the package: a universal resolution then covers every platform and every later Python.
+PYTHON = "3.11"
 # Downloaded by the jobs at whatever version is current: the bundle CLI and the GeoIP database the engine reads.
 MCPB = "@anthropic-ai/mcpb"
 GEOIP_RELEASE = "repos/daijro/geoip-all-in-one/releases/latest"
@@ -47,9 +52,17 @@ def requirements(pyproject_text):
             *data.get("build-system", {}).get("requires", []), *TOOLS]
 
 
-def resolved_versions(report):
-    """The sorted `name==version` of a `pip install --dry-run --report` file."""
-    return sorted("%s==%s" % (item["metadata"]["name"].lower(), item["metadata"]["version"]) for item in report["install"])
+def compile_with_uv(reqs, run=subprocess.run):
+    """`name==version ; marker` for every platform and Python the round can run on."""
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(folder) / "requirements.in"
+        source.write_text("\n".join(reqs) + "\n", encoding="utf-8")
+        done = run(["uv", "pip", "compile", str(source), "--universal", "--python-version", PYTHON, "--no-header", "--no-annotate"],
+                   capture_output=True, text=True, check=True, timeout=300)
+    lines = [line.strip() for line in done.stdout.splitlines() if "==" in line and not line.lstrip().startswith("#")]
+    if not lines:
+        raise ValueError("uv pip compile named no package")
+    return lines
 
 
 def gh_api(path):
@@ -67,13 +80,10 @@ def downloaded_versions(api=gh_api, run=subprocess.run):
 
 
 def resolve_today(root=ROOT):
-    with tempfile.TemporaryDirectory() as tmp:
-        report = Path(tmp) / "report.json"
-        wanted = requirements((root / "pyproject.toml").read_text(encoding="utf-8"))
-        subprocess.run([sys.executable, "-m", "pip", "install", "--dry-run", "--ignore-installed", "--quiet", "--report", str(report), *wanted],
-                       check=True, timeout=300)
-        installed = resolved_versions(json.loads(report.read_text(encoding="utf-8")))
-    return installed + downloaded_versions()
+    wanted = requirements((root / "pyproject.toml").read_text(encoding="utf-8"))
+    versions = compile_with_uv(wanted, subprocess.run) + downloaded_versions()
+    print("in the key:\n" + "\n".join(versions))
+    return versions
 
 
 def key_of(tree, images, versions):

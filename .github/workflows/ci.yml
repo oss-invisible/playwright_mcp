@@ -51,7 +51,9 @@ jobs:
           REF: ${{ github.ref }}
           REPO: ${{ github.repository }}
           IMAGE_WINDOWS: ${{ needs.image-windows.outputs.image }}
-        run: IMAGE_LINUX="$ImageOS-$ImageVersion" python scripts/ci_round.py
+        run: |
+          python -m pip install --quiet "uv==0.14.0"
+          IMAGE_LINUX="$ImageOS-$ImageVersion" python scripts/ci_round.py
 
   # The lint, the language, the content, the claims, the way in, the wiki and the versions.
   short:
