@@ -15,6 +15,8 @@ def test_the_gate_waits_for_every_job_of_the_round():
     jobs = _jobs()
     needs = re.search(r"(?m)^    needs: \[(.*)\]$", jobs["gate"]).group(1).split(", ")
     assert sorted(needs) == sorted(set(jobs) - {"gate"})
+    # A job removed together with its name in `needs` passes the line above: this one is named.
+    assert "regressions-prove" in needs
     assert "    if: always()\n" in jobs["gate"]
     assert re.search(r"(?m)^      - id: verdict\n        uses: oss-invisible/core/\.github/actions/verdict@[0-9a-f]{40}$", jobs["gate"])
     assert "\n          needs: ${{ toJSON(needs) }}\n" in jobs["gate"]
@@ -53,8 +55,13 @@ def test_a_new_row_of_the_registry_is_proved_on_the_old_code_on_both_systems():
     # The judge and the registry to compare with come from the two mains, never from the tree of the change.
     assert "          repository: oss-invisible/core\n          ref: main\n          path: core-judge\n" in job
     assert 'git show origin/main:ci/regressions.json > "$d/main.json"' in job
-    for mode in ("check", "prove"):
-        assert 'python core-judge/scripts/ci_regressions.py %s --registry ci/regressions.json --main-registry "$d/main.json"' % mode in job
+    # Each command to its last character, and `prove` to the end of the step: a `|| :` or a `|| echo` after it, or a
+    # line that follows it, would turn its red into green.
+    judge = 'python core-judge/scripts/ci_regressions.py %s --registry ci/regressions.json --main-registry "$d/main.json"'
+    assert "          " + judge % "check" + " --root .\n" in job
+    assert ("          " + judge % "prove" + " \\\n"
+            '            --repo "$GITHUB_REPOSITORY" --root . --os "$PROVE_OS" --junit "$d/prove-$PROVE_OS.xml"\n'
+            "      - uses: actions/upload-artifact@") in job
     # A row may name a test that starts the engine, which skips without one and would then "pass" on the old code.
     assert "export STEALTHFOX_BINARY=" in job
     assert '--repo "$GITHUB_REPOSITORY" --root . --os "$PROVE_OS"' in job
