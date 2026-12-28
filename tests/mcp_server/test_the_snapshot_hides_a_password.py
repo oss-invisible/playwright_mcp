@@ -19,11 +19,11 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess
 
 import pytest
 
 from invisible_playwright_mcp.mcp import actions, clean
+from _node import run_node
 
 NODE = shutil.which("node")
 #: The expected mask, written out rather than read from the code under test.
@@ -48,8 +48,7 @@ def text_of(el: dict) -> str:
         + body
         + "\nprocess.stdout.write(JSON.stringify(text));\n"
     )
-    out = subprocess.run([NODE, "-e", script], capture_output=True, text=True,
-                         encoding="utf-8", timeout=30, check=True)
+    out = run_node(script, check=True)
     return json.loads(out.stdout)
 
 

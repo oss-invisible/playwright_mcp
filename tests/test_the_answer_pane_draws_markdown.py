@@ -31,6 +31,7 @@ import subprocess
 import pytest
 
 from invisible_playwright_mcp.ui import PAGE
+from _node import run_node
 
 NODE = shutil.which("node")
 FIRST = "const el = (t,c,x)"
@@ -85,8 +86,7 @@ def draw(text: str) -> dict:
     # the list branch away. Without the deadline the whole suite hangs there
     # instead of one test going red with a sentence.
     try:
-        done = subprocess.run([NODE, "-e", js], capture_output=True, text=True,
-                              encoding="utf-8", timeout=30)
+        done = run_node(js)
     except subprocess.TimeoutExpired:
         raise AssertionError(
             "the renderer did not finish on %r: a block the walker recognises "

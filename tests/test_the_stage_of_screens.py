@@ -28,11 +28,11 @@ from __future__ import annotations
 import json
 import re
 import shutil
-import subprocess
 
 import pytest
 
 from invisible_playwright_mcp.ui import PAGE
+from _node import run_node
 
 NODE = shutil.which("node")
 FIRST = "function onStage()"
@@ -50,8 +50,7 @@ def on_stage(browsers, grid=1, pinned=None, focus=""):
     js = (SHIM % (json.dumps(browsers), grid, json.dumps(pinned), json.dumps(focus))
           + body
           + "\nprocess.stdout.write(JSON.stringify(onStage().map(b => b.id)));")
-    done = subprocess.run([NODE, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, "the stage chooser threw:\n%s" % done.stderr
     return json.loads(done.stdout)
 
@@ -175,8 +174,7 @@ def test_the_stage_follows_the_browsers_and_is_not_chosen():
           "  answers.push(stage.grid);"
           "}"
           "process.stdout.write(JSON.stringify(answers));" % line.group(0))
-    done = subprocess.run([NODE, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, "the layout decision threw: %s" % done.stderr
 
     assert json.loads(done.stdout) == [1, 1, 2], (
@@ -281,8 +279,7 @@ def fleet_after(ok: bool, body: dict, before) -> dict:
         + PAGE[i:PAGE.index(chr(10) + "}", i) + 2]
         + "\ndrawFleet().then(() => process.stdout.write(JSON.stringify("
           "{ids: stage.fleet.map(b => b.id), focus: stage.focus, grid: stage.grid})));")
-    done = subprocess.run([NODE, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, "drawFleet threw:\n%s" % done.stderr
     return json.loads(done.stdout)
 
@@ -336,8 +333,7 @@ def big_for(fleet, pinned=None, focus="main"):
           + "\ndrawStage();"
             "\nprocess.stdout.write(JSON.stringify({big: box.dataset.big || null,"
             " grid: box.dataset.grid}));")
-    done = subprocess.run([NODE, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, "drawStage threw:\n%s" % done.stderr
     return json.loads(done.stdout)
 

@@ -14,6 +14,7 @@ from pathlib import Path
 from invisible_playwright_mcp.ui import PAGE
 
 from _page import CARRIED
+from _node import run_node
 
 #: ⛔ BOTH COMMENT SYNTAXES. This page explains its own rules in prose
 #: beside the code, so a scan that only strips `/* */` gets accused by the
@@ -285,7 +286,6 @@ def test_the_address_bar_says_where_the_browser_being_watched_is():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -315,8 +315,7 @@ const out = {
 };
 process.stdout.write(JSON.stringify(out));
 """
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -595,7 +594,6 @@ def test_a_row_is_only_collapsed_when_it_actually_fits():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -642,8 +640,7 @@ def test_a_row_is_only_collapsed_when_it_actually_fits():
           + whole("function land(", chr(10) + "}") + chr(10)
           + whole("let toFit = [];", chr(10) + "}") + chr(10)
           + chr(10).join(harness))
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -694,7 +691,6 @@ def test_no_pump_of_the_page_can_be_killed_by_one_exception():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -718,8 +714,7 @@ def test_no_pump_of_the_page_can_be_killed_by_one_exception():
         + "every(2000, async () => { throw new Error('boom'); });"
         + "setImmediate(() => process.stdout.write(JSON.stringify({armed})));"
     )
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     armed = json.loads(done.stdout)["armed"]
 
@@ -756,7 +751,6 @@ def test_a_page_older_than_the_server_says_so_instead_of_going_quiet():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -772,8 +766,7 @@ def test_a_page_older_than_the_server_says_so_instead_of_going_quiet():
           + whole("function readStatus(") + chr(10)
           + whole("function outOfDate(") + chr(10)
           + "let notices = [], vanished = false, outdated = false, status = 200;\nglobalThis.at = p => p;\nglobalThis.scoped = () => true;\nglobalThis.orphan = (kind, t) => notices.push(t);\nglobalThis.vanish = () => { vanished = true; };\nglobalThis.fetch = async () => ({status, ok: status >= 200 && status < 300});\n(async () => {\n  const out = {};\n  status = 200; await door('/live/browsers?s=x'); out.afterOk = notices.length;\n  status = 404; await door('/live/address?s=x');\n  out.afterFirst = notices.length; out.text = notices[0] || '';\n  await door('/live/address?s=x'); out.afterSecond = notices.length;\n  status = 410;\n  try { await door('/chat/send?s=x'); } catch (e) { out.threw = true; }\n  out.vanished = vanished;\n  process.stdout.write(JSON.stringify(out));\n})();")
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -890,7 +883,6 @@ def test_a_lead_in_is_not_drawn_and_the_answer_still_is():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -900,9 +892,7 @@ def test_a_lead_in_is_not_drawn_and_the_answer_still_is():
 
     src = CODE[CODE.index("function flush("):]
     src = src[:src.index(chr(10) + "}") + 2]
-    done = subprocess.run([node, "-e", src + chr(10) + "let drawn = [];\nglobalThis.LEAD = /^(I will |I'll |Let me )/i;\nglobalThis.el = (tag, cls, t) => ({tag, cls, t, kids: [],\n                                   appendChild(k){ this.kids.push(k); }});\nglobalThis.rich = t => ({tag: 'rich', t});\nglobalThis.put = (node) => drawn.push(node);\nglobalThis.hold = null;\nconst out = {};\nhold = 'Let me close the cookie banner first.';\nflush(false); out.afterLeadIn = drawn.length; out.heldAfter = hold;\nhold = 'The cart has one item, 149,99 EUR.';\nflush(true); out.afterAnswer = drawn.length;\nout.cls = drawn.length ? drawn[0].cls : null;\nflush(false); flush(true); out.afterEmpty = drawn.length;\nprocess.stdout.write(JSON.stringify(out));"],
-                          capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(src + chr(10) + "let drawn = [];\nglobalThis.LEAD = /^(I will |I'll |Let me )/i;\nglobalThis.el = (tag, cls, t) => ({tag, cls, t, kids: [],\n                                   appendChild(k){ this.kids.push(k); }});\nglobalThis.rich = t => ({tag: 'rich', t});\nglobalThis.put = (node) => drawn.push(node);\nglobalThis.hold = null;\nconst out = {};\nhold = 'Let me close the cookie banner first.';\nflush(false); out.afterLeadIn = drawn.length; out.heldAfter = hold;\nhold = 'The cart has one item, 149,99 EUR.';\nflush(true); out.afterAnswer = drawn.length;\nout.cls = drawn.length ? drawn[0].cls : null;\nflush(false); flush(true); out.afterEmpty = drawn.length;\nprocess.stdout.write(JSON.stringify(out));")
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -945,7 +935,6 @@ def test_a_reopened_conversation_keeps_the_answer_of_every_turn():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -960,8 +949,7 @@ def test_a_reopened_conversation_keeps_the_answer_of_every_turn():
     js = (whole("function flush(", chr(10) + "}") + chr(10)
           + whole("const onEvent =", chr(10) + "};") + chr(10)
           + "let drawn = [];\nglobalThis.hold = null; globalThis.busyNow = false;\nlet announced = [], later = null;\nglobalThis.quiet = 0;\nglobalThis.thread = {setAttribute(k, v){ announced.push(v); }};\nglobalThis.clearTimeout = () => {};\nglobalThis.setTimeout = (fn) => { later = fn; return 1; };\nglobalThis.live = null; globalThis.timer = 0; globalThis.queued = null;\nglobalThis.turnsEnded = 0;\nglobalThis.LEAD = /^(I will |I'll |Let me )/i;\nglobalThis.el = (tag, cls, t) => ({tag, cls, t, kids: [],\n                                   appendChild(k){ this.kids.push(k); }});\nglobalThis.rich = t => ({tag: 'rich', t});\nglobalThis.put = n => drawn.push(n);\nglobalThis.$ = () => ({textContent: '', hidden: false});\nfor (const name of ['wipe','waiting','waited','drawChats','paint',\n                    'settleOnce','newTurn','step','land','orphan',\n                    'setQueued','send','clearInterval'])\n  globalThis[name] = () => {};\n\nconst feed = m => onEvent({data: JSON.stringify(m)});\nconst history = [\n  {kind:'you',    text:'first instruction',  replay:true},\n  {kind:'said',   text:'Let me open the page.', replay:true},\n  {kind:'tool',   text:'browser_navigate a', replay:true},\n  {kind:'result', text:'ok',                 replay:true},\n  {kind:'said',   text:'THE FIRST ANSWER.',  replay:true},\n  {kind:'you',    text:'second instruction', replay:true},\n  {kind:'tool',   text:'browser_navigate b', replay:true},\n  {kind:'result', text:'ok',                 replay:true},\n  {kind:'said',   text:'THE SECOND ANSWER.', replay:true},\n];\nhistory.forEach(feed);\n/* what the server sends after the replay, once it is idle */\nfeed({kind:'busy', text:'0'});\nconst answers = drawn.filter(d => d.cls === 'answer')\n                     .map(d => (d.kids[0] && d.kids[0].t) || '');\nif (later) later();\nprocess.stdout.write(JSON.stringify({answers, total: drawn.length, announced}));")
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -1016,7 +1004,6 @@ def test_the_sessions_panel_puts_the_page_behind_it_out_of_play():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -1062,10 +1049,8 @@ def test_the_sessions_panel_puts_the_page_behind_it_out_of_play():
         "                                     survives: made.right.inert}));",
     ]
 
-    done = subprocess.run(
-        [node, "-e", CARRIED + chr(10) + owner + chr(10) + panel
-         + chr(10) + chr(10).join(harness)],
-        capture_output=True, text=True, encoding="utf-8", timeout=30)
+    done = run_node(CARRIED + chr(10) + owner + chr(10) + panel
+         + chr(10) + chr(10).join(harness))
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -1112,7 +1097,6 @@ def test_a_step_nobody_landed_stops_claiming_to_be_running():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -1181,8 +1165,7 @@ def test_a_step_nobody_landed_stops_claiming_to_be_running():
           + whole("let toFit = [];", chr(10) + "}") + chr(10)
           + whole("const onEvent =", chr(10) + "};") + chr(10)
           + chr(10).join(harness))
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -1240,7 +1223,6 @@ def test_the_queued_sentence_is_on_screen_and_survives_a_click():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -1279,8 +1261,7 @@ def test_the_queued_sentence_is_on_screen_and_survives_a_click():
     at = harness.index("paint();")
     js = (chr(10).join(harness[:at]) + chr(10) + paint + chr(10) + click
           + chr(10) + chr(10).join(harness[at:]))
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -1312,7 +1293,6 @@ def test_the_browser_state_is_only_announced_when_it_changes():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -1351,9 +1331,7 @@ def test_the_browser_state_is_only_announced_when_it_changes():
         "                                     afterReason: writes}));",
     ]
 
-    done = subprocess.run([node, "-e", src + chr(10) + chr(10).join(harness)],
-                          capture_output=True, text=True, encoding="utf-8",
-                          timeout=30)
+    done = run_node(src + chr(10) + chr(10).join(harness))
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -1430,7 +1408,6 @@ def test_clearing_the_conversation_leaves_the_page_able_to_explain_itself():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -1457,9 +1434,7 @@ def test_clearing_the_conversation_leaves_the_page_able_to_explain_itself():
         "process.stdout.write(JSON.stringify({left: kids}));",
     ]
 
-    done = subprocess.run([node, "-e", src + chr(10) + chr(10).join(harness)],
-                          capture_output=True, text=True, encoding="utf-8",
-                          timeout=30)
+    done = run_node(src + chr(10) + chr(10).join(harness))
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -1492,7 +1467,6 @@ def test_pressing_stop_when_nothing_is_running_says_so():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -1525,8 +1499,7 @@ def test_pressing_stop_when_nothing_is_running_says_so():
     ]
     js = chr(10).join(harness).replace("HERE", src)
 
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -1559,7 +1532,6 @@ def test_a_result_that_only_repeats_the_row_is_not_drawn_twice():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -1604,8 +1576,7 @@ def test_a_result_that_only_repeats_the_row_is_not_drawn_twice():
           + whole("function land(", chr(10) + "}") + chr(10)
           + whole("let toFit = [];", chr(10) + "}") + chr(10)
           + chr(10).join(harness))
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -1634,7 +1605,6 @@ def test_the_default_conversation_id_is_the_servers_and_not_the_pages():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -1656,8 +1626,7 @@ def test_the_default_conversation_id_is_the_servers_and_not_the_pages():
           + "here = 'lavoro'; out.named = at('/chat/send');"
           + "out.mineNamed = isHere('lavoro'); out.notMine = isHere('default');"
           + "process.stdout.write(JSON.stringify(out));")
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 
@@ -1685,7 +1654,6 @@ def test_an_empty_stage_asks_the_server_for_nothing():
     """
     import json
     import shutil
-    import subprocess
 
     import pytest
 
@@ -1711,8 +1679,7 @@ def test_an_empty_stage_asks_the_server_for_nothing():
         "  process.stdout.write(JSON.stringify({empty, then: asked}));"
         "})();"
     )
-    done = subprocess.run([node, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, done.stderr
     got = json.loads(done.stdout)
 

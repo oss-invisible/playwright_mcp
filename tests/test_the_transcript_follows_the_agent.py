@@ -49,11 +49,11 @@ from __future__ import annotations
 import json
 import re
 import shutil
-import subprocess
 
 import pytest
 
 from invisible_playwright_mcp.ui import PAGE
+from _node import run_node
 
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(not NODE, reason="needs node to EXECUTE the page")
@@ -114,8 +114,7 @@ function state(){ return {top: log.scrollTop, below: log.below,
 
 def run(extra: str) -> dict:
     body = PAGE[PAGE.index(FIRST):PAGE.index(LAST)]
-    done = subprocess.run([NODE, "-e", SHIM + body + "\n" + extra],
-                          capture_output=True, text=True, encoding="utf-8", timeout=30)
+    done = run_node(SHIM + body + "\n" + extra)
     assert done.returncode == 0, "the page threw:\n%s" % done.stderr
     return json.loads(done.stdout)
 

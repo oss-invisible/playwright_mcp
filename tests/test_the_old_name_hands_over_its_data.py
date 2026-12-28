@@ -25,13 +25,13 @@ import json
 import logging
 import os
 import shutil
-import subprocess
 
 import pytest
 
 from invisible_playwright_mcp import env as environment
 from invisible_playwright_mcp import storage
 from invisible_playwright_mcp.ui import PAGE
+from _node import run_node
 
 NODE = shutil.which("node")
 
@@ -285,8 +285,7 @@ def test_a_value_saved_under_the_retired_key_is_carried_across():
         "const got = carried(STORE + 'rail');",
         "process.stdout.write(JSON.stringify({got, keys: Object.keys(store)}));",
     ]
-    done = subprocess.run([NODE, "-e", "\n".join(harness)], capture_output=True,
-                          text=True, encoding="utf-8", timeout=30)
+    done = run_node("\n".join(harness))
     assert done.returncode == 0, done.stderr
     out = json.loads(done.stdout)
 
@@ -319,8 +318,7 @@ def test_the_new_key_wins_and_a_blocked_store_answers_nothing():
         "const blocked = carried(STORE + 'rail');",
         "process.stdout.write(JSON.stringify({both, blocked}));",
     ]
-    done = subprocess.run([NODE, "-e", "\n".join(harness)], capture_output=True,
-                          text=True, encoding="utf-8", timeout=30)
+    done = run_node("\n".join(harness))
     assert done.returncode == 0, done.stderr
     out = json.loads(done.stdout)
 

@@ -18,13 +18,13 @@ from __future__ import annotations
 import json
 import re
 import shutil
-import subprocess
 
 import pytest
 
 from invisible_playwright_mcp.ui import PAGE
 
 from _page import CARRIED
+from _node import run_node
 
 NODE = shutil.which("node")
 FIRST = "const SPLITKEY ="
@@ -81,8 +81,7 @@ def clamp(asked, width=1920, remember=True):
           + "\nsplitTo(%s, %s);" % (json.dumps(asked), "true" if remember else "false")
           + "\nprocess.stdout.write(JSON.stringify({width: LEFT.style.width,"
             " attrs: SPLIT.attrs, kept: KEPT}));")
-    done = subprocess.run([NODE, "-e", js], capture_output=True, text=True,
-                          encoding="utf-8", timeout=30)
+    done = run_node(js)
     assert done.returncode == 0, "the splitter threw:\n%s" % done.stderr
     got = json.loads(done.stdout)
     got["px"] = float(str(got["width"]).replace("px", "") or 0)
