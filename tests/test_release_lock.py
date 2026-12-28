@@ -228,9 +228,11 @@ def test_no_script_names_an_installer_nobody_read():
 def test_every_script_a_step_calls_is_one_of_the_scripts_read():
     called = scripts_the_steps_call()
     assert any(path.endswith("scripts/pack_bundle.py") for path in called), "no step calls the packer: this test reads nothing"
-    # The series' own reader of its open defects, fetched from the public repository by the step that runs it.
+    # The series' own reader of its open defects, fetched from the public repository by the step that runs it, and the judge of
+    # the regression registry, which ci.yml checks out from the main of core. The publication runs only the first.
     outside = {path for path in called if not (SCRIPTS / Path(path).name).is_file()}
-    assert outside == {"$S/tools/open_defects.py"}
+    assert outside == {"$S/tools/open_defects.py", "core-judge/scripts/ci_regressions.py"}
+    assert "core-judge" not in PUBLISH.read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("source", [
