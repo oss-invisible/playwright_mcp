@@ -26,7 +26,7 @@ from typing import Optional
 
 from invisible_playwright.async_api import TimeoutError as PlaywrightTimeoutError
 
-from . import clean, dialogs, process
+from . import clean, dialogs, passkey, process
 from ..quiet import swallow
 
 # ⛔ NO CAP ON ANY ANSWER, since 0.72.0. `DEFAULT_MAX_CHARS` (6000) cut the
@@ -778,6 +778,11 @@ async def snapshot(session) -> str:
     # in a dialog that is gone, and that no answer has said yet (`dialogs.py`).
     if said := dialogs.of(session).news():
         d = {"dialogs": said, **d}
+    # First as well: a page that waits on the browser's own passkey prompt does
+    # not move whatever is clicked, and nothing in its elements says why
+    # (`passkey.py`). Said only while one waits, and not when the engine cannot tell.
+    if await passkey.waiting(top.target):
+        d = {"passkey": passkey.WAITING, **d}
     return json.dumps(d)
 
 

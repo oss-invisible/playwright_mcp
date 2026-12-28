@@ -181,7 +181,7 @@ a browser gets when nobody says anything.
 `browser_navigate`, `browser_read_text`, `browser_snapshot`, `browser_read_html`,
 `browser_take_screenshot`, `browser_watch`, `browser_click`, `browser_click_at`,
 `browser_drag`, `browser_type`, `browser_select_option`, `browser_press_key`,
-`browser_upload_files`, `browser_evaluate`,
+`browser_upload_files`, `browser_cancel_passkey`, `browser_evaluate`,
 `browser_network`, `browser_network_clear`.
 
 Tool names mirror the Microsoft Playwright MCP, so prompts written for it work
@@ -473,6 +473,7 @@ so.
 | `browser_upload_files` | `selector`, `paths` | Attaches local files to a file input the way a person picks them: the input, or the button or label that opens its chooser, is clicked with the real pointer and the chooser is answered with `paths`. A hidden input is opened by clicking its label; one that is only transparent, laid over its drop zone, is clicked itself where the pointer lands on it and not on a label. With neither it is refused with a request for the button that opens it: a hidden input is never fed files no click opened. The chooser is answered after the time a person takes to pick a file. Off unless `INVISIBLE_MCP_UPLOAD_DIRS` names the directories files may come from (absolute, separated by `:`, `;` on Windows); a path must be a regular file inside one of them, under no hidden directory, at most 50 MB, and on Windows never an alternate data stream (`a.pdf:Zone.Identifier`). The private copies sent to the browser are removed when it closes. |
 | `browser_drag` | `strokes` | Presses, moves and releases the pointer along one or more strokes, each a list of at least two `[x, y]` viewport waypoints, lifting between strokes, and returns a screenshot. For signature pads and multi-segment drags. |
 | `browser_press_key` | `key` | Presses a key on whatever has focus: `Enter`, `Tab`, `Escape`, `ArrowDown`, `Control+a`, or a single character. |
+| `browser_cancel_passkey` | none | Cancels the passkey or security-key request the page waits on, as a person pressing Cancel on the browser's prompt does. That prompt is the browser's own (the system's dialog on Windows), so no click, key or screenshot reaches it and the page would wait for minutes. The page gets the rejection a person's Cancel gives, and often offers another way in. `browser_snapshot` says `passkey` first while a request waits, and `browser_status` carries `passkey_prompt` (true, false, or null when the engine cannot tell). With nothing waiting it cancels nothing and says so. It needs an engine with `Page.cancelWebAuthnRequest`; an older one is answered with a sentence saying so. |
 | `browser_evaluate` | `expression` | Runs JavaScript to **read** from the page and returns the result as JSON: a computed style, a value held in a framework's state, the length of a list. |
 
 `browser_read_text`, `browser_read_html`, `browser_click`, `browser_type`,

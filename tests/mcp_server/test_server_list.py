@@ -52,6 +52,10 @@ async def test_server_registers_expected_tools():
         # script, which is the untrusted change this package exists to avoid.
         "browser_upload_files",
         "browser_drag",
+        # Added 2026-12-27: a page waiting on the browser's own passkey prompt
+        # waited for minutes, and nothing a tool could do reached the prompt.
+        # The cancel is the call the prompt's Cancel button makes (`passkey.py`).
+        "browser_cancel_passkey",
     }
     # EXACT, not a subset. `expected <= names` passed while a tool nobody
     # meant to publish sat in the list, and the surface of an MCP server is

@@ -104,6 +104,11 @@ class StatusAnswer(TypingAnswer):
     dialogs: list[DialogState] = Field(
         description="what the pages of this browser said in alert, confirm and prompt, "
                     "the latest ones, oldest first")
+    passkey_prompt: Optional[bool] = Field(
+        default=None,
+        description="true: the page waits on a passkey or security-key prompt of the "
+                    "browser's own, which no click or key reaches; browser_cancel_passkey "
+                    "cancels it. null: this browser cannot tell")
 
 
 # --- opening ------------------------------------------------------------------
