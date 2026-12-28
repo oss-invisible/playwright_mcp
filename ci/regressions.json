@@ -21,27 +21,6 @@
   "pr": "oss-invisible/playwright_mcp#63"
  },
  {
-  "test": "tests/mcp_server/test_a_gone_browser_is_said.py::test_the_first_tool_to_meet_a_killed_browser_says_it_is_gone",
-  "defect": "a browser opened with a profile whose engine died was never reported as gone: every tool answered that there was no page open",
-  "fix": "oss-invisible/playwright_mcp@b80a17ba5358689ad45c75a17f4cbd693783d9c2",
-  "added": "2026-12-28",
-  "pr": "oss-invisible/playwright_mcp#68"
- },
- {
-  "test": "tests/mcp_server/test_open_first.py::test_a_close_we_asked_for_is_not_a_death",
-  "defect": "a command cut by a close asked by the caller answered that the browser was gone",
-  "fix": "oss-invisible/playwright_mcp@b80a17ba5358689ad45c75a17f4cbd693783d9c2",
-  "added": "2026-12-28",
-  "pr": "oss-invisible/playwright_mcp#68"
- },
- {
-  "test": "tests/mcp_server/test_open_first.py::test_a_command_of_a_replaced_browser_does_not_take_the_new_one",
-  "defect": "a command still waiting on a browser that had been replaced forgot the new one when it failed",
-  "fix": "oss-invisible/playwright_mcp@b80a17ba5358689ad45c75a17f4cbd693783d9c2",
-  "added": "2026-12-28",
-  "pr": "oss-invisible/playwright_mcp#68"
- },
- {
   "test": "tests/test_openrouter_only.py::test_environment_cannot_replace_the_outgoing_authorization_header",
   "defect": "OPENAI_CUSTOM_HEADERS in the environment replaced the Authorization header: the request left with a credential the caller never passed",
   "fix": "oss-invisible/playwright_mcp@bebdf8543a17b42c13842be96f694c2acb08c474",
@@ -68,5 +47,26 @@
   "fix": "oss-invisible/playwright_mcp@bebdf8543a17b42c13842be96f694c2acb08c474",
   "added": "2026-12-28",
   "pr": "oss-invisible/playwright_mcp#69"
+ },
+ {
+  "test": "tests/mcp_server/test_a_gone_browser_is_said.py::test_the_first_tool_to_meet_a_killed_browser_says_it_is_gone",
+  "defect": "a browser opened with a profile whose engine died was never reported as gone: every tool answered that there was no page open",
+  "fix": "oss-invisible/playwright_mcp@b80a17ba5358689ad45c75a17f4cbd693783d9c2",
+  "added": "2026-12-28",
+  "pr": "oss-invisible/playwright_mcp#68"
+ },
+ {
+  "test": "tests/mcp_server/test_open_first.py::test_a_close_we_asked_for_is_not_a_death",
+  "defect": "a command cut by a close asked by the caller answered that the browser was gone",
+  "fix": "oss-invisible/playwright_mcp@b80a17ba5358689ad45c75a17f4cbd693783d9c2",
+  "added": "2026-12-28",
+  "pr": "oss-invisible/playwright_mcp#68"
+ },
+ {
+  "test": "tests/mcp_server/test_open_first.py::test_a_command_of_a_replaced_browser_does_not_take_the_new_one",
+  "defect": "a command still waiting on a browser that had been replaced forgot the new one when it failed",
+  "fix": "oss-invisible/playwright_mcp@b80a17ba5358689ad45c75a17f4cbd693783d9c2",
+  "added": "2026-12-28",
+  "pr": "oss-invisible/playwright_mcp#68"
  }
 ]
