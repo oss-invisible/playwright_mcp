@@ -32,8 +32,8 @@ def test_only_a_reused_round_skips_a_job():
 
 
 def test_every_job_that_proves_something_waits_for_the_short_check():
-    # The two that decide the round, the short check itself and the identity of the commits run first.
-    first = {"image-windows", "route", "short", "noreply-identity", "gate"}
+    # The two that decide the round, the short check itself, the identity of the commits and the names we do not publish run first.
+    first = {"image-windows", "route", "short", "noreply-identity", "published-names", "gate"}
     for name, body in _jobs().items():
         if name not in first:
             needs = re.search(r"(?m)^    needs: (.*)$", body)

@@ -83,6 +83,8 @@ INSTALLS_OF_ACTIONS = {
     CORE_ACTIONS + "actions/engine-candidate@50a384d6a2a5483c6f5cb897b8610b6870ff2ecf": [],
     CORE_ACTIONS + "actions/verdict@c128b214d458d7b5ae14dda348c841813d7ff202": [],
     CORE_ACTIONS + "actions/attest-verdict@cc9d169d47db3ac141c38ef2cc43647b9abb758d": [],
+    # Runs its own script over the change and installs nothing.
+    CORE_ACTIONS + "actions/published-names@5cc98c2f95914e4331f47ff13d0ac148c94ead1a": [],
     CORE_ACTIONS + "workflows/noreply-identity.yml@0f404757c8a9aabfe3f4ce5ddf8b17c8fe5eecc6": [],
 }
 OTHER_INSTALLERS = re.compile(r"(?<![`\w-])(?:apt(?:-get)?(?: -\S+)* install|(?:brew|choco|winget|cargo|gem|dnf|zypper|conda) install"
