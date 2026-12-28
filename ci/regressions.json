@@ -22,7 +22,7 @@
  },
  {
   "test": "tests/mcp_server/test_a_gone_browser_is_said.py::test_the_first_tool_to_meet_a_killed_browser_says_it_is_gone",
-  "defect": "a browser opened with a profile whose engine died was never reported as gone: every tool answered that there was no page open",
+  "defect": "once the engine's death had been heard, click, type, evaluate, read_text, snapshot and screenshot answered that no page was open, and status and network still answered",
   "fix": "oss-invisible/playwright_mcp@b80a17ba5358689ad45c75a17f4cbd693783d9c2",
   "added": "2026-12-28",
   "pr": "oss-invisible/playwright_mcp#68"

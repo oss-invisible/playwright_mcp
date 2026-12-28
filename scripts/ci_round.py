@@ -2,7 +2,8 @@
 
 The key is one hash of everything that decides a verdict: the tree (the workflows and the pinned actions that judge are in
 it), the runner images, and the versions served today for everything the jobs install or download. A part that is unknown
-gives no key.
+gives no key. One declared limit: GitHub can roll out two builds of the same image within a round, and the key reads one
+of them.
 
 The gate of a green pull request run, or of a merge queue run, uploads the artifact `round-key-<key>`. A push of main and a
 queue entry look for it, and only a run of .github/workflows/ci.yml of this repository (never of a fork), of a pull request
