@@ -286,6 +286,12 @@ jobs:
   # then runs the packed bundle the way a host does: from a fresh directory,
   # with the manifest's own mcp_config command, which installs the package from
   # the bundle's pyproject. Measured 2026-09-13 before it was written here.
+      # It reads the wheel this job just built: with no wheel in the checkout it skips, and no other job has one there.
+      - name: the wheel carries every file the page is made of
+        run: |
+          pip install -e ".[test]"
+          python -m pytest -q -rs tests/test_the_page_is_assembled_from_its_files.py
+
       - name: the metadata the index will read
         run: |
           python -m pip install twine

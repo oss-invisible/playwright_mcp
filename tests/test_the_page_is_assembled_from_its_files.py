@@ -126,8 +126,8 @@ def test_the_wheel_carries_every_file_the_page_is_made_of():
     silence anywhere else. A gate that repeats a list has a second list to keep
     in step, which is the defect this project keeps writing down.
 
-    Skipped when there is no wheel to look at; the release workflow builds one
-    before this ever matters.
+    Skipped when there is no wheel to look at; the `build` job of
+    `.github/workflows/ci.yml` runs it on the wheel it has just built.
     """
     import pytest
 
