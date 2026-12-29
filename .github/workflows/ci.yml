@@ -475,7 +475,7 @@ jobs:
   # Judged by the core, called from main; pushes to branches without a pull
   # request and to tags go through noreply-identity.yml.
   noreply-identity:
-    uses: oss-invisible/core/.github/workflows/noreply-identity.yml@0f404757c8a9aabfe3f4ce5ddf8b17c8fe5eecc6 # main
+    uses: oss-invisible/core/.github/workflows/noreply-identity.yml@46815fde2e404c2c40e23403181e308727a850f4 # main
 
   # No name and no detail we do not publish enters this public repository. The job reads the change as data and runs
   # none of its code, so it waits for nothing and has no `if`: a reused round reads the texts of the merge too.
