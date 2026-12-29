@@ -16,6 +16,13 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && format('{0}-{1}', github.event.pull_request.head.repo.full_name, github.head_ref) || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # git gives up a transfer that crawls (under LIMIT bytes a second for TIME seconds), and actions/checkout tries it again: without this, one fetch
+  # the server never answers, or answers very slowly, holds its job until the time limit. Under 50 kB/s for 60 s a slow fetch is let finish; a job
+  # of ten minutes or less says its own tighter values (the test of stalled git fetches reads every job for them).
+  GIT_HTTP_LOW_SPEED_LIMIT: "50000"
+  GIT_HTTP_LOW_SPEED_TIME: "60"
+
 # `gate` is the ONLY context the branch protection requires. Every job waits for the short check (short.yml). A push of
 # main, or a merge queue entry, with the key that a green pull request run judged runs nothing again
 # (scripts/ci_round.py).
@@ -36,6 +43,10 @@ jobs:
     needs: image-windows
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # a job this short does not live through a crawling fetch: given up under 500 kB/s for 20 s, then tried again
+      GIT_HTTP_LOW_SPEED_LIMIT: "500000"
+      GIT_HTTP_LOW_SPEED_TIME: "20"
     outputs:
       mode: ${{ steps.route.outputs.mode }}
       key: ${{ steps.route.outputs.key }}
@@ -510,7 +521,7 @@ jobs:
   # Judged by the core, called from main; pushes to branches without a pull
   # request and to tags go through noreply-identity.yml.
   noreply-identity:
-    uses: oss-invisible/core/.github/workflows/noreply-identity.yml@0f404757c8a9aabfe3f4ce5ddf8b17c8fe5eecc6 # main
+    uses: oss-invisible/core/.github/workflows/noreply-identity.yml@46815fde2e404c2c40e23403181e308727a850f4 # main
 
   # No name and no detail we do not publish enters this public repository. The job reads the change as data and runs
   # none of its code, so it waits for nothing and has no `if`: a reused round reads the texts of the merge too.

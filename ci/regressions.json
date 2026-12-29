@@ -103,5 +103,26 @@
   "fix": "oss-invisible/playwright_mcp@02c9703d6dbb9a27c25449ae88d0dc3053272bc8",
   "added": "2026-12-28",
   "pr": "oss-invisible/playwright_mcp#77"
+ },
+ {
+  "test": "tests/test_a_stalled_git_fetch_ends.py::test_git_ends_a_crawl_under_the_limit_of_its_job[short-job-100k]",
+  "defect": "a git fetch that crawled in a job of ten minutes or less was never given up, so it held the job until its time limit and nothing tried it again",
+  "fix": "oss-invisible/playwright_mcp@f40a339d67e5caee5c9e3bcd6910739cc868dcb7",
+  "added": "2026-12-29",
+  "pr": "oss-invisible/playwright_mcp#81"
+ },
+ {
+  "test": "tests/test_a_stalled_git_fetch_ends.py::test_git_ends_a_crawl_under_the_limit_of_its_job[long-job-24k]",
+  "defect": "a git fetch that crawled in a longer job was never given up, so it held the job until its time limit and nothing tried it again",
+  "fix": "oss-invisible/playwright_mcp@f40a339d67e5caee5c9e3bcd6910739cc868dcb7",
+  "added": "2026-12-29",
+  "pr": "oss-invisible/playwright_mcp#81"
+ },
+ {
+  "test": "tests/test_a_stalled_git_fetch_ends.py::test_every_workflow_of_another_repository_that_checks_out_for_us_ends_a_stalled_fetch",
+  "defect": "a job that called a workflow of another repository checked out without the limits of a stalled fetch, and no test read the called workflow",
+  "fix": "oss-invisible/playwright_mcp@4eed9e6342dcbeae03d7ec4955c98ee54800aefc",
+  "added": "2026-12-29",
+  "pr": "oss-invisible/playwright_mcp#81"
  }
 ]
