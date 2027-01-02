@@ -169,6 +169,7 @@ const VERB = {
   browser_watch:['Watching','Watched'],
   browser_select_option:['Choosing','Chose'],
   browser_upload_files:['Uploading','Uploaded'],
+  browser_cancel_passkey:['Cancelling passkey prompt','Cancelled passkey prompt'],
   browser_open:['Opening browser','Opened browser'],
   browser_close:['Closing browser','Closed browser'],
   browser_list:['Listing browsers','Listed browsers'],

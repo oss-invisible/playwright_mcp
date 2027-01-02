@@ -41,7 +41,7 @@ from typing import Awaitable, Callable, Optional
 from invisible_playwright.async_api import TargetClosedError
 
 from . import (DEFAULT_BROWSER_ID, GONE, NOT_OPEN, OPENED, SUPPORT_BROWSER_ID, dialogs, identity,
-               plan, process, store)
+               passkey, plan, process, store)
 from ..quiet import swallow
 from .actions import NAVIGATION_TIMEOUT_MS
 from .open_cause import cause_of
@@ -908,6 +908,12 @@ class Work:
         if not session.is_usable():
             raise self._ended(role, session)
         typing_said, typing = await self.typing_report(role)
+        waiting = None
+        if rows:
+            try:
+                waiting = await passkey.waiting(session.page())
+            except TargetClosedError:
+                raise self.gone(role) from None
         if rows is None:
             where = "the page is unreadable"
         else:
@@ -919,7 +925,9 @@ class Work:
             # project removed from `navigate`.
             if len(rows) > 1:
                 where += " (%d other pages are open in this browser)" % (len(rows) - 1)
+        if waiting:
+            where += "; %s" % passkey.WAITING
         return Answer(plan.describe(launched) + " page: %s." % where + typing_said,
-                      StatusAnswer(typing=typing, dialogs=[
+                      StatusAnswer(typing=typing, passkey_prompt=waiting, dialogs=[
                           DialogState(id=said.id, kind=said.kind, message=said.message, answered=said.answered)
                           for said in dialogs.of(session).recent()]))

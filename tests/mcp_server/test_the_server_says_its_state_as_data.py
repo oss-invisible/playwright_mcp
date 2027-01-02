@@ -10,6 +10,7 @@ sentence unchanged as the text:
 
   browser_status  `typing`          idle | typing | finished | stopped
                   `dialogs`         what the pages said in alert, confirm, prompt
+                  `passkey_prompt`  true | false | null (the engine cannot tell)
   browser_type    `typing`          in its answer, and in the refusal while typing
   browser_open    `opened`, `cause` profile_locked | no_display | missing_libraries |
                                     sandbox_blocked | launch_failed | downloading |
@@ -112,8 +113,9 @@ def _typing(**fields):
 
 
 def _status(typing_data):
-    """What `browser_status` carries around it: no page here opened a dialog."""
-    return {**typing_data, "dialogs": []}
+    """What `browser_status` carries around it: no page here opened a dialog,
+    and these stand-ins cannot tell a passkey prompt."""
+    return {**typing_data, "dialogs": [], "passkey_prompt": None}
 
 
 @pytest.fixture
@@ -488,7 +490,7 @@ def test_every_cause_and_phase_is_declared_once_and_described_in_one_line():
 async def test_the_three_tools_declare_their_output_and_the_others_do_not_change(work):
     tools = {t.name: t for t in await server.mcp.list_tools()}
     assert set(tools["browser_open"].outputSchema["properties"]) == {"opened", "cause"}
-    assert set(tools["browser_status"].outputSchema["properties"]) == {"typing", "dialogs"}
+    assert set(tools["browser_status"].outputSchema["properties"]) == {"typing", "dialogs", "passkey_prompt"}
     assert set(tools["browser_type"].outputSchema["properties"]) == {"typing"}
     causes = tools["browser_open"].outputSchema["properties"]["cause"]["anyOf"][0]["enum"]
     assert causes == list(state.OPEN_CAUSES)

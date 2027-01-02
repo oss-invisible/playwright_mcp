@@ -57,7 +57,7 @@ from mcp.types import CallToolResult, ToolAnnotations
 from pydantic import Field
 from pydantic.json_schema import SkipJsonSchema
 
-from . import __version__, actions, network, plan, store
+from . import __version__, actions, network, passkey, plan, store
 from .. import env as environment
 from ..engine import Engine
 from ..quiet import swallow
@@ -801,6 +801,22 @@ async def browser_press_key(key: str, browser: Browser = None) -> str:
     """Press a key on whatever has focus: "Enter", "Tab", "Escape",
     "ArrowDown", "Control+a", or a single character."""
     return await work.acting(actions.press_key, key, role=browser)
+
+
+@mcp.tool(annotations=_says("Cancel a passkey prompt", destructive=True))
+async def browser_cancel_passkey(browser: Browser = None) -> str:
+    """Cancel the passkey or security-key request the page waits on, as a
+    person pressing Cancel on the browser's prompt does.
+
+    That prompt is the browser's own: no click, key or screenshot reaches it,
+    and the page waits for minutes. browser_snapshot (`passkey`) and
+    browser_status say when one waits. The page gets the refusal a person's
+    Cancel gives, and often offers another way in, a password or a code.
+
+    When no request waits it cancels nothing and says so."""
+    # An action, through the input lock: it changes what the page does next,
+    # as a click does (`passkey.py`).
+    return await work.acting(passkey.cancel, role=browser)
 
 
 @mcp.tool(annotations=_says("Read the page with JavaScript", read_only=True))
