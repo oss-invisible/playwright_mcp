@@ -55,7 +55,8 @@ starts with the short check (`.github/workflows/short.yml`: the rules of the wor
 claims, the wiki, the install instructions and the versions), and every job that proves something waits for it. A
 push to a branch without a pull request runs that check and the test files the branch changes, and nothing else. A
 push of `main` with the same tree, images and dependency versions as a green pull request run reuses its verdict and
-runs only what reads the package index. No workflow runs on a schedule.
+runs only the checks of what the tree does not hold: the package index, the tags and the commits. No workflow runs on
+a schedule.
 
 ## Releases
 
