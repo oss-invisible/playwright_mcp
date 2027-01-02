@@ -5,6 +5,7 @@ on:
     branches: [main, "engine/firefox-*"]
   pull_request:
   merge_group:          # the merge queue runs the whole round on what would enter
+  workflow_dispatch:
 
 permissions:
   contents: read
